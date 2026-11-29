@@ -68,6 +68,7 @@ import org.fasolauncher.app.core.designsystem.FasoTopBar
 import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.PrimaryButton
 import org.fasolauncher.app.core.designsystem.SecondaryButton
+import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.icons.IconPacks
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
@@ -238,6 +239,7 @@ private fun TargetDialog(onDismiss: () -> Unit, onConfirm: (WallpaperTarget) -> 
     )
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.exposeTestTags(),
         containerColor = p.surface,
         title = { Text(stringResource(R.string.wp_target_title), color = p.onBackground) },
         text = {

@@ -46,6 +46,7 @@ import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.PrimaryButton
 import org.fasolauncher.app.core.designsystem.SecondaryButton
 import org.fasolauncher.app.core.designsystem.SectionTitle
+import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.designsystem.SettingsRow
 import org.fasolauncher.app.core.designsystem.StarDivider
 import org.fasolauncher.app.core.prefs.LauncherSettings
@@ -91,6 +92,7 @@ private fun LicenceDialog(title: String, text: String, onDismiss: () -> Unit) {
     val p = LocalFasoPalette.current
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.exposeTestTags(),
         containerColor = p.surface,
         title = { Text(title, color = p.onBackground) },
         text = {
