@@ -115,9 +115,46 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     /** Retire de l'accueil (jamais une désinstallation). */
     fun remove(item: HomeItemEntity) = viewModelScope.launch {
-        c.layout.removeItem(item.id, spec)
-        message(if (item.type == HomeItemEntity.TYPE_FOLDER) R.string.home_folder_removed else R.string.home_removed)
+        c.removeHomeItem(item.id)
+        message(
+            when (item.type) {
+                HomeItemEntity.TYPE_FOLDER -> R.string.home_folder_removed
+                HomeItemEntity.TYPE_APP -> R.string.home_removed
+                else -> R.string.widget_removed
+            },
+        )
     }
+
+    // ----------------------------------------------------------------- widgets
+
+    private val _widgetPicker = MutableStateFlow(false)
+    val widgetPicker: StateFlow<Boolean> = _widgetPicker.asStateFlow()
+    fun openWidgetPicker() { _widgetPicker.value = true }
+    fun closeWidgetPicker() { _widgetPicker.value = false }
+
+    fun addInternalWidget(kind: String, spanX: Int, spanY: Int, pageId: Long?) = viewModelScope.launch {
+        c.layout.addWidget(kind, spanX, spanY, spec, pageId)
+        message(R.string.widget_added)
+    }
+
+    /** Place un widget Android déjà lié (et configuré) ; libère l'identifiant en cas d'échec. */
+    fun placeAppWidget(appWidgetId: Int, providerKey: String, spanX: Int, spanY: Int, pageId: Long?) = viewModelScope.launch {
+        val id = runCatching { c.layout.addWidget(providerKey, spanX, spanY, spec, pageId, appWidgetId) }.getOrNull()
+        if (id == null) {
+            c.widgets.deleteId(appWidgetId)
+            message(R.string.widget_not_added)
+        } else {
+            message(R.string.widget_added)
+        }
+    }
+
+    fun widgetNotAdded() = message(R.string.widget_not_added)
+
+    fun resizeWidget(itemId: Long, spanX: Int, spanY: Int) = viewModelScope.launch {
+        if (!c.layout.resizeWidget(itemId, spanX, spanY, spec)) message(R.string.home_no_room)
+    }
+
+    fun releaseOrphanWidgets() = viewModelScope.launch { c.releaseOrphanWidgets() }
 
     fun removeFromFolder(childId: Long, preferredPageId: Long?) = viewModelScope.launch {
         c.layout.removeFromFolder(childId, spec, preferredPageId)

@@ -15,6 +15,7 @@
     <string name="action_quit">Quitter</string>
     <string name="action_continue">Continuer</string>
     <string name="action_save">Enregistrer</string>
+    <string name="action_apply">Appliquer</string>
     <string name="action_rename">Renommer</string>
 
     <!-- Bienvenue (F01) -->
@@ -222,6 +223,57 @@
     <string name="wp_lignes_or">Lignes d’or</string>
     <string name="wp_rayons">Rayons</string>
     <string name="wp_ivoire">Ivoire</string>
+
+    <!-- Widgets (F11) -->
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_subtitle">Ajoutez des widgets à votre écran d’accueil.</string>
+    <string name="widgets_faso">Widgets Faso Launcher</string>
+    <string name="widgets_apps">Widgets des applications</string>
+    <string name="widgets_loading">Recherche des widgets…</string>
+    <string name="widgets_none">Aucun widget d’application n’est disponible sur cet appareil.</string>
+    <string name="widget_size">%1$d × %2$d</string>
+    <string name="widget_date">Date</string>
+    <string name="widget_battery">Batterie</string>
+    <string name="widget_battery_level">Batterie : %1$d %%</string>
+    <string name="widget_battery_charging">Batterie : %1$d %%, en charge</string>
+    <string name="widget_quote">Citation documentaire</string>
+    <string name="widget_quote_desc">Facultatif : une citation vérifiée et sourcée par jour.</string>
+    <string name="widget_unavailable">Widget indisponible</string>
+    <string name="widget_unavailable_body">L’application qui fournissait ce widget a été supprimée ou désactivée.</string>
+    <string name="widget_added">Widget ajouté.</string>
+    <string name="widget_not_added">Widget non ajouté.</string>
+    <string name="widget_removed">Widget retiré de l’accueil.</string>
+    <string name="widget_resize">Redimensionner</string>
+    <string name="widget_resize_title">Taille du widget</string>
+    <string name="widget_width">Largeur</string>
+    <string name="widget_height">Hauteur</string>
+    <string name="widget_resize_cells">%1$d cellule(s)</string>
+    <string name="widget_less">Réduire</string>
+    <string name="widget_more">Agrandir</string>
+    <string name="edit_widgets">Widgets</string>
+    <string name="settings_widgets_body">Horloge, date, batterie, widgets d’applications</string>
+
+    <!-- Catalogue documentaire facultatif (F12) -->
+    <string name="catalog_title">Collections documentaires</string>
+    <string name="catalog_subtitle">Facultatif — contenus vérifiés et sourcés</string>
+    <string name="catalog_settings_body">Citations vérifiées, avec source et licence (facultatif)</string>
+    <string name="catalog_search">Rechercher dans le catalogue</string>
+    <string name="catalog_all">Toutes</string>
+    <string name="catalog_favorites">Favoris</string>
+    <string name="catalog_empty_title">Aucun contenu validé pour le moment</string>
+    <string name="catalog_empty_body">Le catalogue ne publie que des citations vérifiées, accompagnées de leur source, de leur contexte, de leur date et de leur licence, après validation humaine. Faso Launcher fonctionne entièrement sans ce catalogue.</string>
+    <string name="catalog_no_favorites">Aucun favori.</string>
+    <string name="catalog_source">Source : %1$s (%2$s)</string>
+    <string name="catalog_context">Contexte : %1$s</string>
+    <string name="catalog_license">Licence : %1$s</string>
+    <string name="catalog_open_source">Ouvrir la source</string>
+    <string name="catalog_add_favorite">Ajouter aux favoris</string>
+    <string name="catalog_remove_favorite">Retirer des favoris</string>
+    <string name="catalog_demo_badge">DÉMONSTRATION — contenu fictif</string>
+    <string name="catalog_tag_sagesse">Sagesse</string>
+    <string name="catalog_tag_leadership">Leadership</string>
+    <string name="catalog_tag_patriotisme">Patriotisme</string>
+    <string name="catalog_tag_education">Éducation</string>
 
     <!-- Tiroir (F05) et recherche (F06) -->
     <string name="drawer_title">Applications</string>

@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fasolauncher.app.core.data.DefaultEntry
 import org.fasolauncher.app.core.icons.IconResolver
+import org.fasolauncher.app.core.catalog.CatalogRepository
+import org.fasolauncher.app.core.widgets.WidgetHostManager
 import org.fasolauncher.app.core.theme.ThemeApplier
 import org.fasolauncher.app.core.wallpaper.ThumbnailCache
 import org.fasolauncher.app.core.wallpaper.WallpaperService
@@ -41,6 +43,8 @@ class AppContainer(context: Context) {
     val thumbnails by lazy { ThumbnailCache(wallpapers) }
     val themes by lazy { ThemeApplier(settings, wallpapers) }
     val database by lazy { FasoDatabase.build(appContext) }
+    val widgets by lazy { WidgetHostManager(appContext) }
+    val catalog by lazy { CatalogRepository(appContext, database.favoriteDao()) }
     val layout by lazy { HomeLayoutRepository(database) }
 
     /**
@@ -63,9 +67,20 @@ class AppContainer(context: Context) {
     /** Réinitialisation confirmée : disposition et préférences par défaut (applications non touchées). */
     suspend fun resetHome(): List<Int> {
         val widgetIds = layout.clearAll()
+        widgetIds.forEach(widgets::deleteId)
         settings.reset()
         ensureLayout()
         return widgetIds
+    }
+
+    /** Retire un élément de l'accueil et libère ses identifiants de widget Android. */
+    suspend fun removeHomeItem(id: Long) {
+        layout.removeItem(id, gridSpec()).forEach(widgets::deleteId)
+    }
+
+    /** Libère les identifiants de widget alloués mais absents de l'accueil (aucune fuite). */
+    suspend fun releaseOrphanWidgets(): Int = withContext(Dispatchers.Default) {
+        widgets.deleteOrphans(layout.allWidgetIds().toSet())
     }
 
     suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
