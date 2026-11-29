@@ -11,6 +11,7 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.io.FileInputStream
+import java.util.regex.Pattern
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.fasolauncher.app.core.data.HomeItemEntity
@@ -102,7 +103,13 @@ class WidgetFlowTest {
         val item = waitFor { layout().firstOrNull { it.type == HomeItemEntity.TYPE_APPWIDGET } }
         val widgetId = item.widgetId!!
         assertTrue(c.widgets.host.appWidgetIds.contains(widgetId))
-        assertTrue(device.wait(Until.hasObject(By.res("appwidget_$widgetId")), timeout))
+        // Les vues réelles du fournisseur (RemoteViews) sont affichées par l'accueil, seul hôte de ce
+        // widget : leurs nœuds d'accessibilité portent le paquet et les identifiants du fournisseur.
+        val providerViews = Pattern.compile("^" + Pattern.quote(candidate.info.provider.packageName) + ":id/.+")
+        assertTrue(
+            "Vues du widget ${candidate.info.provider.flattenToShortString()} affichées dans l'accueil",
+            device.wait(Until.hasObject(By.res(providerViews)), timeout),
+        )
         screenshot("32_widget_android")
 
         runBlocking { c.removeHomeItem(item.id) }
