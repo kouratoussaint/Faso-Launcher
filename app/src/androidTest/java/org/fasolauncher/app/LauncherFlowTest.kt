@@ -8,7 +8,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import java.io.File
 import java.io.FileInputStream
 import kotlinx.coroutines.runBlocking
 import org.fasolauncher.app.feature.home.HomeActivity
@@ -138,9 +137,18 @@ class LauncherFlowTest {
         return FileInputStream(pfd.fileDescriptor).bufferedReader().use { it.readText() }.also { pfd.close() }
     }
 
+    /**
+     * Capture via `screencap` (exécuté par le shell) dans /data/local/tmp, qui survit à la
+     * désinstallation de l'application en fin de tests ; la CI récupère ce dossier.
+     */
     private fun screenshot(name: String) {
-        val dir = File(context.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
         device.waitForIdle()
-        device.takeScreenshot(File(dir, "api${Build.VERSION.SDK_INT}_$name.png"))
+        Thread.sleep(400)
+        shell("mkdir -p $SCREEN_DIR")
+        shell("screencap -p $SCREEN_DIR/api${Build.VERSION.SDK_INT}_$name.png")
+    }
+
+    private companion object {
+        const val SCREEN_DIR = "/data/local/tmp/faso-screens"
     }
 }

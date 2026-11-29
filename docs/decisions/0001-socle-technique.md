@@ -16,7 +16,7 @@ compileSdk/targetSdk ≥ 36, JDK 17, Gradle Kotlin DSL et version catalog.
 | compileSdk | 37.2 | `androidx.core 1.19` et Compose 1.13 exigent compileSdk ≥ 37.1. |
 | targetSdk | 36 | Exigence Google Play depuis le 31/08/2026 (nouvelles apps et mises à jour). Passage à 37 après tests des changements de comportement Android 17. |
 | minSdk | 26 | Cahier des charges (Android 8). |
-| JDK | 17 (bytecode et CI) | Base du dossier, requis par AGP 9. |
+| JDK | Bytecode Java 17 ; JDK 21 pour exécuter Gradle et les tests | Java 17 est la base du dossier ; Robolectric exige Java 21 pour émuler Android 16 (SDK 36). |
 | Modules | Un seul module `:app`, paquets `core/*` et `feature/*` | Autorisé pour le démarrage ; compilation plus rapide sur machines modestes. Extraction en modules Gradle quand la complexité le justifiera. |
 | Injection de dépendances | Manuelle (`AppContainer`) | Pas de Hilt/kapt : moins de temps de build et de code généré, démarrage plus léger. |
 | Polices | Manrope, Inter, Space Grotesk (SIL OFL 1.1), sous-ensemble latin + latin étendu A | Charte graphique ; 260 Ko au lieu de 1,2 Mo. Aucune « Reserved Font Name » déclarée, le sous-ensemble est autorisé. Licences dans `app/src/main/assets/licences/`. |

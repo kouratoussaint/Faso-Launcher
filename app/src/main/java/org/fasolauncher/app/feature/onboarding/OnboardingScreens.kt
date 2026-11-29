@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -82,59 +83,60 @@ fun BrandHeader(modifier: Modifier = Modifier, logoSize: Int = 112, horizontal: 
 fun WelcomeScreen(onStart: () -> Unit, onQuit: () -> Unit) {
     val p = LocalFasoPalette.current
     Box(Modifier.fillMaxSize().background(p.background).testTag("welcome")) {
-        FlagRibbon(Modifier.fillMaxWidth().height(140.dp).align(Alignment.TopEnd))
-        Column(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.height(40.dp))
-            BrandHeader()
-            StarDivider(Modifier.width(160.dp).height(20.dp).padding(vertical = 4.dp))
-            Spacer(Modifier.height(20.dp))
-            Text(
-                stringResource(R.string.welcome_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = p.onBackground,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.welcome_body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = p.onSurfaceMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.contentWidth(),
-            )
-            Spacer(Modifier.height(24.dp))
-            Row(Modifier.fillMaxWidth().contentWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Feature(FasoIcons.Brush, stringResource(R.string.welcome_feature_custom), Modifier.weight(1f))
-                Feature(FasoIcons.Image, stringResource(R.string.welcome_feature_wallpapers), Modifier.weight(1f))
-                Feature(FasoIcons.Grid, stringResource(R.string.welcome_feature_themes), Modifier.weight(1f))
+        FlagRibbon(Modifier.fillMaxWidth().height(120.dp).align(Alignment.TopEnd))
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            // Contenu défilant ; les actions restent toujours visibles en bas (petits écrans).
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(28.dp))
+                BrandHeader(logoSize = 96)
+                StarDivider(Modifier.width(160.dp).height(20.dp).padding(vertical = 4.dp))
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    stringResource(R.string.welcome_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = p.onBackground,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    stringResource(R.string.welcome_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = p.onSurfaceMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.contentWidth(),
+                )
+                Spacer(Modifier.height(20.dp))
+                Row(Modifier.fillMaxWidth().contentWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Feature(FasoIcons.Brush, stringResource(R.string.welcome_feature_custom), Modifier.weight(1f))
+                    Feature(FasoIcons.Image, stringResource(R.string.welcome_feature_wallpapers), Modifier.weight(1f))
+                    Feature(FasoIcons.Grid, stringResource(R.string.welcome_feature_themes), Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.welcome_free), style = MaterialTheme.typography.bodySmall, color = p.onSurfaceMuted, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                DisclaimerNote(Modifier.contentWidth())
+                Spacer(Modifier.height(12.dp))
+                SavannaHorizon(Modifier.fillMaxWidth().height(96.dp))
             }
-            Spacer(Modifier.height(24.dp))
-            PrimaryButton(
-                stringResource(R.string.welcome_start),
-                onStart,
-                icon = FasoIcons.ChevronRight,
-                modifier = Modifier.fillMaxWidth().contentWidth().testTag("welcome_start"),
-            )
-            TextButton(onClick = onQuit, modifier = Modifier.padding(top = 4.dp)) {
-                Text(stringResource(R.string.action_quit), color = p.onBackground, style = MaterialTheme.typography.labelLarge)
+            Column(
+                Modifier.fillMaxWidth().background(p.background).padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PrimaryButton(
+                    stringResource(R.string.welcome_start),
+                    onStart,
+                    icon = FasoIcons.ChevronRight,
+                    modifier = Modifier.fillMaxWidth().contentWidth().testTag("welcome_start"),
+                )
+                TextButton(onClick = onQuit, modifier = Modifier.heightIn(min = 48.dp).testTag("welcome_quit")) {
+                    Text(stringResource(R.string.action_quit), color = p.onBackground, style = MaterialTheme.typography.labelLarge)
+                }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.welcome_free), style = MaterialTheme.typography.bodySmall, color = p.onSurfaceMuted, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(12.dp))
-            DisclaimerNote(Modifier.contentWidth())
-            Spacer(Modifier.height(16.dp))
-            SavannaHorizon(Modifier.fillMaxWidth().height(110.dp))
-            DanFaniBand(Modifier.fillMaxWidth().height(28.dp))
-            Spacer(Modifier.height(8.dp))
+            DanFaniBand(Modifier.fillMaxWidth().height(16.dp))
         }
     }
 }
@@ -165,69 +167,60 @@ fun RoleScreen(
     onOpenHome: () -> Unit,
 ) {
     val p = LocalFasoPalette.current
-    Box(Modifier.fillMaxSize().background(p.background).testTag("role")) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-        ) {
-            Spacer(Modifier.height(24.dp))
-            BrandHeader(horizontal = true, logoSize = 72)
-            Spacer(Modifier.height(16.dp))
-            SavannaHorizon(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(20.dp)))
+    val granted = isDefault || outcome == RoleOutcome.GRANTED
+    val refused = !granted && (outcome == RoleOutcome.REFUSED || outcome == RoleOutcome.UNAVAILABLE)
+    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("role")) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(20.dp))
+            BrandHeader(horizontal = true, logoSize = 64)
+            Spacer(Modifier.height(14.dp))
+            SavannaHorizon(Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(20.dp)))
+            Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.role_title), style = MaterialTheme.typography.headlineLarge, color = p.onBackground, modifier = Modifier.semantics { heading() })
             Box(Modifier.padding(vertical = 10.dp).width(64.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(p.accent))
             Text(stringResource(R.string.role_body), style = MaterialTheme.typography.bodyLarge, color = p.onSurfaceMuted)
-            Spacer(Modifier.height(16.dp))
-            BenefitCard(FasoIcons.Grid, stringResource(R.string.role_card_home_title), stringResource(R.string.role_card_home_body))
-            BenefitCard(FasoIcons.Palette, stringResource(R.string.role_card_custom_title), stringResource(R.string.role_card_custom_body))
-            BenefitCard(FasoIcons.StarFilled, stringResource(R.string.role_card_identity_title), stringResource(R.string.role_card_identity_body))
-            Spacer(Modifier.height(16.dp))
-
+            Spacer(Modifier.height(12.dp))
             when {
-                isDefault || outcome == RoleOutcome.GRANTED -> {
-                    StatusLine(FasoIcons.Check, stringResource(R.string.role_already_default), p.secondary)
-                    Spacer(Modifier.height(12.dp))
-                    PrimaryButton(stringResource(R.string.role_open_home), onOpenHome, icon = FasoIcons.Home, modifier = Modifier.fillMaxWidth().testTag("role_open_home"))
-                    TextButton(onClick = onNotNow, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                        Text(stringResource(R.string.action_continue), color = p.onBackground)
-                    }
-                }
-                outcome == RoleOutcome.REFUSED || outcome == RoleOutcome.UNAVAILABLE -> {
-                    val title = stringResource(R.string.role_refused_title)
+                granted -> StatusLine(FasoIcons.Check, stringResource(R.string.role_already_default), p.secondary)
+                refused -> {
                     val body = stringResource(if (outcome == RoleOutcome.UNAVAILABLE) R.string.role_unavailable else R.string.role_refused_body)
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.surfaceVariant).padding(16.dp).testTag("role_refused"),
-                    ) {
-                        Text(title, style = MaterialTheme.typography.titleSmall, color = p.onBackground)
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.surfaceVariant).padding(16.dp).testTag("role_refused")) {
+                        Text(stringResource(R.string.role_refused_title), style = MaterialTheme.typography.titleSmall, color = p.onBackground)
                         Spacer(Modifier.height(4.dp))
                         Text(body, style = MaterialTheme.typography.bodyMedium, color = p.onSurfaceMuted)
                     }
-                    Spacer(Modifier.height(12.dp))
-                    PrimaryButton(stringResource(R.string.role_preview_mode), onNotNow, modifier = Modifier.fillMaxWidth())
+                }
+                else -> Unit
+            }
+            Spacer(Modifier.height(8.dp))
+            BenefitCard(FasoIcons.Grid, stringResource(R.string.role_card_home_title), stringResource(R.string.role_card_home_body))
+            BenefitCard(FasoIcons.Palette, stringResource(R.string.role_card_custom_title), stringResource(R.string.role_card_custom_body))
+            BenefitCard(FasoIcons.StarFilled, stringResource(R.string.role_card_identity_title), stringResource(R.string.role_card_identity_body))
+            Spacer(Modifier.height(12.dp))
+        }
+        // Actions toujours visibles.
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            when {
+                granted -> {
+                    PrimaryButton(stringResource(R.string.role_open_home), onOpenHome, icon = FasoIcons.Home, modifier = Modifier.fillMaxWidth().testTag("role_open_home"))
+                    TextButton(onClick = onNotNow, modifier = Modifier.heightIn(min = 48.dp).testTag("role_continue")) {
+                        Text(stringResource(R.string.action_continue), color = p.onBackground, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                refused -> {
+                    PrimaryButton(stringResource(R.string.role_preview_mode), onNotNow, modifier = Modifier.fillMaxWidth().testTag("role_preview"))
                     Spacer(Modifier.height(8.dp))
                     SecondaryButton(stringResource(R.string.role_open_system_settings), onOpenSystemSettings, modifier = Modifier.fillMaxWidth())
                 }
                 else -> {
-                    PrimaryButton(
-                        stringResource(R.string.role_set_default),
-                        onRequest,
-                        icon = FasoIcons.Home,
-                        modifier = Modifier.fillMaxWidth().testTag("role_set_default"),
-                    )
-                    TextButton(onClick = onNotNow, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp).testTag("role_not_now")) {
+                    PrimaryButton(stringResource(R.string.role_set_default), onRequest, icon = FasoIcons.Home, modifier = Modifier.fillMaxWidth().testTag("role_set_default"))
+                    TextButton(onClick = onNotNow, modifier = Modifier.heightIn(min = 48.dp).testTag("role_not_now")) {
                         Text(stringResource(R.string.role_not_now), color = p.onBackground, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            DanFaniBand(Modifier.fillMaxWidth().height(20.dp).clip(RoundedCornerShape(6.dp)), alpha = 0.9f)
-            Spacer(Modifier.height(16.dp))
         }
+        DanFaniBand(Modifier.fillMaxWidth().height(14.dp), alpha = 0.9f)
     }
 }
 
