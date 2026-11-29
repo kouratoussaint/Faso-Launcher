@@ -1,10 +1,10 @@
 # Politique de confidentialité — Faso Launcher
 
 > Version 1.0, validée par le propriétaire le 29/11/2026, rédigée à partir du code réellement livré
-> (audit de la phase 5). Reste à compléter : l'adresse de contact. Toute évolution du code (météo,
-> téléchargements…) impose de la mettre à jour avant publication.
+> (audit de la phase 5). Toute évolution du code (météo, téléchargements…) impose de la mettre à
+> jour avant publication.
 
-Identifiant de l'application : `com.fasosoft.fasolauncher`.
+Éditeur : FasoSoft — contact@fasosoft.com. Identifiant de l'application : `com.fasosoft.fasolauncher`.
 
 Faso Launcher est une application indépendante et non officielle. Non affiliée au gouvernement du
 Burkina Faso ni à la Présidence.
@@ -55,4 +55,4 @@ Données collectées : aucune. Données partagées : aucune. Chiffrement en tran
 transmission). Suppression : par l'utilisateur, sur l'appareil (voir ci-dessus).
 
 ## Contact
-À compléter par le propriétaire avant publication.
+FasoSoft : contact@fasosoft.com

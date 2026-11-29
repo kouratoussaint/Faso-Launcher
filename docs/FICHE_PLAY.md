@@ -37,6 +37,7 @@ entièrement sans Internet.
 • Aucune publicité, aucun compte, aucune collecte de données
 • L'application ne demande pas l'accès à Internet
 • Vous pouvez revenir à votre ancien écran d'accueil à tout moment depuis les paramètres d'Android
+• Logiciel libre (licence GNU GPL v3), code source public
 
 **Accessible**
 • Compatible TalkBack, grandes tailles de police, cibles tactiles confortables
@@ -47,4 +48,4 @@ Application indépendante et non officielle. Non affiliée au gouvernement du Bu
 Personnalisation
 
 ## Coordonnées
-Adresse e-mail de contact : à fournir par le propriétaire (obligatoire sur Google Play).
+Développeur : FasoSoft — adresse e-mail de contact : contact@fasosoft.com

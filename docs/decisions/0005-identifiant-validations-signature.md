@@ -8,9 +8,9 @@ Date : 29/11/2026 — Statut : accepté
 | Identifiant de l'application | `com.fasosoft.fasolauncher` |
 | Icône monochrome, glyphes des packs d'icônes, décors dessinés | Validés |
 | Catalogue documentaire | Accepté vide pour la version 1.0 ; tout ajout ultérieur suit les règles de `docs/ressources/` (source, contexte, date, licence, validation humaine) |
-| Politique de confidentialité (`docs/CONFIDENTIALITE.md`) | Validée ; contact support à compléter |
+| Politique de confidentialité (`docs/CONFIDENTIALITE.md`) | Validée ; contact ajouté ensuite (ADR 0006) |
 | Conservation de la clé de signature | Hors dépôt : Play App Signing (clé finale chez Google) et clé d'importation dans les secrets d'un environnement GitHub protégé |
-| Licence du code | En attente (explication demandée) — aucun fichier `LICENSE` ajouté |
+| Licence du code | GPL-3.0 (décidée ensuite, voir ADR 0006) |
 
 ## Identifiant
 - `applicationId = "com.fasosoft.fasolauncher"`. Il ne pourra plus changer après la première

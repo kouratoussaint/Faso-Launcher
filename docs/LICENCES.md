@@ -5,8 +5,18 @@ contenu du binaire release-équivalent (`aapt2 dump`, `unzip -l` de l'APK « ben
 R8 comme la release). À refaire avant chaque version : toute nouvelle dépendance doit être ajoutée ici.
 
 ## Code de Faso Launcher
-Licence **non choisie**. Proposition : Apache-2.0, à valider par le propriétaire du dépôt. Tant
-qu'aucun fichier `LICENSE` n'est ajouté, tous droits réservés.
+**GNU General Public License version 3** (`GPL-3.0-only`), choisie par le propriétaire le 29/11/2026
+(ADR 0006). © 2026 FasoSoft. Texte complet : [`LICENSE`](../LICENSE), copie dans l'application
+(`assets/licences/GPL-3.0.txt`, affichée dans À propos avec le copyright, l'absence de garantie et
+l'emplacement du code source, comme l'exige l'article 5 d). Le texte provient du paquet Debian
+`base-files` (identique à `gpl-3.0.txt` de la FSF, 35 149 octets, SHA-256 `3972dc97…fb36986`).
+
+Conditions supplémentaires (article 7 b et e) : pas de droit sur les noms « Faso Launcher »,
+« FasoSoft » ni sur le logo au titre du droit des marques ; une version modifiée redistribuée doit
+porter un autre nom et un autre logo.
+
+Compatibilité : les bibliothèques sous Apache 2.0 peuvent être intégrées dans un programme sous
+GPL-3.0 ; les polices sous OFL 1.1 peuvent être distribuées avec lui en gardant leur propre licence.
 
 ## Bibliothèques incluses dans l'application
 

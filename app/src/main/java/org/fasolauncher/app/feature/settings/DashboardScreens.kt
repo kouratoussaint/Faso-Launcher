@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,9 +47,9 @@ import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.PrimaryButton
 import org.fasolauncher.app.core.designsystem.SecondaryButton
 import org.fasolauncher.app.core.designsystem.SectionTitle
-import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.designsystem.SettingsRow
 import org.fasolauncher.app.core.designsystem.StarDivider
+import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.feature.onboarding.BrandHeader
 
@@ -69,6 +70,23 @@ fun AboutScreen(onBack: () -> Unit) {
             DisclaimerNote()
             SectionTitle(stringResource(R.string.about_privacy_title))
             Text(stringResource(R.string.about_privacy_body), style = MaterialTheme.typography.bodyMedium, color = p.onBackground)
+            // Mentions légales appropriées exigées par la GPL-3.0 (article 5 d) : copyright, absence
+            // de garantie, licence et accès à son texte complet, emplacement du code source.
+            SectionTitle(stringResource(R.string.about_app_licence_title))
+            Text(stringResource(R.string.about_app_licence_body), style = MaterialTheme.typography.bodyMedium, color = p.onBackground)
+            SelectionContainer {
+                Text(stringResource(R.string.about_source), style = MaterialTheme.typography.bodyMedium, color = p.onBackground)
+            }
+            SecondaryButton(
+                stringResource(R.string.about_gpl_button),
+                onClick = { licence = "GPL-3.0.txt" },
+                icon = FasoIcons.Eye,
+                modifier = Modifier.fillMaxWidth().testTag("about_licence_gpl"),
+            )
+            SectionTitle(stringResource(R.string.about_contact_title))
+            SelectionContainer {
+                Text(stringResource(R.string.about_contact_body), style = MaterialTheme.typography.bodyMedium, color = p.onBackground)
+            }
             SectionTitle(stringResource(R.string.about_licences_title))
             Text(stringResource(R.string.about_licences_body), style = MaterialTheme.typography.bodyMedium, color = p.onBackground)
             listOf("OFL-Manrope.txt", "OFL-Inter.txt", "OFL-SpaceGrotesk.txt").forEach { file ->
@@ -83,7 +101,8 @@ fun AboutScreen(onBack: () -> Unit) {
                 runCatching { context.assets.open("licences/$file").bufferedReader().use { it.readText() } }.getOrDefault("")
             }
         }
-        LicenceDialog(file.removeSuffix(".txt"), text, onDismiss = { licence = null })
+        val title = if (file == "GPL-3.0.txt") stringResource(R.string.about_gpl_button) else file.removeSuffix(".txt")
+        LicenceDialog(title, text, onDismiss = { licence = null })
     }
 }
 
@@ -96,7 +115,7 @@ private fun LicenceDialog(title: String, text: String, onDismiss: () -> Unit) {
         containerColor = p.surface,
         title = { Text(title, color = p.onBackground) },
         text = {
-            Box(Modifier.height(360.dp).verticalScroll(rememberScrollState())) {
+            Box(Modifier.height(360.dp).verticalScroll(rememberScrollState()).testTag("licence_text")) {
                 Text(text, style = MaterialTheme.typography.bodySmall, color = p.onBackground)
             }
         },
