@@ -7,15 +7,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import org.fasolauncher.app.container
-import org.fasolauncher.app.core.designsystem.FasoPalette
-import org.fasolauncher.app.core.designsystem.FasoTheme
-import org.fasolauncher.app.core.prefs.DarkMode
+import org.fasolauncher.app.core.theme.FasoThemedContent
 import org.fasolauncher.app.feature.settings.Screen
 import org.fasolauncher.app.feature.settings.SettingsActivity
 
@@ -38,12 +35,7 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
-            val dark = when (settings.darkMode) {
-                DarkMode.SYSTEM -> isSystemInDarkTheme()
-                DarkMode.DARK -> true
-                DarkMode.LIGHT -> false
-            }
-            FasoTheme(palette = if (dark) FasoPalette.DarkDefault else FasoPalette.LightDefault) {
+            FasoThemedContent(settings) {
                 HomeScreen(vm, onOpenSettings = ::openSettings)
             }
         }

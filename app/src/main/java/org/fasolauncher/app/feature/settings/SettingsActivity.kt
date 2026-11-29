@@ -8,19 +8,28 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,25 +38,37 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fasolauncher.app.R
 import org.fasolauncher.app.container
-import org.fasolauncher.app.core.designsystem.FasoColors
-import org.fasolauncher.app.core.designsystem.FasoIcons
-import org.fasolauncher.app.core.designsystem.SettingsRow
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import org.fasolauncher.app.core.designsystem.FasoPalette
-import org.fasolauncher.app.core.designsystem.FasoTheme
-import org.fasolauncher.app.core.prefs.DarkMode
+import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.theme.FasoThemedContent
+import org.fasolauncher.app.core.theme.ThemeCatalog
+import org.fasolauncher.app.core.wallpaper.WallpaperError
+import org.fasolauncher.app.core.wallpaper.WallpaperException
+import org.fasolauncher.app.core.wallpaper.WallpaperRef
+import org.fasolauncher.app.feature.customization.AppearanceScreen
+import org.fasolauncher.app.feature.customization.CustomBottomBar
+import org.fasolauncher.app.feature.customization.CustomTab
+import org.fasolauncher.app.feature.customization.CustomizationDashboard
+import org.fasolauncher.app.feature.customization.GalleryScreen
+import org.fasolauncher.app.feature.customization.IconActions
+import org.fasolauncher.app.feature.customization.IconsScreen
+import org.fasolauncher.app.feature.customization.SettingsListScreen
+import org.fasolauncher.app.feature.customization.ThemePreviewScreen
+import org.fasolauncher.app.feature.customization.ThemesScreen
+import org.fasolauncher.app.feature.customization.WallpaperPreviewScreen
 import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
 import org.fasolauncher.app.feature.onboarding.WelcomeScreen
 
-/** Écrans de l'activité de réglages. */
-enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS }
+/** Destinations directes acceptées par [SettingsActivity.EXTRA_SCREEN]. */
+enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE }
 
 /**
  * Activité distincte de l'accueil (icône « Faso Launcher » dans la liste d'applications) :
- * bienvenue, choix du launcher par défaut, personnalisation et réglages.
+ * bienvenue, choix du launcher par défaut, personnalisation (Accueil, Thèmes, Galerie, Réglages).
+ *
+ * La pile de navigation est une liste de chaînes (sauvegardée) : `TAB:<onglet>`, `THEME:<id>`,
+ * `WALLPAPER:<référence>` ou le nom d'un [Screen].
  */
 class SettingsActivity : ComponentActivity() {
 
@@ -68,12 +89,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             val settings by loaded.collectAsStateWithLifecycle()
             val s = settings ?: return@setContent
-            val dark = when (s.darkMode) {
-                DarkMode.SYSTEM -> isSystemInDarkTheme()
-                DarkMode.DARK -> true
-                DarkMode.LIGHT -> false
-            }
-            FasoTheme(palette = if (dark) FasoPalette.DarkDefault else FasoPalette.LightDefault) {
+            FasoThemedContent(s) {
                 Box(Modifier.semantics { testTagsAsResourceId = true }) {
                     SettingsNavHost(initial = initialStack(s), settings = s)
                 }
@@ -81,28 +97,39 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
-    private fun initialStack(s: LauncherSettings): List<Screen> {
-        if (!s.onboardingDone) return listOf(Screen.WELCOME)
+    private fun initialStack(s: LauncherSettings): List<String> {
+        if (!s.onboardingDone) return listOf(Screen.WELCOME.name)
         val requested = intent.getStringExtra(EXTRA_SCREEN)?.let { runCatching { Screen.valueOf(it) }.getOrNull() }
         return when (requested) {
-            Screen.HOME_SETTINGS, Screen.ABOUT -> listOf(Screen.DASHBOARD, requested)
-            else -> listOf(Screen.DASHBOARD)
+            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT -> listOf(tab(CustomTab.SETTINGS), requested.name)
+            Screen.THEMES -> listOf(tab(CustomTab.THEMES))
+            Screen.GALLERY -> listOf(tab(CustomTab.GALLERY))
+            else -> listOf(tab(CustomTab.HOME))
         }
     }
 
+    private fun tab(t: CustomTab) = "TAB:${t.name}"
+
     @Composable
-    private fun SettingsNavHost(initial: List<Screen>, settings: LauncherSettings) {
+    private fun SettingsNavHost(initial: List<String>, settings: LauncherSettings) {
         val context = LocalContext.current
+        val resources = LocalResources.current
         val c = context.container
         val scope = rememberCoroutineScope()
+        val snackbar = remember { SnackbarHostState() }
         var stack by rememberSaveable { mutableStateOf(initial) }
         val current = stack.last()
-        fun push(s: Screen) { stack = stack + s }
-        fun replaceAll(s: Screen) { stack = listOf(s) }
-        BackHandler(enabled = stack.size > 1) { stack = stack.dropLast(1) }
+        fun push(d: String) { stack = stack + d }
+        fun pop() { stack = stack.dropLast(1) }
+        fun replaceAll(d: String) { stack = listOf(d) }
+        fun message(id: Int, vararg args: Any) { scope.launch { snackbar.showSnackbar(resources.getString(id, *args)) } }
+        BackHandler(enabled = stack.size > 1) { pop() }
 
         var isDefault by remember { mutableStateOf(c.homeRole.isDefaultHome()) }
         var outcome by rememberSaveable { mutableStateOf(RoleOutcome.NONE) }
+        var busy by remember { mutableStateOf(false) }
+        var galleryRefresh by remember { mutableIntStateOf(0) }
+        val lastWallpaper by c.wallpapers.lastApplied.collectAsStateWithLifecycle(initialValue = null)
         LifecycleResumeEffect(Unit) {
             isDefault = c.homeRole.isDefaultHome()
             onPauseOrDispose { }
@@ -113,7 +140,7 @@ class SettingsActivity : ComponentActivity() {
         }
         val finishOnboarding: () -> Unit = {
             scope.launch { c.settings.setOnboardingDone(true) }
-            replaceAll(Screen.DASHBOARD)
+            replaceAll(tab(CustomTab.HOME))
         }
         val requestRole: () -> Unit = {
             val intent = c.homeRole.roleRequestIntent()
@@ -129,58 +156,195 @@ class SettingsActivity : ComponentActivity() {
             scope.launch { c.settings.setOnboardingDone(true) }
             startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-
-        when (current) {
-            Screen.WELCOME -> WelcomeScreen(onStart = { push(Screen.ROLE) }, onQuit = { finish() })
-            Screen.ROLE -> RoleScreen(
-                isDefault = isDefault,
-                outcome = outcome,
-                onRequest = requestRole,
-                onOpenSystemSettings = { runCatching { startActivity(c.homeRole.homeSettingsIntent()) } },
-                onNotNow = finishOnboarding,
-                onOpenHome = openHome,
-            )
-            Screen.DASHBOARD -> DashboardScreen(
-                isDefault = isDefault,
-                settings = settings,
-                onSetDefault = { push(Screen.ROLE) },
-                onChangeLauncher = { runCatching { startActivity(c.homeRole.homeSettingsIntent()) } },
-                onOpenHome = openHome,
-                onAbout = { push(Screen.ABOUT) },
-                extraRows = {
-                    SettingsRow(
-                        title = stringResource(R.string.hs_title),
-                        subtitle = stringResource(R.string.settings_home_row_body),
-                        icon = FasoIcons.Home,
-                        iconBackground = FasoColors.PrestigeGold,
-                        iconTint = FasoColors.Black,
-                        onClick = { push(Screen.HOME_SETTINGS) },
-                        modifier = Modifier.testTag("row_home_settings"),
-                    )
+        val changeLauncher: () -> Unit = { runCatching { startActivity(c.homeRole.homeSettingsIntent()) } }
+        fun wallpaperError(e: Throwable) {
+            val err = (e as? WallpaperException)?.error
+            message(
+                when (err) {
+                    WallpaperError.NOT_ALLOWED -> R.string.wp_not_allowed
+                    WallpaperError.TOO_LARGE -> R.string.gallery_import_too_large
+                    WallpaperError.NOT_IMAGE -> R.string.gallery_import_not_image
+                    WallpaperError.DECODE_FAILED -> R.string.gallery_import_failed
+                    else -> R.string.wp_failed
                 },
-            )
-            Screen.ABOUT -> AboutScreen(onBack = { stack = stack.dropLast(1) })
-            Screen.HOME_SETTINGS -> HomeSettingsScreen(
-                settings = settings,
-                actions = remember {
-                    object : HomeSettingsActions {
-                        override fun setGrid(columns: Int, rows: Int) { scope.launch { c.settings.setGrid(columns, rows) } }
-                        override fun setIconSize(dp: Int) { scope.launch { c.settings.setIconSize(dp) } }
-                        override fun setShowLabels(show: Boolean) { scope.launch { c.settings.setShowLabels(show) } }
-                        override fun setDockSlots(slots: Int) { scope.launch { c.settings.setDockSlots(slots) } }
-                        override fun setDockButton(show: Boolean) { scope.launch { c.settings.setDockAppsButton(show) } }
-                        override fun setDrawerColumns(columns: Int) { scope.launch { c.settings.setDrawerColumns(columns) } }
-                        override fun setReduceMotion(reduce: Boolean) { scope.launch { c.settings.setReduceMotion(reduce) } }
-                        override fun resetHome() {
-                            scope.launch {
-                                c.resetHome()
-                                android.widget.Toast.makeText(context, R.string.hs_reset_done, android.widget.Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                },
-                onBack = { stack = stack.dropLast(1) },
             )
         }
+
+        Box(Modifier.fillMaxSize()) {
+            when {
+                current == Screen.WELCOME.name -> WelcomeScreen(onStart = { push(Screen.ROLE.name) }, onQuit = { finish() })
+                current == Screen.ROLE.name -> RoleScreen(
+                    isDefault = isDefault,
+                    outcome = outcome,
+                    onRequest = requestRole,
+                    onOpenSystemSettings = changeLauncher,
+                    onNotNow = finishOnboarding,
+                    onOpenHome = openHome,
+                )
+                current.startsWith("TAB:") -> {
+                    val selected = runCatching { CustomTab.valueOf(current.removePrefix("TAB:")) }.getOrDefault(CustomTab.HOME)
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f)) {
+                            when (selected) {
+                                CustomTab.HOME -> CustomizationDashboard(
+                                    settings = settings,
+                                    lastWallpaper = lastWallpaper,
+                                    isDefault = isDefault,
+                                    onThemes = { stack = stack.dropLast(1) + tab(CustomTab.THEMES) },
+                                    onCustomize = { stack = stack.dropLast(1) + tab(CustomTab.SETTINGS) },
+                                    onGallery = { stack = stack.dropLast(1) + tab(CustomTab.GALLERY) },
+                                    onSetDefault = { push(Screen.ROLE.name) },
+                                    onOpenHome = openHome,
+                                )
+                                CustomTab.THEMES -> ThemesScreen(
+                                    settings = settings,
+                                    busy = busy,
+                                    onPreview = { push("THEME:${it.id}") },
+                                    onApply = { push("THEME:${it.id}") },
+                                    onRevert = {
+                                        scope.launch {
+                                            busy = true
+                                            c.themes.revert(withWallpaper = true)
+                                                .onSuccess { if (it != null) message(R.string.theme_reverted) }
+                                                .onFailure { wallpaperError(it) }
+                                            busy = false
+                                        }
+                                    },
+                                )
+                                CustomTab.GALLERY -> GalleryScreen(
+                                    onOpen = { push("WALLPAPER:${it.encode()}") },
+                                    importing = busy,
+                                    refreshKey = galleryRefresh,
+                                    onImport = { uri ->
+                                        scope.launch {
+                                            busy = true
+                                            runCatching { c.wallpapers.import(uri) }
+                                                .onSuccess { name ->
+                                                    galleryRefresh++
+                                                    push("WALLPAPER:${WallpaperRef.Imported(name).encode()}")
+                                                }
+                                                .onFailure { wallpaperError(it) }
+                                            busy = false
+                                        }
+                                    },
+                                    onDeleteImport = { name ->
+                                        c.thumbnails.evict(WallpaperRef.Imported(name))
+                                        c.wallpapers.deleteImported(name)
+                                        galleryRefresh++
+                                    },
+                                )
+                                CustomTab.SETTINGS -> SettingsListScreen(
+                                    onHome = { push(Screen.HOME_SETTINGS.name) },
+                                    onIcons = { push(Screen.ICONS.name) },
+                                    onAppearance = { push(Screen.APPEARANCE.name) },
+                                    onDefaultLauncher = changeLauncher,
+                                    onAbout = { push(Screen.ABOUT.name) },
+                                )
+                            }
+                        }
+                        CustomBottomBar(selected) { t -> stack = stack.dropLast(1) + tab(t) }
+                    }
+                }
+                current.startsWith("THEME:") -> {
+                    val theme = ThemeCatalog.byId(current.removePrefix("THEME:"))
+                    ThemePreviewScreen(
+                        theme = theme,
+                        settings = settings,
+                        busy = busy,
+                        onApply = { withWallpaper ->
+                            scope.launch {
+                                busy = true
+                                c.themes.apply(theme, withWallpaper)
+                                    .onSuccess {
+                                        message(R.string.theme_applied_message, resources.getString(theme.nameRes))
+                                        pop()
+                                    }
+                                    .onFailure { wallpaperError(it) }
+                                busy = false
+                            }
+                        },
+                        onBack = ::pop,
+                    )
+                }
+                current.startsWith("WALLPAPER:") -> {
+                    val ref = WallpaperRef.decode(current.removePrefix("WALLPAPER:"))
+                    if (ref == null) {
+                        pop()
+                    } else {
+                        WallpaperPreviewScreen(
+                            ref = ref,
+                            settings = settings,
+                            busy = busy,
+                            onApply = { target ->
+                                scope.launch {
+                                    busy = true
+                                    runCatching {
+                                        when (ref) {
+                                            is WallpaperRef.Builtin -> c.wallpapers.applyBuiltin(
+                                                org.fasolauncher.app.core.wallpaper.WallpaperCatalog.byId(ref.id) ?: error("inconnu"),
+                                                target,
+                                            )
+                                            is WallpaperRef.Imported -> c.wallpapers.applyImported(ref.fileName, target)
+                                        }
+                                    }.onSuccess {
+                                        message(R.string.wp_applied)
+                                        pop()
+                                    }.onFailure { wallpaperError(it) }
+                                    busy = false
+                                }
+                            },
+                            onBack = ::pop,
+                        )
+                    }
+                }
+                current == Screen.ABOUT.name -> AboutScreen(onBack = ::pop)
+                current == Screen.ICONS.name -> IconsScreen(
+                    settings = settings,
+                    actions = remember {
+                        object : IconActions {
+                            override fun setPack(id: String) { scope.launch { c.settings.setIconPack(id) } }
+                            override fun setShape(shape: IconShape) { scope.launch { c.settings.setIconShape(shape.id) } }
+                            override fun setSize(dp: Int) { scope.launch { c.settings.setIconSize(dp) } }
+                            override fun setLabels(show: Boolean) { scope.launch { c.settings.setShowLabels(show) } }
+                        }
+                    },
+                    onBack = ::pop,
+                )
+                current == Screen.APPEARANCE.name -> AppearanceScreen(
+                    settings = settings,
+                    onMode = { scope.launch { c.settings.setDarkMode(it) } },
+                    onReduceMotion = { scope.launch { c.settings.setReduceMotion(it) } },
+                    onBack = ::pop,
+                )
+                current == Screen.HOME_SETTINGS.name -> HomeSettingsScreen(
+                    settings = settings,
+                    actions = remember {
+                        object : HomeSettingsActions {
+                            override fun setGrid(columns: Int, rows: Int) { scope.launch { c.settings.setGrid(columns, rows) } }
+                            override fun setIconSize(dp: Int) { scope.launch { c.settings.setIconSize(dp) } }
+                            override fun setShowLabels(show: Boolean) { scope.launch { c.settings.setShowLabels(show) } }
+                            override fun setDockSlots(slots: Int) { scope.launch { c.settings.setDockSlots(slots) } }
+                            override fun setDockButton(show: Boolean) { scope.launch { c.settings.setDockAppsButton(show) } }
+                            override fun setDrawerColumns(columns: Int) { scope.launch { c.settings.setDrawerColumns(columns) } }
+                            override fun setReduceMotion(reduce: Boolean) { scope.launch { c.settings.setReduceMotion(reduce) } }
+                            override fun resetHome() {
+                                scope.launch {
+                                    c.resetHome()
+                                    message(R.string.hs_reset_done)
+                                }
+                            }
+                        }
+                    },
+                    onBack = ::pop,
+                )
+                else -> LaunchedEffectReset { replaceAll(tab(CustomTab.HOME)) }
+            }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
+        }
     }
+}
+
+@Composable
+private fun LaunchedEffectReset(action: () -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { action() }
 }

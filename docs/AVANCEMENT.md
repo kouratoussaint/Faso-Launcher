@@ -94,3 +94,24 @@ l'accueil et passage à 5 colonnes.
 - Pas de redimensionnement interactif des widgets (poignées) : prévu avec les widgets Android (phase 4).
 - Un dossier ne peut pas être placé dans un dossier (choix de simplicité).
 - Les pages vides ne sont pas supprimées automatiquement (suppression via le menu de l'accueil).
+
+## Phase 3 — Thèmes, packs d'icônes, galerie (branche `feature/phase-3-themes`)
+**Livré** (voir ADR 0003) : navigation de personnalisation Accueil / Thèmes / Galerie / Réglages ;
+5 thèmes avec aperçu, application atomique confirmée et retour au thème précédent ; 5 packs +
+icônes du système, forme, taille, étiquettes ; 15 fonds originaux en 4 collections + archives vides ;
+aperçu plein écran et application accueil/verrouillage/les deux ; import via le sélecteur photo ;
+écran Apparence (mode clair/sombre, animations).
+
+**Vérification locale**
+```
+./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:bundleRelease
+```
+Résultat observé : BUILD SUCCESSFUL, lint sans erreur, **63 tests** réussis dont ThemeCatalog (contrastes
+de toutes les palettes), IconPacks (contrastes des glyphes, association par rôle), WallpaperMath
+(échantillonnage, recadrage, noms sûrs), WallpaperRendering avec rendu graphique natif (les 15 fonds
+se dessinent, import réel d'une image, refus d'un fichier non image, application sur les deux écrans,
+thème atomique et retour arrière). Deux défauts trouvés par ces tests et corrigés : jointures
+semi-transparentes dans « Bandes tissées », contraste insuffisant du rouge sur fond sombre.
+
+**Tests instrumentés (CI)** : `CustomizationFlowTest` — thème Prestige appliqué puis retour à
+Original, fond appliqué sur les deux écrans, archives vides, pack Rouge puis icônes du système.

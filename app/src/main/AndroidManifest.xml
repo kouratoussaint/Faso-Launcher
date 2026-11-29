@@ -4,6 +4,8 @@
 
     <!-- Ouvre la boîte de dialogue système de désinstallation (confirmation par l'utilisateur). -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Application des fonds d'écran choisis par l'utilisateur (permission normale). -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <!--
       Visibilité minimale des paquets : uniquement les activités affichables dans un launcher

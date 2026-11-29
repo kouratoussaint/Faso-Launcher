@@ -10,8 +10,6 @@
     <string name="action_back">Retour</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_close">Fermer</string>
-    <string name="action_confirm">Confirmer</string>
-    <string name="action_apply">Appliquer</string>
     <string name="action_clear_search">Effacer la recherche</string>
     <string name="action_retry">Réessayer</string>
     <string name="action_quit">Quitter</string>
@@ -106,6 +104,124 @@
     <string name="hs_reset_done">Accueil réinitialisé.</string>
     <string name="hs_choice">%1$d</string>
     <string name="settings_home_row_body">Grille, pages, icônes, dock, tiroir</string>
+
+    <!-- Navigation de personnalisation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_themes">Thèmes</string>
+    <string name="nav_gallery">Galerie</string>
+    <string name="nav_settings">Réglages</string>
+    <string name="dashboard_apply_theme">Appliquer un thème</string>
+    <string name="dashboard_customize">Personnaliser</string>
+    <string name="dashboard_wallpapers">Fonds d’écran</string>
+    <string name="dashboard_wallpapers_body">Découvrez les collections</string>
+    <string name="dashboard_current_theme">Thème actuel : %1$s</string>
+
+    <!-- Thèmes (F09) -->
+    <string name="themes_title">Thèmes</string>
+    <string name="themes_subtitle">Choisissez un style complet pour votre écran d’accueil.</string>
+    <string name="theme_cat_all">Tous</string>
+    <string name="theme_cat_classic">Classiques</string>
+    <string name="theme_cat_modern">Modernes</string>
+    <string name="theme_cat_cultural">Culturels</string>
+    <string name="theme_active">Thème actif</string>
+    <string name="theme_preview">Aperçu</string>
+    <string name="theme_apply">Appliquer</string>
+    <string name="theme_applied">Appliqué</string>
+    <string name="theme_with_wallpaper">Appliquer aussi son fond d’écran</string>
+    <string name="theme_apply_confirm_title">Appliquer « %1$s » ?</string>
+    <string name="theme_apply_confirm_body">Le pack d’icônes et les couleurs seront changés. Vous pourrez revenir au thème précédent à tout moment.</string>
+    <string name="theme_apply_confirm_body_wallpaper">Le pack d’icônes, les couleurs et le fond de l’écran d’accueil seront changés. Vous pourrez revenir au thème précédent à tout moment.</string>
+    <string name="theme_applied_message">Thème « %1$s » appliqué.</string>
+    <string name="theme_revert">Revenir au thème précédent (%1$s)</string>
+    <string name="theme_reverted">Thème précédent rétabli.</string>
+    <string name="theme_original">Faso Original</string>
+    <string name="theme_original_desc">L’élégance du Burkina Faso au quotidien.</string>
+    <string name="theme_prestige">Faso Prestige</string>
+    <string name="theme_prestige_desc">Un style chic et raffiné, noir et or.</string>
+    <string name="theme_dan_fani">Faso Dan Fani</string>
+    <string name="theme_dan_fani_desc">Les couleurs du tissage traditionnel.</string>
+    <string name="theme_nature">Faso Nature</string>
+    <string name="theme_nature_desc">Un thème apaisant inspiré des paysages de savane.</string>
+    <string name="theme_ivoire">Faso Ivoire</string>
+    <string name="theme_ivoire_desc">Clair, minimaliste et lisible au quotidien.</string>
+
+    <!-- Packs d'icônes (F10) -->
+    <string name="icons_title">Icônes</string>
+    <string name="icons_subtitle">Pack d’icônes, forme, taille, étiquettes</string>
+    <string name="icons_packs">Packs d’icônes</string>
+    <string name="icons_fallback_note">Les applications sans icône dédiée gardent leur icône d’origine, présentée dans le cadre du pack.</string>
+    <string name="icons_shape">Forme</string>
+    <string name="pack_active">Actif</string>
+    <string name="pack_system">Icônes du système</string>
+    <string name="pack_system_desc">Les icônes d’origine de chaque application.</string>
+    <string name="pack_original">Faso Original</string>
+    <string name="pack_original_desc">Épuré et moderne, aux couleurs du Faso.</string>
+    <string name="pack_prestige">Faso Prestige</string>
+    <string name="pack_prestige_desc">Noir et or, élégant.</string>
+    <string name="pack_emeraude">Faso Émeraude</string>
+    <string name="pack_emeraude_desc">Moderne, sobre et raffiné.</string>
+    <string name="pack_ivoire">Faso Ivoire</string>
+    <string name="pack_ivoire_desc">Clair et lisible.</string>
+    <string name="pack_rouge">Faso Rouge</string>
+    <string name="pack_rouge_desc">Dynamique, aux couleurs nationales.</string>
+    <string name="shape_squircle">Coussin</string>
+    <string name="shape_rounded">Arrondie</string>
+    <string name="shape_circle">Cercle</string>
+
+    <!-- Apparence -->
+    <string name="appearance_title">Apparence</string>
+    <string name="appearance_subtitle">Mode clair ou sombre, animations</string>
+    <string name="appearance_mode">Mode d’affichage</string>
+    <string name="mode_theme">Selon le thème</string>
+    <string name="mode_system">Système</string>
+    <string name="mode_light">Clair</string>
+    <string name="mode_dark">Sombre</string>
+
+    <!-- Fonds d'écran (F08) -->
+    <string name="gallery_title">Fonds d’écran</string>
+    <string name="gallery_subtitle">Illustrations originales inspirées du Burkina Faso.</string>
+    <string name="gallery_all">Tout</string>
+    <string name="gallery_mine">Mes images</string>
+    <string name="gallery_import">Importer une image</string>
+    <string name="gallery_illustration">Illustration</string>
+    <string name="gallery_doc_empty_title">Aucune archive validée</string>
+    <string name="gallery_doc_empty_body">Les portraits et archives documentaires ne seront proposés qu’avec leur source, leur contexte, leur date et leur licence, après validation. Cette collection est vide pour le moment.</string>
+    <string name="gallery_mine_empty_title">Aucune image importée</string>
+    <string name="gallery_mine_empty_body">Choisissez une photo avec le sélecteur d’Android. Une copie redimensionnée est conservée uniquement sur votre téléphone.</string>
+    <string name="gallery_delete_import">Supprimer l’image importée</string>
+    <string name="gallery_import_failed">Cette image n’a pas pu être importée.</string>
+    <string name="gallery_import_too_large">Image trop volumineuse (25 Mo maximum).</string>
+    <string name="gallery_import_not_image">Le fichier choisi n’est pas une image.</string>
+    <string name="wp_preview_title">Aperçu du fond</string>
+    <string name="wp_apply">Appliquer</string>
+    <string name="wp_target_title">Appliquer le fond d’écran sur…</string>
+    <string name="wp_target_home">L’écran d’accueil</string>
+    <string name="wp_target_lock">L’écran de verrouillage</string>
+    <string name="wp_target_both">Les deux</string>
+    <string name="wp_applied">Fond d’écran appliqué.</string>
+    <string name="wp_failed">Le fond d’écran n’a pas pu être appliqué.</string>
+    <string name="wp_not_allowed">Le changement de fond d’écran n’est pas autorisé sur cet appareil.</string>
+    <string name="wp_imported_name">Image importée</string>
+    <string name="wp_col_patrimoine">Patrimoine</string>
+    <string name="wp_col_culture">Culture</string>
+    <string name="wp_col_nature">Nature</string>
+    <string name="wp_col_abstrait">Abstrait</string>
+    <string name="wp_col_documentaire">Archives</string>
+    <string name="wp_facade_ocre">Façade ocre</string>
+    <string name="wp_motifs_muraux">Motifs muraux</string>
+    <string name="wp_greniers">Greniers au couchant</string>
+    <string name="wp_losanges">Losanges tissés</string>
+    <string name="wp_bandes">Bandes tissées</string>
+    <string name="wp_chevrons">Chevrons</string>
+    <string name="wp_damier">Damier tissé</string>
+    <string name="wp_savane_aube">Savane à l’aube</string>
+    <string name="wp_savane_nuit">Savane la nuit</string>
+    <string name="wp_crepuscule">Crépuscule</string>
+    <string name="wp_dunes">Dunes du Sahel</string>
+    <string name="wp_drapeau">Drapeau ondulé</string>
+    <string name="wp_lignes_or">Lignes d’or</string>
+    <string name="wp_rayons">Rayons</string>
+    <string name="wp_ivoire">Ivoire</string>
 
     <!-- Tiroir (F05) et recherche (F06) -->
     <string name="drawer_title">Applications</string>

@@ -615,7 +615,7 @@ private fun HomeItemCell(
                     dimmed = item.type == TYPE_APP && !index.available(item.appKey),
                 ) {
                     if (item.type == TYPE_FOLDER) FolderIcon(layout.folders[item.id].orEmpty(), size)
-                    else item.appKey?.let { AppIconImage(it, size) }
+                    else item.appKey?.let { ThemedAppIcon(it, size) }
                 }
             }
         }
@@ -755,7 +755,7 @@ private fun HomeDock(
                         IconAndLabel(label, showLabel = false, highlighted = isTarget, dimmed = item.type == TYPE_APP && !index.available(item.appKey)) {
                             val size = settings.iconSizeDp.dp
                             if (item.type == TYPE_FOLDER) FolderIcon(layout.folders[item.id].orEmpty(), size)
-                            else item.appKey?.let { AppIconImage(it, size) }
+                            else item.appKey?.let { ThemedAppIcon(it, size) }
                         }
                         if (menuFor == item.id) menu(item)
                     }
@@ -857,7 +857,7 @@ private fun DragGhost(drag: DragState, settings: LauncherSettings, layout: HomeL
     val ch = with(density) { (drag.gridBounds.height / settings.gridRows).toDp() }
     Box(Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }.alpha(0.9f)) {
         when (item.type) {
-            TYPE_APP -> item.appKey?.let { AppIconImage(it, settings.iconSizeDp.dp) }
+            TYPE_APP -> item.appKey?.let { ThemedAppIcon(it, settings.iconSizeDp.dp) }
             TYPE_FOLDER -> FolderIcon(layout.folders[item.id].orEmpty(), settings.iconSizeDp.dp)
             else -> Box(
                 Modifier
