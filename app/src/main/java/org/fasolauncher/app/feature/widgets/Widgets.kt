@@ -92,6 +92,7 @@ object InternalWidgetKind {
     const val DATE = "date"
     const val BATTERY = "battery"
     const val QUOTE = "quote"
+    const val WEATHER = "weather"
 }
 
 private val textShadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 10f)
@@ -254,6 +255,7 @@ fun WidgetPicker(
         add(Triple(InternalWidgetKind.DATE, R.string.widget_date, 2 to 2))
         add(Triple(InternalWidgetKind.BATTERY, R.string.widget_battery, 2 to 2))
         if (quoteAvailable) add(Triple(InternalWidgetKind.QUOTE, R.string.widget_quote, columns to 2))
+        add(Triple(InternalWidgetKind.WEATHER, R.string.widget_weather, columns to 2))
     }
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("widget_picker")) {
         FasoTopBar(
@@ -272,6 +274,8 @@ fun WidgetPicker(
                     title = stringResource(label),
                     subtitle = if (kind == InternalWidgetKind.QUOTE) {
                         stringResource(R.string.widget_quote_desc)
+                    } else if (kind == InternalWidgetKind.WEATHER) {
+                        stringResource(R.string.widget_weather_desc)
                     } else {
                         stringResource(R.string.widget_size, span.first, span.second)
                     },
@@ -283,6 +287,7 @@ fun WidgetPicker(
                             InternalWidgetKind.DATE -> DateWidget()
                             InternalWidgetKind.BATTERY -> BatteryWidget()
                             InternalWidgetKind.QUOTE -> Icon(FasoIcons.Quote, null, tint = FasoColors.Gold, modifier = Modifier.align(Alignment.Center))
+                            InternalWidgetKind.WEATHER -> Icon(FasoIcons.CloudSun, null, tint = FasoColors.Gold, modifier = Modifier.align(Alignment.Center))
                             else -> Icon(FasoIcons.Clock, null, tint = FasoColors.Gold, modifier = Modifier.align(Alignment.Center))
                         }
                     }

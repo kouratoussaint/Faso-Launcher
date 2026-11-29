@@ -22,6 +22,7 @@ import org.fasolauncher.app.core.system.HomeRoleHelper
 import org.fasolauncher.app.core.theme.ThemeApplier
 import org.fasolauncher.app.core.wallpaper.ThumbnailCache
 import org.fasolauncher.app.core.wallpaper.WallpaperService
+import org.fasolauncher.app.core.weather.WeatherRepository
 import org.fasolauncher.app.core.widgets.WidgetHostManager
 
 /** Conteneur de dépendances (injection manuelle, voir ADR 0001). */
@@ -47,6 +48,9 @@ class AppContainer(context: Context) {
     val widgets by lazy { WidgetHostManager(appContext) }
     val catalog by lazy { CatalogRepository(appContext, database.favoriteDao()) }
     val layout by lazy { HomeLayoutRepository(database) }
+    val weather by lazy {
+        WeatherRepository(appContext, "FasoLauncher/${BuildConfig.VERSION_NAME} (+https://github.com/kouratoussaint/Faso-Launcher)")
+    }
     val backup by lazy {
         BackupManager(appContext.contentResolver, settings, layout, database.favoriteDao(), apps, widgets, BuildConfig.VERSION_NAME)
     }

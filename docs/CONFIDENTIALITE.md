@@ -10,8 +10,9 @@ Faso Launcher est une application indépendante et non officielle. Non affiliée
 Burkina Faso ni à la Présidence.
 
 ## En résumé
-- Aucune donnée n'est collectée, transmise ou vendue.
-- L'application ne demande **pas** l'accès à Internet : elle ne peut rien envoyer.
+- Aucune donnée n'est collectée ni vendue par FasoSoft ; aucun serveur FasoSoft.
+- Par défaut, l'application n'envoie rien. La seule fonction en ligne est la **météo facultative**,
+  désactivée tant que vous ne l'activez pas (voir « Météo »).
 - Pas de compte, pas de publicité, pas de mesure d'audience, pas de rapport de plantage automatique.
 - Aucune opinion, aucun profil politique n'est recueilli.
 
@@ -33,6 +34,19 @@ relève de ces applications.
 fichier vous appartient ; si vous le placez dans un dossier synchronisé (par exemple un service de
 stockage en ligne), c'est ce service qui le transfère, selon ses propres conditions.
 
+## Météo (facultative, désactivée par défaut)
+Si vous l'activez (Réglages > Météo), l'application interroge directement le service
+**Open-Meteo** (https://open-meteo.com), en HTTPS :
+- **recherche de ville** : le nom de ville que vous tapez ;
+- **prévisions** : les coordonnées de la ville choisie, arrondies à 0,01° (environ 1 km).
+
+Votre position n'est jamais lue (aucune autorisation de localisation). Comme pour tout service en
+ligne, Open-Meteo voit l'adresse IP de connexion ; ses propres conditions s'appliquent
+(https://open-meteo.com/en/terms). Aucun compte, aucun identifiant d'appareil, aucun cookie.
+Actualisation au plus une fois par heure, uniquement quand le widget Météo est affiché ; aucune
+activité en arrière-plan. La ville choisie et les dernières prévisions sont conservées sur le
+téléphone. **Désactiver et effacer** : Réglages > Météo > « Désactiver et effacer les données météo ».
+
 **Aucune sauvegarde automatique** : la sauvegarde cloud et le transfert d'appareil sont désactivés pour
 ces données (`allowBackup=false`, règles d'exclusion).
 
@@ -41,8 +55,9 @@ ces données (`allowBackup=false`, règles d'exclusion).
 |---|---|
 | `SET_WALLPAPER` | Appliquer le fond d'écran que vous choisissez |
 | `REQUEST_DELETE_PACKAGES` | Ouvrir la confirmation système de désinstallation quand vous la demandez |
+| `INTERNET` | Uniquement pour la météo facultative, si vous l'activez |
 
-L'application ne demande ni Internet, ni localisation, ni contacts, ni appareil photo, ni accès à
+L'application ne demande ni localisation, ni contacts, ni appareil photo, ni accès à
 toutes les applications (`QUERY_ALL_PACKAGES`), ni service d'accessibilité. La visibilité des
 applications est limitée aux applications lançables (déclaration `<queries>`).
 
@@ -55,9 +70,12 @@ applications est limitée aux applications lançables (déclaration `<queries>`)
 - Tout effacer : Paramètres Android > Applications > Faso Launcher > Stockage > Effacer les données,
   ou désinstaller l'application.
 
-## Déclaration Play « Sécurité des données » (projet)
-Données collectées : aucune. Données partagées : aucune. Chiffrement en transit : sans objet (aucune
-transmission). Suppression : par l'utilisateur, sur l'appareil (voir ci-dessus).
+## Déclaration Play « Sécurité des données » (projet, à confirmer par le propriétaire)
+Recommandation prudente : **Position approximative** — collectée (envoyée au fournisseur météo),
+facultative (désactivée par défaut), finalité « Fonctionnalités de l'application », non partagée
+(Open-Meteo agit comme prestataire du service demandé), non conservée par FasoSoft. Aucune autre
+donnée collectée ou partagée. Chiffrement en transit : oui (HTTPS). Suppression : par l'utilisateur,
+sur l'appareil (voir ci-dessus).
 
 ## Contact
 FasoSoft : contact@fasosoft.com

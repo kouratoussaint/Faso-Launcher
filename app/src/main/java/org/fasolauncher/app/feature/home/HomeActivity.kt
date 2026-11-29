@@ -68,6 +68,7 @@ class HomeActivity : ComponentActivity() {
                     onOpenSettings = ::openSettings,
                     onAddProviderWidget = ::addProviderWidget,
                     onOpenCatalog = { openSettingsScreen(Screen.CATALOG) },
+                    onOpenWeather = { openSettingsScreen(Screen.WEATHER) },
                 )
             }
         }

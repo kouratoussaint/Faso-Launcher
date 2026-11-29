@@ -55,6 +55,7 @@ import org.fasolauncher.app.core.theme.ThemeCatalog
 import org.fasolauncher.app.core.wallpaper.WallpaperError
 import org.fasolauncher.app.core.wallpaper.WallpaperException
 import org.fasolauncher.app.core.wallpaper.WallpaperRef
+import org.fasolauncher.app.core.weather.WeatherState
 import org.fasolauncher.app.feature.catalog.CatalogScreen
 import org.fasolauncher.app.feature.customization.AppearanceScreen
 import org.fasolauncher.app.feature.customization.CustomBottomBar
@@ -71,9 +72,10 @@ import org.fasolauncher.app.feature.home.HomeActivity
 import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
 import org.fasolauncher.app.feature.onboarding.WelcomeScreen
+import org.fasolauncher.app.feature.weather.WeatherSettingsScreen
 
 /** Destinations directes acceptées par [SettingsActivity.EXTRA_SCREEN]. */
-enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG }
+enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER }
 
 /**
  * Activité distincte de l'accueil (icône « Faso Launcher » dans la liste d'applications) :
@@ -113,7 +115,7 @@ class SettingsActivity : ComponentActivity() {
         if (!s.onboardingDone) return listOf(Screen.WELCOME.name)
         val requested = intent.getStringExtra(EXTRA_SCREEN)?.let { runCatching { Screen.valueOf(it) }.getOrNull() }
         return when (requested) {
-            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG -> listOf(tab(CustomTab.SETTINGS), requested.name)
+            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG, Screen.WEATHER -> listOf(tab(CustomTab.SETTINGS), requested.name)
             Screen.THEMES -> listOf(tab(CustomTab.THEMES))
             Screen.GALLERY -> listOf(tab(CustomTab.GALLERY))
             else -> listOf(tab(CustomTab.HOME))
@@ -310,6 +312,17 @@ class SettingsActivity : ComponentActivity() {
                                             },
                                             modifier = Modifier.testTag("row_widgets"),
                                         )
+                                        val weatherState by c.weather.state.collectAsStateWithLifecycle(initialValue = WeatherState())
+                                        SettingsRow(
+                                            stringResource(R.string.weather_title),
+                                            weatherState.city?.takeIf { weatherState.enabled }?.let { stringResource(R.string.weather_settings_body_on, it.name) }
+                                                ?: stringResource(R.string.weather_settings_body),
+                                            FasoIcons.CloudSun,
+                                            FasoColors.PrestigeGold,
+                                            onClick = { push(Screen.WEATHER.name) },
+                                            modifier = Modifier.testTag("row_weather"),
+                                            iconTint = FasoColors.Black,
+                                        )
                                         SettingsRow(
                                             stringResource(R.string.backup_export_title),
                                             stringResource(R.string.backup_export_body),
@@ -398,6 +411,7 @@ class SettingsActivity : ComponentActivity() {
                 }
                 current == Screen.ABOUT.name -> AboutScreen(onBack = ::pop)
                 current == Screen.CATALOG.name -> CatalogScreen(onBack = ::pop)
+                current == Screen.WEATHER.name -> WeatherSettingsScreen(onBack = ::pop, onMessage = { message(it) })
                 current == Screen.ICONS.name -> IconsScreen(
                     settings = settings,
                     actions = remember {

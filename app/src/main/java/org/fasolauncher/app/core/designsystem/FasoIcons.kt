@@ -54,6 +54,17 @@ object FasoIcons {
     val Upload by lazy { stroke("upload", "M12,15V4M7,9L12,4L17,9M5,20H19") }
     val Undo by lazy { stroke("undo", "M9,5L4,10L9,15M4,10H14a6,6 0,0,1 0,12H11") }
     val Moon by lazy { stroke("moon", "M20,14.5A8,8 0,1,1 9.5,4A6.5,6.5 0,0,0 20,14.5Z") }
+
+    // Météo (dessins originaux, même style que les autres icônes).
+    val Sun by lazy { stroke("sun", circle(12f, 12f, 4f) + "M12,2.5V4.5M12,19.5V21.5M2.5,12H4.5M19.5,12H21.5M5.3,5.3L6.7,6.7M17.3,17.3L18.7,18.7M5.3,18.7L6.7,17.3M17.3,6.7L18.7,5.3") }
+    val Cloud by lazy { stroke("cloud", "M7,18.5H17a4,4 0,0,0 0.5,-7.97A5.5,5.5 0,0,0 6.7,9.6A4.5,4.5 0,0,0 7,18.5Z") }
+    val CloudSun by lazy {
+        stroke("cloud_sun", circle(8f, 8f, 3f) + "M8,2.5V3.5M2.5,8H3.5M4.1,4.1L4.8,4.8M11.9,4.1L11.2,4.8" + "M9,20H17.5a3.5,3.5 0,0,0 0.4,-6.98A5,5 0,0,0 8.7,12.3A3.9,3.9 0,0,0 9,20Z")
+    }
+    val Rain by lazy { stroke("rain", "M7,15.5H17a4,4 0,0,0 0.5,-7.97A5.5,5.5 0,0,0 6.7,6.6A4.5,4.5 0,0,0 7,15.5Z M8.5,18L7.5,20.5M12.5,18L11.5,20.5M16.5,18L15.5,20.5") }
+    val Storm by lazy { stroke("storm", "M7,15.5H17a4,4 0,0,0 0.5,-7.97A5.5,5.5 0,0,0 6.7,6.6A4.5,4.5 0,0,0 7,15.5Z M12.5,15.5L10,19.5H13.5L11.5,22.5") }
+    val Snow by lazy { stroke("snow", "M7,15.5H17a4,4 0,0,0 0.5,-7.97A5.5,5.5 0,0,0 6.7,6.6A4.5,4.5 0,0,0 7,15.5Z" + circle(8.5f, 19f, 0.6f) + circle(12f, 20.5f, 0.6f) + circle(15.5f, 19f, 0.6f)) }
+    val Fog by lazy { stroke("fog", "M4,8H20M6,12H18M4,16H20M7,20H17") }
     val MoreVertical by lazy { fill("more", circle(12f, 5f, 1.8f) + circle(12f, 12f, 1.8f) + circle(12f, 19f, 1.8f)) }
     val Shield by lazy { stroke("shield", "M12,3L19.5,6V12C19.5,16.5 16.5,20 12,21C7.5,20 4.5,16.5 4.5,12V6Z M9,12L11.2,14.2L15.5,9.8") }
     val Layers by lazy { stroke("layers", "M12,3.5L21,8.5L12,13.5L3,8.5Z M3,13L12,18L21,13") }
