@@ -35,15 +35,16 @@ class ManifestTest {
     }
 
     @Test
-    fun `permissions minimales sans internet ni acces a tous les paquets`() {
+    fun `permissions minimales, internet seulement pour la meteo facultative`() {
         val info = pm.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         val requested = info.requestedPermissions.orEmpty().toSet()
-        assertFalse("INTERNET ne doit pas être demandée", "android.permission.INTERNET" in requested)
         assertFalse("QUERY_ALL_PACKAGES ne doit pas être demandée", "android.permission.QUERY_ALL_PACKAGES" in requested)
         assertFalse("Pas de service d'accessibilité", "android.permission.BIND_ACCESSIBILITY_SERVICE" in requested)
         val allowed = setOf(
             "android.permission.REQUEST_DELETE_PACKAGES",
             "android.permission.SET_WALLPAPER",
+            // Météo facultative uniquement (désactivée par défaut, HTTPS).
+            "android.permission.INTERNET",
             // Ajoutée automatiquement par androidx.core pour les récepteurs non exportés.
             "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
         )

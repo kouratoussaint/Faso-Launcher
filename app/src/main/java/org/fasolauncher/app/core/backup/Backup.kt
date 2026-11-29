@@ -111,7 +111,7 @@ object BackupCodec {
     const val MIME = "application/json"
 
     /** Widgets Faso restaurables (les widgets d'autres applications ne le sont pas). */
-    val INTERNAL_WIDGETS = setOf("clock", "date", "battery", "quote")
+    val INTERNAL_WIDGETS = setOf("clock", "date", "battery", "quote", "weather")
 
     private val json = Json {
         ignoreUnknownKeys = true

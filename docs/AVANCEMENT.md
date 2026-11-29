@@ -280,3 +280,15 @@ révèle la liste des applications placées sur l'accueil).
 et téléchargement de packs (exigent l'accès à Internet : accord du propriétaire et mise à jour de la
 politique de confidentialité nécessaires).
 
+## Lot V2 — Météo facultative (branche `feature/v2-meteo`)
+**Livré** (ADR 0008) : widget Météo et écran Réglages > Météo ; désactivée par défaut ; ville
+recherchée par son nom (Open-Meteo), sans localisation ; actualisation horaire au plus, seulement
+quand le widget est visible ; cache, erreurs affichées, effacement complet ; autorisation `INTERNET`
+(HTTPS uniquement) ; politique de confidentialité, fiche Play, licences et À propos mis à jour.
+
+**Vérification locale** : lint sans erreur, 90 tests unitaires réussis dont `WeatherTest` (6).
+`WeatherFlowTest` exécuté par la CI sur émulateurs contre le vrai service.
+
+**Limites** : pas d'alertes météo ; un seul lieu ; la ville n'est pas incluse dans la sauvegarde ;
+la qualité des prévisions dépend d'Open-Meteo, sans garantie de service sur l'offre gratuite.
+

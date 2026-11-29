@@ -131,6 +131,7 @@ import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.widgets.WidgetProvider
 import org.fasolauncher.app.feature.drawer.DrawerActions
 import org.fasolauncher.app.feature.drawer.DrawerScreen
+import org.fasolauncher.app.feature.weather.WeatherWidget
 import org.fasolauncher.app.feature.widgets.AppWidgetCell
 import org.fasolauncher.app.feature.widgets.BatteryWidget
 import org.fasolauncher.app.feature.widgets.DateWidget
@@ -163,6 +164,7 @@ fun HomeScreen(
     onOpenSettings: (SettingsTarget) -> Unit,
     onAddProviderWidget: (WidgetProvider, Long?) -> Unit = { _, _ -> },
     onOpenCatalog: () -> Unit = {},
+    onOpenWeather: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -434,6 +436,7 @@ fun HomeScreen(
                                 else -> null
                             },
                             onOpenCatalog = onOpenCatalog,
+                            onOpenWeather = onOpenWeather,
                             menu = {
                                 ItemMenu(
                                     item = item,
@@ -694,6 +697,7 @@ private fun HomeItemCell(
     onMenu: (Long?) -> Unit,
     onTap: (() -> Unit)?,
     onOpenCatalog: () -> Unit,
+    onOpenWeather: () -> Unit,
     menu: @Composable () -> Unit,
 ) {
     val isDragged = drag.dragging && drag.armed?.id == item.id
@@ -706,6 +710,7 @@ private fun HomeItemCell(
                 InternalWidgetKind.DATE -> R.string.widget_date
                 InternalWidgetKind.BATTERY -> R.string.widget_battery
                 InternalWidgetKind.QUOTE -> R.string.widget_quote
+                InternalWidgetKind.WEATHER -> R.string.widget_weather
                 else -> R.string.widget_clock
             },
         )
@@ -724,6 +729,7 @@ private fun HomeItemCell(
                 InternalWidgetKind.DATE -> DateWidget()
                 InternalWidgetKind.BATTERY -> BatteryWidget()
                 InternalWidgetKind.QUOTE -> QuoteWidget(onOpenCatalog)
+                InternalWidgetKind.WEATHER -> WeatherWidget(onOpenWeather)
                 else -> ClockWidget()
             }
             HomeItemEntity.TYPE_APPWIDGET -> item.widgetId?.let { id -> AppWidgetCell(id, onLongPress = { onMenu(item.id) }) } ?: UnavailableWidget()

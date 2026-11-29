@@ -111,8 +111,14 @@ class BackupFlowTest {
             device.wait(Until.hasObject(By.pkg(java.util.regex.Pattern.compile(".*documentsui.*"))), timeout),
         )
         screenshot("51_selecteur_sauvegarde")
-        device.pressBack()
-        assertTrue(device.wait(Until.hasObject(By.res("settings_list")), timeout))
+        // Le sélecteur peut afficher le clavier (nom du fichier) : un premier Retour ne ferme que lui.
+        repeat(3) {
+            if (!device.hasObject(By.res("settings_list"))) {
+                device.pressBack()
+                device.wait(Until.hasObject(By.res("settings_list")), 3_000)
+            }
+        }
+        assertTrue("Retour aux réglages après fermeture du sélecteur", device.hasObject(By.res("settings_list")))
     }
 
     private fun shell(cmd: String): String {

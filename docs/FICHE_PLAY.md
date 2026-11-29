@@ -12,7 +12,7 @@ Faso Launcher
 ## Description complète
 Faso Launcher remplace l'écran d'accueil de votre téléphone Android par un accueil moderne aux
 couleurs du Burkina Faso. Conçu pour rester léger sur les téléphones d'entrée de gamme, il fonctionne
-entièrement sans Internet.
+sans Internet ; seule la météo, facultative, utilise la connexion.
 
 **Votre accueil, à votre façon**
 • Pages, grille de 4 ou 5 colonnes, dock et dossiers
@@ -31,11 +31,12 @@ entièrement sans Internet.
 
 **Widgets**
 • Horloge, Date et Batterie intégrés
+• Météo facultative pour la ville de votre choix (données Open-Meteo)
 • Widgets de vos autres applications, redimensionnables
 
 **Respect de votre vie privée**
 • Aucune publicité, aucun compte, aucune collecte de données
-• L'application ne demande pas l'accès à Internet
+• Rien n'est envoyé sur Internet, sauf si vous activez la météo ; votre position n'est jamais lue
 • Vous pouvez revenir à votre ancien écran d'accueil à tout moment depuis les paramètres d'Android
 • Logiciel libre (licence GNU GPL v3), code source public
 

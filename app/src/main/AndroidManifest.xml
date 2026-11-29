@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Application des fonds d'écran choisis par l'utilisateur (permission normale). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Uniquement pour la météo facultative (désactivée par défaut, HTTPS, Open-Meteo). -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
       Visibilité minimale des paquets : uniquement les activités affichables dans un launcher
@@ -34,6 +36,7 @@
     </queries>
 
     <application
+        android:usesCleartextTraffic="false"
         android:name=".FasoApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
