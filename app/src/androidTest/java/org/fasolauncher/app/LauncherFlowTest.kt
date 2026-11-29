@@ -16,7 +16,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 /**
@@ -31,6 +34,20 @@ class LauncherFlowTest {
     private val context = instrumentation.targetContext
     private val pkg = context.packageName
     private val timeout = 15_000L
+
+    /** En cas d'échec : capture d'écran et arborescence de l'interface, pour diagnostic en CI. */
+    @get:Rule
+    val failureCapture = object : TestWatcher() {
+        override fun failed(e: Throwable?, description: Description) {
+            runCatching {
+                screenshot("ECHEC_${description.methodName}")
+                val dir = context.getExternalFilesDir(null) ?: return
+                val file = java.io.File(dir, "hierarchy.xml")
+                device.dumpWindowHierarchy(file)
+                shell("cp ${file.absolutePath} $SCREEN_DIR/api${Build.VERSION.SDK_INT}_ECHEC_${description.methodName}.xml")
+            }
+        }
+    }
 
     @Before
     fun setUp() {
@@ -106,7 +123,11 @@ class LauncherFlowTest {
             device.waitForIdle()
             Thread.sleep(1500)
             screenshot("08_dialogue_systeme_role")
-            device.pressBack()
+            // Bouton « Annuler » de la boîte de dialogue système (sinon touche Retour).
+            val cancel = device.findObject(By.res("android:id/button2"))
+                ?: device.findObject(By.text("Cancel"))
+                ?: device.findObject(By.text("Annuler"))
+            if (cancel != null) cancel.click() else device.pressBack()
             assertTrue("Le refus doit être expliqué sans boucle", device.wait(Until.hasObject(By.res("role_refused")), timeout))
             screenshot("09_role_refuse")
             assertTrue(!context.container.homeRole.isDefaultHome())

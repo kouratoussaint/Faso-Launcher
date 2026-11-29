@@ -117,7 +117,7 @@ fun DrawerScreen(
     Column(
         modifier
             .fillMaxSize()
-            .background(p.background.copy(alpha = 0.97f))
+            .background(p.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
