@@ -6,31 +6,37 @@ import android.view.View
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.fasolauncher.app.AppContainer
 import org.fasolauncher.app.R
 import org.fasolauncher.app.core.apps.AppsState
+import org.fasolauncher.app.core.data.DropResult
+import org.fasolauncher.app.core.data.GridSpec
+import org.fasolauncher.app.core.data.HomeItemEntity
+import org.fasolauncher.app.core.data.HomeLayout
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.system.LaunchResult
+
 
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     val apps: StateFlow<AppsState> = c.apps.state
     val settings: StateFlow<LauncherSettings> =
         c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, LauncherSettings(onboardingDone = true))
+    val layout: StateFlow<HomeLayout> = c.layout.layout.stateIn(viewModelScope, SharingStarted.Eagerly, HomeLayout.EMPTY)
 
-    private val _dock = MutableStateFlow<List<AppKey>>(emptyList())
-    val dock: StateFlow<List<AppKey>> = _dock.asStateFlow()
+    private val _layoutReady = MutableStateFlow(false)
+    val layoutReady: StateFlow<Boolean> = _layoutReady.asStateFlow()
 
     private val _drawerOpen = MutableStateFlow(false)
     val drawerOpen: StateFlow<Boolean> = _drawerOpen.asStateFlow()
@@ -42,9 +48,18 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
 
+    val spec: GridSpec get() = settings.value.let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
+
     init {
         viewModelScope.launch {
-            _dock.value = withContext(Dispatchers.Default) { c.defaultApps.initialDock() }
+            c.ensureLayout()
+            _layoutReady.value = true
+        }
+        // Changement de taille de grille ou de dock : réagencement sans perte ni chevauchement.
+        viewModelScope.launch {
+            c.settings.settings.map { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
+                .distinctUntilChanged()
+                .collect { c.layout.reflow(it) }
         }
     }
 
@@ -55,9 +70,6 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
         _drawerOpen.value = false
         _homePressed.tryEmit(Unit)
     }
-
-    fun labelOf(key: AppKey): String =
-        c.apps.currentApps().firstOrNull { it.key == key }?.label ?: key.packageName.substringAfterLast('.')
 
     fun launch(context: Context, key: AppKey, view: View?, bounds: Rect?) {
         val animate = !settings.value.reduceMotion
@@ -77,6 +89,47 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun retryApps() = c.apps.refreshNow()
+
+    // ----------------------------------------------------------------- disposition
+
+    fun addToHome(key: AppKey, label: String, preferredPageId: Long?) = viewModelScope.launch {
+        c.layout.addApp(key, label, spec, preferredPageId)
+        message(R.string.home_added)
+    }
+
+    fun moveToCell(itemId: Long, pageId: Long?, x: Int, y: Int) = viewModelScope.launch {
+        val target = pageId ?: c.layout.addPage()
+        if (!c.layout.moveToDesktop(itemId, target, x, y, spec)) {
+            message(R.string.home_no_room)
+            if (pageId == null) c.layout.deletePageIfEmpty(target)
+        }
+    }
+
+    fun moveToDock(itemId: Long, slot: Int) = viewModelScope.launch {
+        if (!c.layout.moveToDock(itemId, slot, spec)) message(R.string.home_no_room)
+    }
+
+    fun dropOnItem(draggedId: Long, targetId: Long, folderTitle: String) = viewModelScope.launch {
+        if (c.layout.dropOnItem(draggedId, targetId, spec, folderTitle) == DropResult.REJECTED) message(R.string.home_no_room)
+    }
+
+    /** Retire de l'accueil (jamais une désinstallation). */
+    fun remove(item: HomeItemEntity) = viewModelScope.launch {
+        c.layout.removeItem(item.id, spec)
+        message(if (item.type == HomeItemEntity.TYPE_FOLDER) R.string.home_folder_removed else R.string.home_removed)
+    }
+
+    fun removeFromFolder(childId: Long, preferredPageId: Long?) = viewModelScope.launch {
+        c.layout.removeFromFolder(childId, spec, preferredPageId)
+    }
+
+    fun renameFolder(folderId: Long, title: String) = viewModelScope.launch { c.layout.renameFolder(folderId, title) }
+
+    fun addPage() = viewModelScope.launch { c.layout.addPage() }
+
+    fun deletePage(pageId: Long) = viewModelScope.launch {
+        if (!c.layout.deletePageIfEmpty(pageId)) message(R.string.home_page_not_empty)
+    }
 
     private fun message(@StringRes id: Int) { _messages.tryEmit(id) }
 }

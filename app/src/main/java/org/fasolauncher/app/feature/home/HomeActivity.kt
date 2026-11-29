@@ -16,6 +16,8 @@ import org.fasolauncher.app.container
 import org.fasolauncher.app.core.designsystem.FasoPalette
 import org.fasolauncher.app.core.designsystem.FasoTheme
 import org.fasolauncher.app.core.prefs.DarkMode
+import org.fasolauncher.app.feature.settings.Screen
+import org.fasolauncher.app.feature.settings.SettingsActivity
 
 /**
  * Écran d'accueil HOME. Le fond d'écran du système est affiché derrière l'interface
@@ -42,9 +44,16 @@ class HomeActivity : ComponentActivity() {
                 DarkMode.LIGHT -> false
             }
             FasoTheme(palette = if (dark) FasoPalette.DarkDefault else FasoPalette.LightDefault) {
-                HomeScreen(vm)
+                HomeScreen(vm, onOpenSettings = ::openSettings)
             }
         }
+    }
+
+    private fun openSettings(target: SettingsTarget) {
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_SCREEN, if (target == SettingsTarget.HOME) Screen.HOME_SETTINGS.name else Screen.DASHBOARD.name),
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
