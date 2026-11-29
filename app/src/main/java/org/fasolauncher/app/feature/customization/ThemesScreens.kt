@@ -122,7 +122,7 @@ private fun ThemeCard(theme: ThemeSpec, active: Boolean, busy: Boolean, shape: I
             wallpaper = WallpaperRef.Builtin(theme.wallpaperId),
             pack = IconPacks.byId(theme.iconPackId),
             shape = shape,
-            modifier = Modifier.width(120.dp).aspectRatio(0.72f),
+            modifier = Modifier.width(108.dp).aspectRatio(0.62f),
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -140,11 +140,10 @@ private fun ThemeCard(theme: ThemeSpec, active: Boolean, busy: Boolean, shape: I
                     Text(stringResource(R.string.theme_active), style = MaterialTheme.typography.labelLarge, color = p.onBackground)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SecondaryButton(stringResource(R.string.theme_preview), onPreview, icon = FasoIcons.Eye, modifier = Modifier.weight(1f).testTag("theme_preview_${theme.id}"))
-                if (!active) {
-                    PrimaryButton(stringResource(R.string.theme_apply), onApply, enabled = !busy, modifier = Modifier.weight(1f).testTag("theme_apply_${theme.id}"))
-                }
+            // Boutons empilés : lisibles sur petit écran et avec une grande taille de police.
+            SecondaryButton(stringResource(R.string.theme_preview), onPreview, icon = FasoIcons.Eye, modifier = Modifier.fillMaxWidth().testTag("theme_preview_${theme.id}"))
+            if (!active) {
+                PrimaryButton(stringResource(R.string.theme_apply), onApply, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("theme_apply_${theme.id}"))
             }
         }
     }
@@ -169,7 +168,7 @@ fun ThemePreviewScreen(
                 wallpaper = WallpaperRef.Builtin(theme.wallpaperId),
                 pack = IconPacks.byId(theme.iconPackId),
                 shape = IconShape.byId(settings.iconShape),
-                modifier = Modifier.fillMaxWidth(0.72f).aspectRatio(0.5f).semantics { contentDescription = theme.id },
+                modifier = Modifier.fillMaxWidth(0.6f).aspectRatio(0.55f).semantics { contentDescription = theme.id },
                 corner = 28.dp,
             )
             Spacer(Modifier.height(16.dp))

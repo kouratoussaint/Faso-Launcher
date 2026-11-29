@@ -101,11 +101,11 @@ class CustomizationFlowTest {
         open(Screen.GALLERY)
         assertTrue(device.wait(Until.hasObject(By.res("gallery")), timeout))
         screenshot("23_galerie")
-        device.wait(Until.findObject(By.res("gallery_filter_DOCUMENTAIRE")), timeout).click()
+        revealInRow("gallery_filters", "gallery_filter_DOCUMENTAIRE").click()
         assertTrue(device.wait(Until.hasObject(By.res("gallery_doc_empty")), timeout))
         screenshot("24_archives_vides")
-        device.findObject(By.res("gallery_filter_NATURE")).click()
-        device.wait(Until.findObject(By.res("wp_spec:nature_savane_aube")), timeout).click()
+        revealInRow("gallery_filters", "gallery_filter_NATURE").click()
+        device.wait(Until.findObject(By.res("wp_spec_nature_savane_aube")), timeout).click()
         assertTrue(device.wait(Until.hasObject(By.res("wallpaper_preview")), timeout))
         screenshot("25_apercu_fond")
         device.findObject(By.res("wp_apply")).click()
@@ -122,19 +122,35 @@ class CustomizationFlowTest {
         open(Screen.ICONS)
         assertTrue(device.wait(Until.hasObject(By.res("icons_screen")), timeout))
         screenshot("27_packs_icones")
-        device.wait(Until.findObject(By.res("pack_rouge")), timeout).click()
+        revealVertically("pack_rouge").click()
         waitFor { runBlocking { c.settings.current() }.iconPackId.takeIf { it == "rouge" } }
         device.pressHome()
         assertTrue(device.wait(Until.hasObject(By.res("home")), timeout))
         screenshot("28_accueil_pack_rouge")
         open(Screen.ICONS)
-        val system = device.wait(Until.findObject(By.res("pack_system")), 3_000)
-            ?: run {
-                device.findObject(By.res("icons_screen")).scroll(Direction.DOWN, 0.8f)
-                device.wait(Until.findObject(By.res("pack_system")), timeout)
-            }
-        system.click()
+        revealVertically("pack_system").click()
         waitFor { runBlocking { c.settings.current() }.iconPackId.takeIf { it == "system" } }
+    }
+
+    /** Fait défiler une rangée horizontale jusqu'à l'élément demandé. */
+    private fun revealInRow(row: String, tag: String): androidx.test.uiautomator.UiObject2 {
+        device.wait(Until.findObject(By.res(tag)), 2_000)?.let { return it }
+        val container = device.wait(Until.findObject(By.res(row)), timeout)
+        repeat(6) {
+            container.scroll(Direction.RIGHT, 0.6f)
+            device.findObject(By.res(tag))?.let { return it }
+        }
+        throw AssertionError("Élément $tag introuvable")
+    }
+
+    /** Fait défiler le premier conteneur défilant vertical jusqu'à l'élément demandé. */
+    private fun revealVertically(tag: String): androidx.test.uiautomator.UiObject2 {
+        device.wait(Until.findObject(By.res(tag)), 2_000)?.let { return it }
+        repeat(8) {
+            device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.5f)
+            device.findObject(By.res(tag))?.let { return it }
+        }
+        throw AssertionError("Élément $tag introuvable")
     }
 
     private fun open(screen: Screen) {

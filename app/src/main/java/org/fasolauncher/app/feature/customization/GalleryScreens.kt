@@ -99,7 +99,7 @@ fun GalleryScreen(
 
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().testTag("gallery")) {
         FasoTopBar(title = stringResource(R.string.gallery_title), subtitle = stringResource(R.string.gallery_subtitle))
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("gallery_filters"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FasoFilterChip(stringResource(R.string.gallery_all), filter == FILTER_ALL, { filter = FILTER_ALL }, Modifier.testTag("gallery_filter_all"))
             WallpaperCollection.entries.forEach { col ->
                 FasoFilterChip(stringResource(col.nameRes), filter == col.name, { filter = col.name }, Modifier.testTag("gallery_filter_${col.name}"))
@@ -166,7 +166,7 @@ private fun WallpaperTile(ref: WallpaperRef, name: String, illustration: Boolean
             .border(1.dp, p.outline, RoundedCornerShape(16.dp))
             .clickable(onClickLabel = name, onClick = onClick)
             .semantics { contentDescription = name }
-            .testTag("wp_${ref.encode()}"),
+            .testTag("wp_" + ref.encode().replace(':', '_')),
     ) {
         WallpaperImage(ref, Modifier.fillMaxSize())
         Column(
