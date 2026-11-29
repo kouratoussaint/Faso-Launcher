@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Faso Launcher</string>
+    <string name="app_tagline">Le Faso au cœur de votre mobile</string>
+    <string name="app_disclaimer">Application indépendante et non officielle. Non affiliée au gouvernement du Burkina Faso ni à la Présidence.</string>
+    <string name="home_label">Accueil Faso</string>
+    <string name="settings_label">Faso Launcher</string>
+</resources>
