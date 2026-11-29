@@ -114,6 +114,7 @@ import org.fasolauncher.app.core.designsystem.ConfirmDialog
 import org.fasolauncher.app.core.designsystem.FasoColors
 import org.fasolauncher.app.core.designsystem.FasoIcons
 import org.fasolauncher.app.core.designsystem.LocalFasoPalette
+import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.layout.CellRect
 import org.fasolauncher.app.core.layout.GridLogic
 import org.fasolauncher.app.core.layout.Placed
@@ -665,7 +666,7 @@ private fun ItemMenu(
     onRename: () -> Unit,
 ) {
     val p = LocalFasoPalette.current
-    DropdownMenu(expanded = true, onDismissRequest = onDismiss, containerColor = p.surface) {
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss, containerColor = p.surface, modifier = Modifier.exposeTestTags()) {
         @Composable
         fun entry(text: String, icon: ImageVector, tag: String, color: Color = p.onBackground, action: () -> Unit) {
             DropdownMenuItem(
@@ -977,7 +978,7 @@ private fun FolderPopup(
                                 labelColor = p.onBackground,
                                 labelShadow = false,
                             )
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = p.surface) {
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = p.surface, modifier = Modifier.exposeTestTags()) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.folder_remove_child), color = p.onBackground) },
                                     leadingIcon = { Icon(FasoIcons.Upload, null, tint = p.accent) },
@@ -1023,7 +1024,7 @@ private fun HomeEditSheet(
     onDeletePage: () -> Unit,
 ) {
     val p = LocalFasoPalette.current
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.surface, modifier = Modifier.exposeTestTags()) {
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("edit_sheet")) {
             @Composable
             fun row(text: String, icon: ImageVector, tag: String, onClick: () -> Unit) {
@@ -1050,6 +1051,7 @@ private fun RenameFolderDialog(initial: String, onDismiss: () -> Unit, onConfirm
     var text by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.exposeTestTags(),
         containerColor = p.surface,
         title = { Text(stringResource(R.string.folder_rename_title), color = p.onBackground) },
         text = {

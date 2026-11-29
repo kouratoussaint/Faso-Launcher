@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -269,6 +270,7 @@ fun ConfirmDialog(
     val p = LocalFasoPalette.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.exposeTestTags(),
         containerColor = p.surface,
         titleContentColor = p.onBackground,
         textContentColor = p.onSurfaceMuted,
@@ -347,6 +349,12 @@ fun DisclaimerNote(modifier: Modifier = Modifier) {
         Text(stringResource(R.string.app_disclaimer), style = MaterialTheme.typography.bodySmall, color = p.onBackground)
     }
 }
+
+/**
+ * Les fenêtres contextuelles (menus, dialogues, feuilles) ont leur propre arbre sémantique :
+ * on y expose aussi les testTag comme identifiants de ressource (tests UiAutomator).
+ */
+fun Modifier.exposeTestTags(): Modifier = this.semantics { testTagsAsResourceId = true }
 
 /** Largeur de contenu bornée pour les grands écrans. */
 fun Modifier.contentWidth(): Modifier = this.widthIn(max = 600.dp)
