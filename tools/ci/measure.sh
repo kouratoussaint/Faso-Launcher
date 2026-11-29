@@ -64,6 +64,27 @@ for i in 1 2 3; do
   sleep 2
   adb shell am start -W -n com.android.settings/.Settings | tr -d '\r' | grep -E "TotalTime" | sed "s/^/étalon Paramètres système $i : /" >> $OUT
 done
+# Étalon d'écran d'accueil : le launcher fourni avec l'image système, rendu écran d'accueil par
+# défaut puis démarré à froid exactement comme Faso Launcher. Faso Launcher est ensuite rétabli.
+OTHER=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r ' | grep "/" | grep -v -e "^$PKG" -e "^org.fasolauncher" -e "^com.android.settings" | head -1)
+if [ -n "$OTHER" ]; then
+  OTHER_PKG=${OTHER%%/*}
+  echo "étalon launcher système : $OTHER" >> $OUT
+  set_home() {
+    if [ "$SDK" -ge 29 ]; then adb shell cmd role add-role-holder android.app.role.HOME "${1%%/*}" > /dev/null 2>&1
+    else adb shell cmd package set-home-activity "$1" > /dev/null 2>&1; fi
+  }
+  set_home "$OTHER"
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n "$OTHER" > /dev/null
+  sleep 4
+  for i in 1 2 3; do
+    adb shell am force-stop "$OTHER_PKG"
+    sleep 2
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n "$OTHER" | tr -d '\r' | grep -E "TotalTime" | sed "s/^/étalon launcher système $i : /" >> $OUT
+  done
+  set_home "$ACT"
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $ACT > /dev/null
+fi
 adb shell input keyevent KEYCODE_HOME
 sleep 5
 adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -E "TOTAL PSS|TOTAL RSS|^ +TOTAL " | head -3 >> $OUT
