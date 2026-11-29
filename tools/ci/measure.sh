@@ -37,6 +37,14 @@ adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE $PKG/
 sleep 2
 adb shell cmd package compile -f -m speed-profile $PKG > /dev/null 2>&1
 cold_starts "froid, compilé"
+# Étalon : l'application Paramètres du système, sur le même émulateur, pour situer la vitesse
+# de la machine (un émulateur à rendu logiciel peut être plusieurs fois plus lent qu'un téléphone).
+for i in 1 2 3; do
+  adb shell am force-stop com.android.settings
+  sleep 2
+  adb shell am start -W -n com.android.settings/.Settings | tr -d '\r' | grep -E "TotalTime" | sed "s/^/étalon Paramètres système $i : /" >> $OUT
+done
+adb shell input keyevent KEYCODE_HOME
 sleep 5
 adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -E "TOTAL PSS|TOTAL RSS|^ +TOTAL " | head -3 >> $OUT
 # Accueil au repos depuis 5 s : aucune activité de fond ne doit être enregistrée par le paquet.
