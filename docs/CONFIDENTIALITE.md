@@ -1,0 +1,56 @@
+# Politique de confidentialité — projet (à valider avant publication)
+
+> Projet rédigé à partir du code réellement livré (audit de la phase 5). Il doit être relu et validé
+> par le propriétaire du dépôt, complété par un contact, puis publié à une adresse publique avant toute
+> diffusion sur le Play Store. Toute évolution du code (météo, téléchargements…) impose de le mettre à jour.
+
+Faso Launcher est une application indépendante et non officielle. Non affiliée au gouvernement du
+Burkina Faso ni à la Présidence.
+
+## En résumé
+- Aucune donnée n'est collectée, transmise ou vendue.
+- L'application ne demande **pas** l'accès à Internet : elle ne peut rien envoyer.
+- Pas de compte, pas de publicité, pas de mesure d'audience, pas de rapport de plantage automatique.
+- Aucune opinion, aucun profil politique n'est recueilli.
+
+## Données traitées sur le téléphone uniquement
+| Donnée | Pourquoi | Où | Durée |
+|---|---|---|---|
+| Liste des applications lançables (nom, icône) | Afficher le tiroir, la recherche, l'accueil | Lue à la demande via le service système `LauncherApps`, gardée en mémoire | Tant que l'application tourne |
+| Disposition de l'accueil (pages, dock, dossiers, widgets) | Retrouver votre accueil | Base locale privée (Room) | Jusqu'à réinitialisation ou désinstallation |
+| Préférences (thème, grille, icônes, mode sombre…) | Appliquer vos réglages | Fichier local privé (DataStore) | Idem |
+| Images importées comme fond d'écran (6 au maximum) | Les réappliquer | Dossier privé de l'application, copie redimensionnée | Jusqu'à leur suppression dans la galerie ou la désinstallation |
+| Favoris du catalogue (facultatif) | Retrouver vos citations favorites | Base locale privée | Jusqu'au retrait du favori ou la désinstallation |
+
+Les images sont choisies avec le sélecteur de photos du système : l'application n'a pas accès à
+l'ensemble de vos photos. Les widgets d'autres applications sont affichés par Android ; leur contenu
+relève de ces applications.
+
+**Aucune sauvegarde automatique** : la sauvegarde cloud et le transfert d'appareil sont désactivés pour
+ces données (`allowBackup=false`, règles d'exclusion).
+
+## Autorisations
+| Autorisation | Usage |
+|---|---|
+| `SET_WALLPAPER` | Appliquer le fond d'écran que vous choisissez |
+| `REQUEST_DELETE_PACKAGES` | Ouvrir la confirmation système de désinstallation quand vous la demandez |
+
+L'application ne demande ni Internet, ni localisation, ni contacts, ni appareil photo, ni accès à
+toutes les applications (`QUERY_ALL_PACKAGES`), ni service d'accessibilité. La visibilité des
+applications est limitée aux applications lançables (déclaration `<queries>`).
+
+## Vos choix
+- Faso Launcher ne devient écran d'accueil que si vous le choisissez dans la boîte de dialogue
+  d'Android ; vous pouvez revenir à tout moment à votre launcher précédent (Paramètres > Applications
+  par défaut).
+- Réinitialiser l'accueil (disposition et réglages) : Réglages > Écran d’accueil > « Réinitialiser l’accueil ».
+  Les fonds importés se suppriment un par un dans la galerie.
+- Tout effacer : Paramètres Android > Applications > Faso Launcher > Stockage > Effacer les données,
+  ou désinstaller l'application.
+
+## Déclaration Play « Sécurité des données » (projet)
+Données collectées : aucune. Données partagées : aucune. Chiffrement en transit : sans objet (aucune
+transmission). Suppression : par l'utilisateur, sur l'appareil (voir ci-dessus).
+
+## Contact
+À compléter par le propriétaire avant publication.

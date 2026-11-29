@@ -14,8 +14,10 @@ et fonds d'écran, avec un catalogue documentaire facultatif.
 
 ## État du projet
 
-Développement en cours, par jalons (voir [`docs/specifications/08_roadmap.md`](docs/specifications/08_roadmap.md)
-et [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md) une fois créé). Aucune version publique n'est publiée.
+Développement par jalons (voir [`docs/specifications/08_roadmap.md`](docs/specifications/08_roadmap.md)).
+Phases 0 à 5 développées ; l'état réel, les vérifications et les limites de chaque phase sont dans
+[`docs/AVANCEMENT.md`](docs/AVANCEMENT.md). Aucune version publique n'est publiée : la phase 6
+(version candidate, signature, publication) exige la validation du propriétaire.
 
 ## Documentation
 
@@ -24,6 +26,9 @@ et [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md) une fois créé). Aucune version p
 | [`CLAUDE.md`](CLAUDE.md) | Règles permanentes du projet |
 | [`docs/specifications/`](docs/specifications/) | Cahier des charges, architecture, charte, design system, roadmap, tests, publication |
 | [`docs/maquettes/INDEX.md`](docs/maquettes/INDEX.md) | Index et arbitrages des maquettes (les images de référence ne sont pas publiées dans ce dépôt : droits non confirmés) |
+| [`docs/decisions/`](docs/decisions/) | Décisions techniques (ADR) |
+| [`docs/LICENCES.md`](docs/LICENCES.md) | Audit des licences des bibliothèques, polices et ressources |
+| [`docs/CONFIDENTIALITE.md`](docs/CONFIDENTIALITE.md) | Projet de politique de confidentialité, fidèle au code |
 | [`docs/ressources/`](docs/ressources/) | Règles de droits des ressources, schéma du registre d'assets, catalogue documentaire (vide par défaut) |
 
 ## Licence

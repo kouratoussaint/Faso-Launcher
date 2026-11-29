@@ -41,6 +41,15 @@ android {
             // Aucune signature ici : le AAB de release est signé uniquement par le workflow
             // de publication protégé (secrets GitHub), jamais avec une clé versionnée.
         }
+        // Variante de mesure : optimisée comme la release (R8, non débogable), signée avec la clé
+        // de débogage locale uniquement pour l'installer sur émulateur. Jamais distribuée.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            applicationIdSuffix = ".benchmark"
+            isDebuggable = false
+        }
     }
 
     compileOptions {

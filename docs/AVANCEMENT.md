@@ -134,6 +134,57 @@ catalogue vide.
 Android réel lié, affiché puis retiré avec identifiant libéré, catalogue (entrées vérifiées seulement,
 favori).
 
+**Correctif après CI** : les deux tests de widgets échouaient sur API 26 et 35. Cause réelle : la
+page courante (horloge + applis par défaut) n'a pas de place 2×2, le widget était donc créé sur une
+nouvelle page sans que l'accueil s'y rende — l'utilisateur ne voyait rien. L'accueil défile
+maintenant vers la page où l'élément ajouté a été placé (widget ou appli).
+
 **Limites** : pas de glisser-déposer garanti pour les widgets Android (déplacement via le menu
 « Déplacer ») ; options de style des widgets internes (format, couleur, transparence) non
 implémentées ; météo absente faute de source configurée.
+
+## Phase 5 — Audit : accessibilité, performances, autorisations, licences (branche `feature/phase-5-audit`)
+**Livré**
+- `AccessibilityAuditTest` (instrumenté) : sur chaque écran (bienvenue, choix du rôle, tableau de
+  bord, thèmes, galerie, icônes, apparence, réglages de l'accueil, à propos, catalogue, accueil,
+  tiroir), tout élément cliquable doit avoir une cible ≥ 48 × 48 dp et un libellé lu par TalkBack.
+  Captures avec la police système à 200 %.
+- Index alphabétique du tiroir refait : une seule bande tactile (glisser ou toucher), masquée pour
+  TalkBack qui dispose déjà de la recherche — l'ancien index exposait 27 cibles de quelques dp.
+- Variante `benchmark` (R8, non débogable, signée avec la clé de debug locale, suffixe
+  `.benchmark`) et `tools/ci/measure.sh` : 5 démarrages à froid de l'accueil, mémoire PSS/RSS,
+  et contrôle de l'activité de fond au repos (alarmes, verrous de réveil, tâches, services : 0 attendu).
+  Résultats dans l'artefact `perf.txt` de chaque émulateur.
+- Test de performance de la recherche (300 applications) : médiane observée **0,37 ms** par requête
+  sur JVM, pour une cible de 150 ms.
+- Audit des autorisations sur l'APK compilé par R8 (`aapt2 dump permissions`) :
+  `SET_WALLPAPER`, `REQUEST_DELETE_PACKAGES` et la permission interne ajoutée par AndroidX pour les
+  récepteurs non exportés. Ni Internet, ni `QUERY_ALL_PACKAGES`, ni accessibilité (déjà verrouillé
+  par `ManifestTest`).
+- Audit des licences : toutes les bibliothèques livrées sont sous Apache 2.0, polices sous OFL 1.1
+  → [`docs/LICENCES.md`](LICENCES.md) ; texte À propos complété.
+- Projet de politique de confidentialité fidèle au binaire → [`docs/CONFIDENTIALITE.md`](CONFIDENTIALITE.md).
+
+**Hors ligne** : l'application ne déclare pas la permission Internet ; Android lui interdit donc tout
+accès réseau. Il n'existe pas de mode « en ligne » à tester.
+
+**Batterie** : horloge et date sur `ACTION_TIME_TICK` (diffusion système chaque minute, uniquement
+quand l'accueil est visible), batterie sur `ACTION_BATTERY_CHANGED` ; aucun service, alarme, tâche
+planifiée ni verrou de réveil (contrôlé par `measure.sh`). Aucune consommation chiffrée n'est
+annoncée : elle exige une mesure sur appareil réel.
+
+**Vérification locale**
+```
+./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleBenchmark :app:bundleRelease
+```
+Résultat observé : BUILD SUCCESSFUL, lint sans erreur, **75 tests** unitaires réussis.
+
+**Limites**
+- Aucun appareil physique n'a été disponible : pas de mesure sur téléphone d'entrée de gamme
+  (2–3 Go de RAM), ni sur Samsung. Les chiffres de `perf.txt` viennent d'émulateurs x86_64 de CI et
+  ne valent pas mesure réelle ; l'objectif « accueil froid < 2 s » reste à confirmer sur matériel.
+- Pas de Macrobenchmark ni de profil de référence (baseline profile) propre à l'application : seul le
+  profil fourni par les bibliothèques AndroidX est embarqué.
+- L'audit d'accessibilité automatique ne remplace pas un passage complet avec TalkBack et Switch
+  Access par une personne ; les captures à 200 % demandent une revue visuelle.
+- Le scénario d'endurance de 30 minutes sans ANR n'a pas été exécuté.

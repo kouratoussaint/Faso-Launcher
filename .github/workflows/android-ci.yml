@@ -73,7 +73,7 @@ jobs:
       - name: Build APKs
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+          ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleBenchmark
       - name: Run instrumented tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -86,6 +86,7 @@ jobs:
             ./gradlew --no-daemon :app:connectedDebugAndroidTest || echo failed > tests_failed.txt
             adb pull /data/local/tmp/faso-screens screenshots || true
             adb logcat -d -t 3000 > logcat.txt || true
+            sh tools/ci/measure.sh || true
             test ! -f tests_failed.txt
       - name: Upload screenshots and reports
         if: always()
@@ -95,6 +96,7 @@ jobs:
           path: |
             screenshots/
             logcat.txt
+            perf.txt
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
           if-no-files-found: ignore

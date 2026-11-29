@@ -58,6 +58,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -247,7 +248,7 @@ fun HomeScreen(
 
     // ---- Défilement de page en bord d'écran pendant le glisser.
     val edgePx = with(LocalDensity.current) { 28.dp.toPx() }
-    var rootWidth by remember { mutableStateOf(0f) }
+    var rootWidth by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(drag.dragging) {
         if (!drag.dragging) return@LaunchedEffect
         var side = 0
