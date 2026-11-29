@@ -22,6 +22,7 @@ output-metadata.json
 # Signature : ne jamais versionner de clés
 *.jks
 *.keystore
+*.p12
 keystore.properties
 signing.properties
 

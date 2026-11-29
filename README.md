@@ -15,9 +15,11 @@ et fonds d'écran, avec un catalogue documentaire facultatif.
 ## État du projet
 
 Développement par jalons (voir [`docs/specifications/08_roadmap.md`](docs/specifications/08_roadmap.md)).
-Phases 0 à 5 développées ; l'état réel, les vérifications et les limites de chaque phase sont dans
-[`docs/AVANCEMENT.md`](docs/AVANCEMENT.md). Aucune version publique n'est publiée : la phase 6
-(version candidate, signature, publication) exige la validation du propriétaire.
+Phases 0 à 5 développées, phase 6 (version candidate 1.0.0-rc1) préparée ; l'état réel, les
+vérifications et les limites de chaque phase sont dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
+Identifiant de l'application : `com.fasosoft.fasolauncher`. Aucune version publique n'est publiée :
+la signature et l'envoi sur Google Play sont réalisés par le propriétaire (voir
+[`docs/PUBLICATION.md`](docs/PUBLICATION.md)).
 
 ## Documentation
 
@@ -28,7 +30,9 @@ Phases 0 à 5 développées ; l'état réel, les vérifications et les limites d
 | [`docs/maquettes/INDEX.md`](docs/maquettes/INDEX.md) | Index et arbitrages des maquettes (les images de référence ne sont pas publiées dans ce dépôt : droits non confirmés) |
 | [`docs/decisions/`](docs/decisions/) | Décisions techniques (ADR) |
 | [`docs/LICENCES.md`](docs/LICENCES.md) | Audit des licences des bibliothèques, polices et ressources |
-| [`docs/CONFIDENTIALITE.md`](docs/CONFIDENTIALITE.md) | Projet de politique de confidentialité, fidèle au code |
+| [`docs/CONFIDENTIALITE.md`](docs/CONFIDENTIALITE.md) | Politique de confidentialité (validée, contact à compléter) |
+| [`docs/PUBLICATION.md`](docs/PUBLICATION.md) | Procédure de signature et de publication (étapes du propriétaire) |
+| [`docs/FICHE_PLAY.md`](docs/FICHE_PLAY.md) | Projet de fiche Google Play |
 | [`docs/ressources/`](docs/ressources/) | Règles de droits des ressources, schéma du registre d'assets, catalogue documentaire (vide par défaut) |
 
 ## Licence

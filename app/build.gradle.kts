@@ -1,5 +1,10 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+// Clé d'importation (upload key) : fournie UNIQUEMENT par le workflow de publication protégé
+// (.github/workflows/release.yml, secrets GitHub). Sans ces variables, la release reste non signée
+// (CI ordinaire, postes de développement). Aucune clé ni mot de passe n'est versionné.
+val uploadKeystore: Provider<String> = providers.environmentVariable("FASO_UPLOAD_KEYSTORE")
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,21 +14,35 @@ plugins {
 }
 
 android {
-    // Identifiant provisoire, à confirmer avant toute publication (aucun domaine n'est revendiqué).
+    // Paquet interne du code (classes, R). Indépendant de l'identifiant de l'application et
+    // invisible pour les utilisateurs : conservé pour éviter un renommage massif (ADR 0005).
     namespace = "org.fasolauncher.app"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "org.fasolauncher.app"
+        // Identifiant définitif choisi par le propriétaire le 29/11/2026 (ADR 0005). Il ne pourra
+        // plus changer après la première publication sur Google Play.
+        applicationId = "com.fasosoft.fasolauncher"
         minSdk = 26
         // Exigence Google Play depuis le 31/08/2026 : API 36.
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0-rc1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+    }
+
+    signingConfigs {
+        if (uploadKeystore.isPresent) {
+            create("upload") {
+                storeFile = file(uploadKeystore.get())
+                storePassword = providers.environmentVariable("FASO_UPLOAD_STORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("FASO_UPLOAD_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("FASO_UPLOAD_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
@@ -38,8 +57,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Aucune signature ici : le AAB de release est signé uniquement par le workflow
-            // de publication protégé (secrets GitHub), jamais avec une clé versionnée.
+            // Signée uniquement dans le workflow de publication protégé (voir en tête de fichier).
+            if (uploadKeystore.isPresent) signingConfig = signingConfigs.getByName("upload")
         }
         // Variante de mesure : optimisée comme la release (R8, non débogable), signée avec la clé
         // de débogage locale uniquement pour l'installer sur émulateur. Jamais distribuée.
