@@ -59,11 +59,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -101,10 +103,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.fasolauncher.app.R
+import org.fasolauncher.app.container
 import org.fasolauncher.app.core.apps.AppsState
+import org.fasolauncher.app.core.catalog.QuoteEntry
 import org.fasolauncher.app.core.data.HomeItemEntity
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_APP
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_FOLDER
@@ -121,6 +127,7 @@ import org.fasolauncher.app.core.layout.Placed
 import org.fasolauncher.app.core.model.AppInfo
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.widgets.WidgetProvider
 import org.fasolauncher.app.feature.drawer.DrawerActions
 import org.fasolauncher.app.feature.drawer.DrawerScreen
 import org.fasolauncher.app.feature.widgets.AppWidgetCell
@@ -133,10 +140,6 @@ import org.fasolauncher.app.feature.widgets.UnavailableWidget
 import org.fasolauncher.app.feature.widgets.WidgetChoice
 import org.fasolauncher.app.feature.widgets.WidgetPicker
 import org.fasolauncher.app.feature.widgets.resizeRangesFor
-import org.fasolauncher.app.container
-import org.fasolauncher.app.core.catalog.QuoteEntry
-import org.fasolauncher.app.core.widgets.WidgetProvider
-import androidx.compose.runtime.produceState
 
 /** Vrai si les animations doivent être réduites (réglage de l'appli ou animations système coupées). */
 fun shouldReduceMotion(setting: Boolean): Boolean = setting || !ValueAnimator.areAnimatorsEnabled()
@@ -191,6 +194,19 @@ fun HomeScreen(
     val currentPageId = layout.pages.getOrNull(pagerState.currentPage)?.id
 
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(resources.getString(it)) } }
+    // Après un ajout, affiche la page où l'élément a été placé (elle peut venir d'être créée).
+    val layoutForReveal by rememberUpdatedState(layout)
+    LaunchedEffect(vm) {
+        vm.revealPage.collect { pageId ->
+            val index = withTimeoutOrNull(2_000) {
+                snapshotFlow { layoutForReveal.pages.indexOfFirst { it.id == pageId } }.first { it >= 0 }
+            } ?: return@collect
+            snapshotFlow { pagerState.pageCount }.first { it > index }
+            if (index != pagerState.currentPage) {
+                if (reduceMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index)
+            }
+        }
+    }
     LaunchedEffect(vm) {
         vm.homePressed.collect {
             openFolderId = null

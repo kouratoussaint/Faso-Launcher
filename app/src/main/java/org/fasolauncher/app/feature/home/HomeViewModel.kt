@@ -48,6 +48,10 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
 
+    /** Page à afficher après un ajout placé ailleurs que sur la page courante. */
+    private val _revealPage = MutableSharedFlow<Long>(extraBufferCapacity = 4)
+    val revealPage = _revealPage.asSharedFlow()
+
     val spec: GridSpec get() = settings.value.let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
 
     init {
@@ -93,7 +97,8 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     // ----------------------------------------------------------------- disposition
 
     fun addToHome(key: AppKey, label: String, preferredPageId: Long?) = viewModelScope.launch {
-        c.layout.addApp(key, label, spec, preferredPageId)
+        val pageId = c.layout.addApp(key, label, spec, preferredPageId)
+        _revealPage.tryEmit(pageId)
         message(R.string.home_added)
     }
 
@@ -133,7 +138,8 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     fun closeWidgetPicker() { _widgetPicker.value = false }
 
     fun addInternalWidget(kind: String, spanX: Int, spanY: Int, pageId: Long?) = viewModelScope.launch {
-        c.layout.addWidget(kind, spanX, spanY, spec, pageId)
+        val id = c.layout.addWidget(kind, spanX, spanY, spec, pageId)
+        reveal(id)
         message(R.string.widget_added)
     }
 
@@ -144,8 +150,13 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
             c.widgets.deleteId(appWidgetId)
             message(R.string.widget_not_added)
         } else {
+            reveal(id)
             message(R.string.widget_added)
         }
+    }
+
+    private suspend fun reveal(itemId: Long?) {
+        itemId?.let { c.layout.pageOf(it) }?.let { _revealPage.tryEmit(it) }
     }
 
     fun widgetNotAdded() = message(R.string.widget_not_added)
