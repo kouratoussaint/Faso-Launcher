@@ -37,6 +37,26 @@ adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE $PKG/
 sleep 2
 adb shell cmd package compile -f -m speed-profile $PKG > /dev/null 2>&1
 cold_starts "froid, compilé"
+# Diagnostic d'un démarrage à froid : jalons du système (journal « events »), puis durée des
+# phases des premières images (gfxinfo framestats, en ms), et écran Réglages de l'appli
+# (Compose, sans fenêtre de fond d'écran) pour comparaison.
+adb shell am force-stop $PKG
+sleep 2
+adb logcat -c
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $ACT > /dev/null
+sleep 3
+{
+  echo "--- jalons (logcat events + Displayed)"
+  adb logcat -d -v time -b events | tr -d '\r' | grep -E "am_proc_start|am_proc_bound|am_restart_activity|am_on_resume_called|am_activity_launch_time|wm_on_create_called|wm_on_resume_called" | grep -E "$PKG|Home" | head -12
+  adb logcat -d -v time | tr -d '\r' | grep -E "Displayed $PKG|Fully drawn" | head -3
+  echo "--- premières images, ms : attente vsync | entrées+animations | mesure+disposition | enregistrement du dessin | synchro | rendu GPU | total"
+  adb shell dumpsys gfxinfo $PKG framestats | tr -d '\r' | awk -F, '/---PROFILEDATA---/{p=!p; next} p && $2 ~ /^[0-9]+$/ {n++; if (n<=5) printf "image %d (drapeaux %s) : %.0f | %.0f | %.0f | %.0f | %.0f | %.0f | %.0f\n", n, $1, ($6-$2)/1e6, ($8-$6)/1e6, ($9-$8)/1e6, ($10-$9)/1e6, ($12-$11)/1e6, ($14-$12)/1e6, ($14-$2)/1e6}'
+} >> $OUT
+for i in 1 2 3; do
+  adb shell am force-stop $PKG
+  sleep 2
+  adb shell am start -W -n $PKG/org.fasolauncher.app.feature.settings.SettingsActivity | tr -d '\r' | grep -E "TotalTime" | sed "s/^/froid Réglages Faso $i : /" >> $OUT
+done
 # Étalon : l'application Paramètres du système, sur le même émulateur, pour situer la vitesse
 # de la machine (un émulateur à rendu logiciel peut être plusieurs fois plus lent qu'un téléphone).
 for i in 1 2 3; do
