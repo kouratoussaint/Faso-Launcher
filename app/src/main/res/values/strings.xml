@@ -302,7 +302,13 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Faso Launcher ne collecte aucune donnée et ne demande pas l’accès à Internet. La liste de vos applications et vos préférences sont traitées uniquement sur votre téléphone.</string>
-    <string name="about_licences_title">Licences</string>
+    <string name="about_app_licence_title">Licence</string>
+    <string name="about_app_licence_body">© 2026 FasoSoft. Faso Launcher est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la licence publique générale GNU (GPL), version 3. Il est fourni SANS AUCUNE GARANTIE, ni explicite ni implicite. Le nom « Faso Launcher », le nom « FasoSoft » et le logo ne sont pas concédés par cette licence.</string>
+    <string name="about_source">Code source : github.com/kouratoussaint/Faso-Launcher</string>
+    <string name="about_gpl_button">GNU GPL version 3</string>
+    <string name="about_contact_title">Contact</string>
+    <string name="about_contact_body">FasoSoft : contact@fasosoft.com</string>
+    <string name="about_licences_title">Composants tiers</string>
     <string name="about_licences_body">Polices Manrope, Inter et Space Grotesk : SIL Open Font License 1.1. Bibliothèques AndroidX, Kotlin, kotlinx, Okio, Guava (ListenableFuture) et JSpecify : Apache 2.0.</string>
     <plurals name="drawer_count">
         <item quantity="one">%1$d application</item>

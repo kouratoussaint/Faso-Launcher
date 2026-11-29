@@ -55,8 +55,9 @@ un Samsung récent. Liste de contrôle :
    (pas les maquettes) ; icône 512 × 512 et image de présentation 1024 × 500 dérivées du logo
    maître sans le modifier.
 6. **Contenu de l'application** :
-   - Politique de confidentialité : URL publique de `docs/CONFIDENTIALITE.md` sur `main`, après ajout
-     du contact ;
+   - Politique de confidentialité : URL publique de `docs/CONFIDENTIALITE.md` sur `main`
+     (https://github.com/kouratoussaint/Faso-Launcher/blob/main/docs/CONFIDENTIALITE.md) ;
+   - Coordonnées du développeur : FasoSoft, contact@fasosoft.com ;
    - Sécurité des données : aucune donnée collectée, aucune donnée partagée ;
    - Publicités : non ; Accès : aucun compte requis ;
    - Classification du contenu : questionnaire ; Public cible : à déclarer ;

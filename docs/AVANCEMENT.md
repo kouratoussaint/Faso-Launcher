@@ -234,7 +234,9 @@ Résultat observé : BUILD SUCCESSFUL, lint sans erreur, **75 tests** unitaires 
 **Décisions du propriétaire (29/11/2026)**, consignées dans l'ADR 0005 : identifiant
 `com.fasosoft.fasolauncher` ; icône monochrome, glyphes et décors validés ; catalogue documentaire
 vide accepté pour la 1.0 ; politique de confidentialité validée ; clé de signature hors dépôt
-(Play App Signing + secrets d'un environnement GitHub protégé). Licence du code : en attente.
+(Play App Signing + secrets d'un environnement GitHub protégé). Licence du code : GPL-3.0 et contact
+FasoSoft (contact@fasosoft.com), décidés ensuite (ADR 0006) : `LICENSE`, mentions légales et contact
+dans À propos, documentation mise à jour.
 
 **Livré**
 - `applicationId = com.fasosoft.fasolauncher`, `versionName 1.0.0-rc1`, `versionCode 1` ; paquet
@@ -255,8 +257,7 @@ vide accepté pour la 1.0 ; politique de confidentialité validée ; clé de sig
 supprimée — APK vérifié par `apksigner`, AAB par `jarsigner`, `package: com.fasosoft.fasolauncher`,
 `versionName 1.0.0-rc1`.
 
-**Reste à faire par le propriétaire** : choisir la licence ; fournir l'adresse de contact
-(politique de confidentialité, fiche Play) ; créer la clé et l'environnement `release` ; fusionner
+**Reste à faire par le propriétaire** : créer la clé et l'environnement `release` ; fusionner
 les PR ; lancer le workflow ; tester sur téléphones réels ; captures et visuels de la fiche ;
 démarches Play Console.
 
