@@ -126,6 +126,24 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         it[Keys.darkMode] = darkMode.name
     }
 
+    /** Restaure les réglages d'une sauvegarde en une seule écriture (valeurs bornées). */
+    suspend fun restore(b: org.fasolauncher.app.core.backup.BackupSettings) = store.edit {
+        it[Keys.gridColumns] = b.gridColumns.coerceIn(LauncherSettings.COLUMN_RANGE)
+        it[Keys.gridRows] = b.gridRows.coerceIn(LauncherSettings.ROW_RANGE)
+        it[Keys.dockSlots] = b.dockSlots.coerceIn(LauncherSettings.DOCK_RANGE)
+        it[Keys.dockAppsButton] = b.showDockAppsButton
+        it[Keys.showLabels] = b.showLabels
+        it[Keys.iconSize] = b.iconSizeDp.coerceIn(LauncherSettings.ICON_SIZE_RANGE)
+        it[Keys.iconPack] = b.iconPackId
+        it[Keys.iconShape] = b.iconShape
+        val previous = it[Keys.theme] ?: LauncherSettings.DEFAULT_THEME
+        if (previous != b.themeId) it[Keys.previousTheme] = previous
+        it[Keys.theme] = b.themeId
+        it[Keys.darkMode] = (runCatching { DarkMode.valueOf(b.darkMode) }.getOrNull() ?: DarkMode.THEME).name
+        it[Keys.reduceMotion] = b.reduceMotion
+        it[Keys.drawerColumns] = b.drawerColumns.coerceIn(LauncherSettings.COLUMN_RANGE)
+    }
+
     /** Réinitialise toutes les préférences (l'onboarding reste marqué comme fait). */
     suspend fun reset() = store.edit {
         it.clear()

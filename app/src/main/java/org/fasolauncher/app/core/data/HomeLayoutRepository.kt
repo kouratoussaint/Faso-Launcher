@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.combine
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.CONTAINER_DESKTOP
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.CONTAINER_DOCK
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.CONTAINER_FOLDER
+import org.fasolauncher.app.core.backup.PlannedItem
+import org.fasolauncher.app.core.backup.RestorePlan
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_APP
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_APPWIDGET
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_FOLDER
@@ -359,6 +361,40 @@ class HomeLayoutRepository(private val db: FasoDatabase) {
     }
 
     suspend fun allWidgetIds(): List<Int> = dao.allWidgetIds()
+
+    /**
+     * Remplace toute la disposition par celle d'une sauvegarde, en une seule transaction.
+     * Retourne les identifiants de widgets Android de l'ancienne disposition, à libérer.
+     */
+    suspend fun restore(plan: RestorePlan): List<Int> = db.withTransaction {
+        val oldWidgetIds = dao.allWidgetIds()
+        dao.clearItems()
+        dao.clearPages()
+        plan.pages.forEachIndexed { index, items ->
+            val pageId = dao.insertPage(HomePageEntity(position = index))
+            items.forEach { insertPlanned(it, CONTAINER_DESKTOP, pageId) }
+        }
+        plan.dock.forEach { insertPlanned(it, CONTAINER_DOCK, null) }
+        oldWidgetIds
+    }
+
+    private suspend fun insertPlanned(item: PlannedItem, container: Int, pageId: Long?) {
+        val rect = if (container == CONTAINER_DOCK) CellRect(item.rect.x, 0) else item.rect
+        when (item) {
+            is PlannedItem.App -> dao.insertItem(appEntity(item.key, item.label, container, pageId, rect))
+            is PlannedItem.Widget -> if (pageId != null) dao.insertItem(widgetEntity(item.kind, pageId, rect))
+            is PlannedItem.Folder -> {
+                val folderId = dao.insertItem(
+                    HomeItemEntity(container = container, type = TYPE_FOLDER, pageId = pageId, title = item.title, cellX = rect.x, cellY = rect.y),
+                )
+                item.children.forEachIndexed { rank, child ->
+                    dao.insertItem(
+                        appEntity(child.key, child.label, CONTAINER_FOLDER, null, CellRect(rank, 0)).copy(folderId = folderId),
+                    )
+                }
+            }
+        }
+    }
 
     private fun appEntity(key: AppKey, label: String, container: Int, pageId: Long?, rect: CellRect) = HomeItemEntity(
         container = container,

@@ -4,24 +4,25 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fasolauncher.app.core.apps.AppsRepository
 import org.fasolauncher.app.core.apps.DefaultApps
 import org.fasolauncher.app.core.apps.IconCache
+import org.fasolauncher.app.core.backup.BackupManager
+import org.fasolauncher.app.core.catalog.CatalogRepository
+import org.fasolauncher.app.core.data.DefaultEntry
 import org.fasolauncher.app.core.data.FasoDatabase
 import org.fasolauncher.app.core.data.GridSpec
 import org.fasolauncher.app.core.data.HomeLayoutRepository
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.fasolauncher.app.core.data.DefaultEntry
 import org.fasolauncher.app.core.icons.IconResolver
-import org.fasolauncher.app.core.catalog.CatalogRepository
-import org.fasolauncher.app.core.widgets.WidgetHostManager
-import org.fasolauncher.app.core.theme.ThemeApplier
-import org.fasolauncher.app.core.wallpaper.ThumbnailCache
-import org.fasolauncher.app.core.wallpaper.WallpaperService
 import org.fasolauncher.app.core.prefs.SettingsRepository
 import org.fasolauncher.app.core.system.AppLauncher
 import org.fasolauncher.app.core.system.HomeRoleHelper
+import org.fasolauncher.app.core.theme.ThemeApplier
+import org.fasolauncher.app.core.wallpaper.ThumbnailCache
+import org.fasolauncher.app.core.wallpaper.WallpaperService
+import org.fasolauncher.app.core.widgets.WidgetHostManager
 
 /** Conteneur de dépendances (injection manuelle, voir ADR 0001). */
 class AppContainer(context: Context) {
@@ -46,6 +47,9 @@ class AppContainer(context: Context) {
     val widgets by lazy { WidgetHostManager(appContext) }
     val catalog by lazy { CatalogRepository(appContext, database.favoriteDao()) }
     val layout by lazy { HomeLayoutRepository(database) }
+    val backup by lazy {
+        BackupManager(appContext.contentResolver, settings, layout, database.favoriteDao(), apps, widgets, BuildConfig.VERSION_NAME)
+    }
 
     /**
      * Crée la disposition initiale si nécessaire (horloge, applications par défaut du système, dock),

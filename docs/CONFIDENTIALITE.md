@@ -23,10 +23,15 @@ Burkina Faso ni à la Présidence.
 | Préférences (thème, grille, icônes, mode sombre…) | Appliquer vos réglages | Fichier local privé (DataStore) | Idem |
 | Images importées comme fond d'écran (6 au maximum) | Les réappliquer | Dossier privé de l'application, copie redimensionnée | Jusqu'à leur suppression dans la galerie ou la désinstallation |
 | Favoris du catalogue (facultatif) | Retrouver vos citations favorites | Base locale privée | Jusqu'au retrait du favori ou la désinstallation |
+| Fichier de sauvegarde (facultatif) : disposition de l'accueil (identifiants des applications placées), réglages, favoris | Restaurer votre accueil, par exemple sur un nouveau téléphone | Uniquement à votre demande, dans le fichier et à l'emplacement que vous choisissez (sélecteur de documents d'Android) ; ni image, ni identifiant d'appareil, ni widget d'autres applications | Tant que vous conservez ce fichier ; Faso Launcher ne l'envoie nulle part |
 
 Les images sont choisies avec le sélecteur de photos du système : l'application n'a pas accès à
 l'ensemble de vos photos. Les widgets d'autres applications sont affichés par Android ; leur contenu
 relève de ces applications.
+
+**Sauvegarde manuelle** : Réglages > « Sauvegarder l'accueil » / « Restaurer une sauvegarde ». Le
+fichier vous appartient ; si vous le placez dans un dossier synchronisé (par exemple un service de
+stockage en ligne), c'est ce service qui le transfère, selon ses propres conditions.
 
 **Aucune sauvegarde automatique** : la sauvegarde cloud et le transfert d'appareil sont désactivés pour
 ces données (`allowBackup=false`, règles d'exclusion).

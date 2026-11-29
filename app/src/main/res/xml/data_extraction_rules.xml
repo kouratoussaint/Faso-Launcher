@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Aucune sauvegarde cloud ni transfert automatique : une restauration automatique réinstallerait
-  des identifiants de widgets invalides. Export/import manuel prévu (P1). Voir ADR 0001.
+  des identifiants de widgets invalides. Sauvegarde manuelle disponible dans les réglages
+  (export/import d'un fichier choisi par l'utilisateur, ADR 0007). Voir ADR 0001.
 -->
 <data-extraction-rules>
     <cloud-backup>

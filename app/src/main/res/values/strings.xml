@@ -302,6 +302,22 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Faso Launcher ne collecte aucune donnée et ne demande pas l’accès à Internet. La liste de vos applications et vos préférences sont traitées uniquement sur votre téléphone.</string>
+    <!-- Sauvegarde locale (lot V2) -->
+    <string name="backup_export_title">Sauvegarder l’accueil</string>
+    <string name="backup_export_body">Disposition, réglages et favoris, dans le fichier de votre choix</string>
+    <string name="backup_import_title">Restaurer une sauvegarde</string>
+    <string name="backup_import_body">Remplace l’accueil actuel par celui d’un fichier</string>
+    <string name="backup_file_name">faso-launcher-sauvegarde-%1$s.json</string>
+    <string name="backup_done">Sauvegarde enregistrée.</string>
+    <string name="backup_done_skipped">Sauvegarde enregistrée. Widgets d’autres applications non inclus : %1$d.</string>
+    <string name="backup_confirm_title">Restaurer cette sauvegarde ?</string>
+    <string name="backup_confirm_body">Votre accueil, vos réglages et vos favoris actuels seront remplacés. Les widgets d’autres applications et le fond d’écran ne sont pas concernés. Aucune application n’est installée ni désinstallée.</string>
+    <string name="backup_confirm_action">Restaurer</string>
+    <string name="backup_restored">Accueil restauré : %1$d éléments. Applications absentes de ce téléphone : %2$d. Éléments écartés : %3$d.</string>
+    <string name="backup_error_invalid">Ce fichier n’est pas une sauvegarde Faso Launcher valide.</string>
+    <string name="backup_error_version">Cette sauvegarde vient d’une version plus récente de Faso Launcher.</string>
+    <string name="backup_error_size">Ce fichier est trop volumineux pour une sauvegarde.</string>
+    <string name="backup_error_io">Impossible de lire ou d’écrire ce fichier.</string>
     <string name="about_app_licence_title">Licence</string>
     <string name="about_app_licence_body">© 2026 FasoSoft. Faso Launcher est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la licence publique générale GNU (GPL), version 3. Il est fourni SANS AUCUNE GARANTIE, ni explicite ni implicite. Le nom « Faso Launcher », le nom « FasoSoft » et le logo ne sont pas concédés par cette licence.</string>
     <string name="about_source">Code source : github.com/kouratoussaint/Faso-Launcher</string>
