@@ -74,7 +74,7 @@ object WeatherCodes {
     }
 }
 
-class WeatherException(val reason: Reason) : Exception(reason.name) {
+class WeatherException(val reason: Reason, val httpCode: Int? = null) : Exception(if (httpCode != null) "${reason.name} (HTTP $httpCode)" else reason.name) {
     enum class Reason { NETWORK, SERVICE, INVALID_RESPONSE }
 }
 

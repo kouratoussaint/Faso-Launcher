@@ -45,7 +45,7 @@ class HttpsGet(private val userAgent: String) : HttpGet {
             connection.setRequestProperty("User-Agent", userAgent)
             connection.setRequestProperty("Accept", "application/json")
             val code = connection.responseCode
-            if (code != HttpURLConnection.HTTP_OK) throw WeatherException(WeatherException.Reason.SERVICE)
+            if (code != HttpURLConnection.HTTP_OK) throw WeatherException(WeatherException.Reason.SERVICE, code)
             return connection.inputStream.use { input ->
                 val out = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(8 * 1024)
