@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Version monochrome simplifiée du logo maître (icônes à thème Android 13+) :
+  maison, étoile et grille de six cases. Proposition à valider par le propriétaire
+  avant toute substitution (charte graphique).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Étoile -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,25.5 L56.35,31.26 L62.56,31.72 L57.8,35.73 L59.29,41.78 L54,38.5 L48.71,41.78 L50.2,35.73 L45.44,31.72 L51.65,31.26 Z" />
+    <!-- Maison (contour) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M37,55 L54,41.5 L71,55 M40.5,52.5 L40.5,76 Q40.5,79 43.5,79 L64.5,79 Q67.5,79 67.5,76 L67.5,52.5 M63,48.5 L63,43" />
+    <!-- Grille de six cases -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M45,58.5h5v5h-5z M51.5,58.5h5v5h-5z M58,58.5h5v5h-5z M45,66h5v5h-5z M51.5,66h5v5h-5z M58,66h5v5h-5z" />
+</vector>

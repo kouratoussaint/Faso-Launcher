@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de base des activités de réglages / personnalisation (interface Compose). -->
+    <style name="Theme.Faso" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/faso_vert_profond</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- Écran de démarrage (API SplashScreen, rétroportée par androidx.core:core-splashscreen). -->
+    <style name="Theme.Faso.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/faso_vert_profond</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Faso</item>
+    </style>
+
+    <!-- Écran d'accueil HOME : le fond d'écran du système est affiché derrière l'interface. -->
+    <style name="Theme.Faso.Home" parent="android:Theme.Material.Wallpaper.NoTitleBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
+</resources>

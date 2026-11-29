@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de l'écran de démarrage : logo maître centré dans la zone circulaire visible (160 dp sur 240 dp). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="108dp"
+        android:height="108dp"
+        android:drawable="@drawable/logo_faso"
+        android:gravity="center" />
+</layer-list>
