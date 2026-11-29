@@ -4,7 +4,7 @@
 # activité de fond (alarmes, verrous de réveil, services, tâches planifiées : attendu 0).
 # Les chiffres d'un émulateur x86_64 ne remplacent pas une mesure sur appareil réel.
 set -u
-PKG=org.fasolauncher.app.benchmark
+PKG=com.fasosoft.fasolauncher.benchmark
 ACT=$PKG/org.fasolauncher.app.feature.home.HomeActivity
 APK=$(ls app/build/outputs/apk/benchmark/*.apk | head -1)
 OUT=perf.txt
@@ -66,7 +66,7 @@ for i in 1 2 3; do
 done
 # Étalon d'écran d'accueil : le launcher fourni avec l'image système, rendu écran d'accueil par
 # défaut puis démarré à froid exactement comme Faso Launcher. Faso Launcher est ensuite rétabli.
-OTHER=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r ' | grep "/" | grep -v -e "^$PKG" -e "^org.fasolauncher" -e "^com.android.settings" | head -1)
+OTHER=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r ' | grep "/" | grep -v -e "^$PKG" -e "^com.fasosoft.fasolauncher" -e "^com.android.settings" | head -1)
 if [ -n "$OTHER" ]; then
   OTHER_PKG=${OTHER%%/*}
   echo "étalon launcher système : $OTHER" >> $OUT

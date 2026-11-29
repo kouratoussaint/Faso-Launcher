@@ -165,7 +165,7 @@ implémentées ; météo absente faute de source configurée.
   par `ManifestTest`).
 - Audit des licences : toutes les bibliothèques livrées sont sous Apache 2.0, polices sous OFL 1.1
   → [`docs/LICENCES.md`](LICENCES.md) ; texte À propos complété.
-- Projet de politique de confidentialité fidèle au binaire → [`docs/CONFIDENTIALITE.md`](CONFIDENTIALITE.md).
+- Politique de confidentialité fidèle au binaire → [`docs/CONFIDENTIALITE.md`](CONFIDENTIALITE.md) (validée en phase 6).
 
 **Défauts trouvés par l'audit et corrigés**
 | Défaut | Constat | Correction |
@@ -229,3 +229,36 @@ Résultat observé : BUILD SUCCESSFUL, lint sans erreur, **75 tests** unitaires 
 - L'audit d'accessibilité automatique ne remplace pas un passage complet avec TalkBack et Switch
   Access par une personne ; les captures à 200 % demandent une revue visuelle.
 - Le scénario d'endurance de 30 minutes sans ANR n'a pas été exécuté.
+
+## Phase 6 — Version candidate 1.0.0-rc1 (branche `feature/phase-6-version-candidate`)
+**Décisions du propriétaire (29/11/2026)**, consignées dans l'ADR 0005 : identifiant
+`com.fasosoft.fasolauncher` ; icône monochrome, glyphes et décors validés ; catalogue documentaire
+vide accepté pour la 1.0 ; politique de confidentialité validée ; clé de signature hors dépôt
+(Play App Signing + secrets d'un environnement GitHub protégé). Licence du code : en attente.
+
+**Livré**
+- `applicationId = com.fasosoft.fasolauncher`, `versionName 1.0.0-rc1`, `versionCode 1` ; paquet
+  interne du code inchangé.
+- Signature de la release uniquement si les variables `FASO_UPLOAD_*` sont fournies.
+- Workflow `.github/workflows/release.yml` : manuel, `main` seulement, environnement `release`
+  approuvé par le propriétaire, sans cache, clé supprimée en fin de job ; contrôle des signatures, de
+  l'identifiant, de la cible API, des autorisations et de l'absence de données de démonstration ;
+  artefacts AAB, APK de test, `mapping.txt`, empreintes SHA-256.
+- `tools/release/creer-cle-importation.sh` (à exécuter par le propriétaire, sur son ordinateur).
+- [`docs/PUBLICATION.md`](PUBLICATION.md) : procédure pas à pas, liste de tests sur téléphone réel,
+  exigences Google Play vérifiées le 29/11/2026 (cible API 36 ; test fermé 12 testeurs / 14 jours
+  pour un compte personnel ; vérification des développeurs pour les APK hors Play).
+- [`docs/FICHE_PLAY.md`](FICHE_PLAY.md) : projet de fiche, limité aux fonctions livrées, avec la
+  mention d'indépendance obligatoire.
+
+**Vérification locale** : chaîne de signature testée avec une clé jetable créée hors du dépôt puis
+supprimée — APK vérifié par `apksigner`, AAB par `jarsigner`, `package: com.fasosoft.fasolauncher`,
+`versionName 1.0.0-rc1`.
+
+**Reste à faire par le propriétaire** : choisir la licence ; fournir l'adresse de contact
+(politique de confidentialité, fiche Play) ; créer la clé et l'environnement `release` ; fusionner
+les PR ; lancer le workflow ; tester sur téléphones réels ; captures et visuels de la fiche ;
+démarches Play Console.
+
+**Limites** : le workflow `release.yml` ne peut être exécuté qu'une fois fusionné dans `main` et les
+secrets créés : il n'a donc pas encore tourné sur GitHub. Aucun envoi sur Google Play n'a été fait.

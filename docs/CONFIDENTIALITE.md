@@ -1,8 +1,10 @@
-# Politique de confidentialité — projet (à valider avant publication)
+# Politique de confidentialité — Faso Launcher
 
-> Projet rédigé à partir du code réellement livré (audit de la phase 5). Il doit être relu et validé
-> par le propriétaire du dépôt, complété par un contact, puis publié à une adresse publique avant toute
-> diffusion sur le Play Store. Toute évolution du code (météo, téléchargements…) impose de le mettre à jour.
+> Version 1.0, validée par le propriétaire le 29/11/2026, rédigée à partir du code réellement livré
+> (audit de la phase 5). Reste à compléter : l'adresse de contact. Toute évolution du code (météo,
+> téléchargements…) impose de la mettre à jour avant publication.
+
+Identifiant de l'application : `com.fasosoft.fasolauncher`.
 
 Faso Launcher est une application indépendante et non officielle. Non affiliée au gouvernement du
 Burkina Faso ni à la Présidence.
