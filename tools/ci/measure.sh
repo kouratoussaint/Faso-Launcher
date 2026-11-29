@@ -22,11 +22,21 @@ fi
 # Premier lancement : création de la disposition initiale (non compté).
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $ACT > /dev/null
 sleep 4
-for i in 1 2 3 4 5; do
-  adb shell am force-stop $PKG
-  sleep 2
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $ACT | tr -d '\r' | grep -E "TotalTime" | sed "s/^/froid $i : /" >> $OUT
-done
+cold_starts() {
+  for i in 1 2 3 4 5; do
+    adb shell am force-stop $PKG
+    sleep 2
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $ACT | tr -d '\r' | grep -E "TotalTime" | sed "s/^/$1 $i : /" >> $OUT
+  done
+}
+# Juste après l'installation : code interprété / compilé à la volée.
+cold_starts "froid, non compilé"
+# Après compilation guidée par profil (état atteint par un téléphone après l'optimisation
+# en arrière-plan, ou dès l'installation via le Play Store).
+adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE $PKG/androidx.profileinstaller.ProfileInstallReceiver > /dev/null 2>&1
+sleep 2
+adb shell cmd package compile -f -m speed-profile $PKG > /dev/null 2>&1
+cold_starts "froid, compilé"
 sleep 5
 adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -E "TOTAL PSS|TOTAL RSS|^ +TOTAL " | head -3 >> $OUT
 # Accueil au repos depuis 5 s : aucune activité de fond ne doit être enregistrée par le paquet.

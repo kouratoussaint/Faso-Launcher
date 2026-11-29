@@ -51,6 +51,7 @@ class LauncherFlowTest {
 
     @Before
     fun setUp() {
+        device.dismissAnrDialogs()
         setDefaultHome(true)
         runBlocking { context.container.settings.setOnboardingDone(true) }
         device.pressHome()
