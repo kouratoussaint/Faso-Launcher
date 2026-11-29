@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Palette officielle de la charte graphique (docs/specifications/03_charte_graphique.md). -->
 <resources>
-    <color name="faso_rouge">#FFD91022</color>
-    <color name="faso_vert">#FF008C39</color>
-    <color name="faso_or">#FFFFC400</color>
+    <!-- Les autres couleurs de la charte sont définies en Kotlin (core/designsystem/Tokens.kt). -->
     <color name="faso_vert_profond">#FF062C20</color>
-    <color name="faso_noir">#FF101411</color>
-    <color name="faso_ivoire">#FFF8F5ED</color>
-    <color name="faso_or_prestige">#FFD4A437</color>
-    <color name="faso_gris">#FF727D76</color>
-    <color name="faso_blanc">#FFFFFFFF</color>
     <color name="ic_launcher_background">#FF062C20</color>
 </resources>
