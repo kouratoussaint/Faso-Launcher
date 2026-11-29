@@ -56,12 +56,19 @@ import org.fasolauncher.app.feature.customization.SettingsListScreen
 import org.fasolauncher.app.feature.customization.ThemePreviewScreen
 import org.fasolauncher.app.feature.customization.ThemesScreen
 import org.fasolauncher.app.feature.customization.WallpaperPreviewScreen
+import org.fasolauncher.app.feature.catalog.CatalogScreen
+import org.fasolauncher.app.feature.home.HomeActivity
+import org.fasolauncher.app.core.designsystem.FasoColors
+import org.fasolauncher.app.core.designsystem.FasoIcons
+import org.fasolauncher.app.core.designsystem.SettingsRow
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
 import org.fasolauncher.app.feature.onboarding.WelcomeScreen
 
 /** Destinations directes acceptées par [SettingsActivity.EXTRA_SCREEN]. */
-enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE }
+enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG }
 
 /**
  * Activité distincte de l'accueil (icône « Faso Launcher » dans la liste d'applications) :
@@ -101,7 +108,7 @@ class SettingsActivity : ComponentActivity() {
         if (!s.onboardingDone) return listOf(Screen.WELCOME.name)
         val requested = intent.getStringExtra(EXTRA_SCREEN)?.let { runCatching { Screen.valueOf(it) }.getOrNull() }
         return when (requested) {
-            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT -> listOf(tab(CustomTab.SETTINGS), requested.name)
+            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG -> listOf(tab(CustomTab.SETTINGS), requested.name)
             Screen.THEMES -> listOf(tab(CustomTab.THEMES))
             Screen.GALLERY -> listOf(tab(CustomTab.GALLERY))
             else -> listOf(tab(CustomTab.HOME))
@@ -239,6 +246,31 @@ class SettingsActivity : ComponentActivity() {
                                     onAppearance = { push(Screen.APPEARANCE.name) },
                                     onDefaultLauncher = changeLauncher,
                                     onAbout = { push(Screen.ABOUT.name) },
+                                    extraRows = {
+                                        SettingsRow(
+                                            stringResource(R.string.widgets_title),
+                                            stringResource(R.string.settings_widgets_body),
+                                            FasoIcons.Widgets,
+                                            FasoColors.Green,
+                                            onClick = {
+                                                startActivity(
+                                                    Intent(context, HomeActivity::class.java)
+                                                        .putExtra(HomeActivity.EXTRA_OPEN_WIDGETS, true)
+                                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                )
+                                            },
+                                            modifier = Modifier.testTag("row_widgets"),
+                                        )
+                                        SettingsRow(
+                                            stringResource(R.string.catalog_title),
+                                            stringResource(R.string.catalog_settings_body),
+                                            FasoIcons.Quote,
+                                            FasoColors.PrestigeGold,
+                                            onClick = { push(Screen.CATALOG.name) },
+                                            modifier = Modifier.testTag("row_catalog"),
+                                            iconTint = FasoColors.Black,
+                                        )
+                                    },
                                 )
                             }
                         }
@@ -298,6 +330,7 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
                 current == Screen.ABOUT.name -> AboutScreen(onBack = ::pop)
+                current == Screen.CATALOG.name -> CatalogScreen(onBack = ::pop)
                 current == Screen.ICONS.name -> IconsScreen(
                     settings = settings,
                     actions = remember {

@@ -48,6 +48,10 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
 
+    /** Page à afficher après un ajout placé ailleurs que sur la page courante. */
+    private val _revealPage = MutableSharedFlow<Long>(extraBufferCapacity = 4)
+    val revealPage = _revealPage.asSharedFlow()
+
     val spec: GridSpec get() = settings.value.let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
 
     init {
@@ -93,7 +97,8 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     // ----------------------------------------------------------------- disposition
 
     fun addToHome(key: AppKey, label: String, preferredPageId: Long?) = viewModelScope.launch {
-        c.layout.addApp(key, label, spec, preferredPageId)
+        val pageId = c.layout.addApp(key, label, spec, preferredPageId)
+        _revealPage.tryEmit(pageId)
         message(R.string.home_added)
     }
 
@@ -115,9 +120,52 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     /** Retire de l'accueil (jamais une désinstallation). */
     fun remove(item: HomeItemEntity) = viewModelScope.launch {
-        c.layout.removeItem(item.id, spec)
-        message(if (item.type == HomeItemEntity.TYPE_FOLDER) R.string.home_folder_removed else R.string.home_removed)
+        c.removeHomeItem(item.id)
+        message(
+            when (item.type) {
+                HomeItemEntity.TYPE_FOLDER -> R.string.home_folder_removed
+                HomeItemEntity.TYPE_APP -> R.string.home_removed
+                else -> R.string.widget_removed
+            },
+        )
     }
+
+    // ----------------------------------------------------------------- widgets
+
+    private val _widgetPicker = MutableStateFlow(false)
+    val widgetPicker: StateFlow<Boolean> = _widgetPicker.asStateFlow()
+    fun openWidgetPicker() { _widgetPicker.value = true }
+    fun closeWidgetPicker() { _widgetPicker.value = false }
+
+    fun addInternalWidget(kind: String, spanX: Int, spanY: Int, pageId: Long?) = viewModelScope.launch {
+        val id = c.layout.addWidget(kind, spanX, spanY, spec, pageId)
+        reveal(id)
+        message(R.string.widget_added)
+    }
+
+    /** Place un widget Android déjà lié (et configuré) ; libère l'identifiant en cas d'échec. */
+    fun placeAppWidget(appWidgetId: Int, providerKey: String, spanX: Int, spanY: Int, pageId: Long?) = viewModelScope.launch {
+        val id = runCatching { c.layout.addWidget(providerKey, spanX, spanY, spec, pageId, appWidgetId) }.getOrNull()
+        if (id == null) {
+            c.widgets.deleteId(appWidgetId)
+            message(R.string.widget_not_added)
+        } else {
+            reveal(id)
+            message(R.string.widget_added)
+        }
+    }
+
+    private suspend fun reveal(itemId: Long?) {
+        itemId?.let { c.layout.pageOf(it) }?.let { _revealPage.tryEmit(it) }
+    }
+
+    fun widgetNotAdded() = message(R.string.widget_not_added)
+
+    fun resizeWidget(itemId: Long, spanX: Int, spanY: Int) = viewModelScope.launch {
+        if (!c.layout.resizeWidget(itemId, spanX, spanY, spec)) message(R.string.home_no_room)
+    }
+
+    fun releaseOrphanWidgets() = viewModelScope.launch { c.releaseOrphanWidgets() }
 
     fun removeFromFolder(childId: Long, preferredPageId: Long?) = viewModelScope.launch {
         c.layout.removeFromFolder(childId, spec, preferredPageId)

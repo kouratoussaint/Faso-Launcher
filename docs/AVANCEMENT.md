@@ -115,3 +115,25 @@ semi-transparentes dans « Bandes tissées », contraste insuffisant du rouge su
 
 **Tests instrumentés (CI)** : `CustomizationFlowTest` — thème Prestige appliqué puis retour à
 Original, fond appliqué sur les deux écrans, archives vides, pack Rouge puis icônes du système.
+
+## Phase 4 — Widgets et catalogue facultatif (branche `feature/phase-4-widgets`)
+**Livré** (voir ADR 0004) : sélecteur de widgets (Faso + applications installées avec aperçu),
+widgets Date et Batterie, widget Citation facultatif, widgets Android hébergés (liaison, configuration,
+taille, redimensionnement, retrait sans fuite, état indisponible), catalogue documentaire vide par
+défaut avec validation stricte, recherche, filtres, favoris et lien vers la source.
+
+**Vérification locale**
+```
+./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:bundleRelease
+```
+Résultat observé : BUILD SUCCESSFUL, lint sans erreur, **73 tests** réussis (dont CatalogValidator ×6,
+CatalogRepository ×2 sur les assets réels, WidgetSizing ×2). Le bundle de release ne contient que le
+catalogue vide.
+
+**Tests instrumentés (CI)** : `WidgetFlowTest` — widget Batterie ajouté puis redimensionné, widget
+Android réel lié, affiché puis retiré avec identifiant libéré, catalogue (entrées vérifiées seulement,
+favori).
+
+**Limites** : pas de glisser-déposer garanti pour les widgets Android (déplacement via le menu
+« Déplacer ») ; options de style des widgets internes (format, couleur, transparence) non
+implémentées ; météo absente faute de source configurée.

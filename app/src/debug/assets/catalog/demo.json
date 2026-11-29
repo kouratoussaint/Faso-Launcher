@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "quotes": [
+    {
+      "id": "demo-1",
+      "text": "Exemple de texte de démonstration pour vérifier l’affichage du catalogue. Ce n’est pas une citation.",
+      "creator": "Auteur fictif (démonstration)",
+      "title": "Document de démonstration",
+      "sourceUrl": "https://example.org/demonstration",
+      "date": "2026",
+      "context": "Contenu de test présent uniquement dans la version de développement.",
+      "license": "Démonstration — non publiable",
+      "rightsEvidence": "Aucun droit : texte rédigé pour les tests",
+      "reviewState": "verified",
+      "tags": ["education"],
+      "demo": true
+    },
+    {
+      "id": "demo-2",
+      "text": "Second exemple de démonstration : il permet de tester les filtres et les favoris.",
+      "creator": "Auteur fictif (démonstration)",
+      "title": "Document de démonstration",
+      "sourceUrl": "https://example.org/demonstration",
+      "date": "2026-01",
+      "context": "Contenu de test présent uniquement dans la version de développement.",
+      "license": "Démonstration — non publiable",
+      "rightsEvidence": "Aucun droit : texte rédigé pour les tests",
+      "reviewState": "verified",
+      "tags": ["sagesse"],
+      "demo": true
+    },
+    {
+      "id": "demo-brouillon",
+      "text": "Entrée en brouillon : elle ne doit jamais s’afficher.",
+      "creator": "Auteur fictif (démonstration)",
+      "title": "Document de démonstration",
+      "sourceUrl": "https://example.org/demonstration",
+      "date": "2026",
+      "context": "Vérifie l’exclusion des contenus non validés.",
+      "license": "Démonstration — non publiable",
+      "rightsEvidence": "Aucun droit : texte rédigé pour les tests",
+      "reviewState": "draft",
+      "tags": [],
+      "demo": true
+    }
+  ]
+}

@@ -132,6 +132,9 @@ class HomeLayoutRepository(private val db: FasoDatabase) {
         dao.insertItem(entity)
     }
 
+    /** Page du bureau où se trouve un élément (null s'il est dans le dock ou un dossier). */
+    suspend fun pageOf(itemId: Long): Long? = dao.item(itemId)?.takeIf { it.container == CONTAINER_DESKTOP }?.pageId
+
     private suspend fun findSpotAnywhere(sx: Int, sy: Int, spec: GridSpec, preferredPageId: Long?): Pair<Long, CellRect> {
         val pages = dao.pages().sortedBy { it.position }
         val ordered = pages.sortedBy { if (it.id == preferredPageId) -1 else it.position }

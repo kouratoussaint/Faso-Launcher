@@ -59,11 +59,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -101,10 +103,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.fasolauncher.app.R
+import org.fasolauncher.app.container
 import org.fasolauncher.app.core.apps.AppsState
+import org.fasolauncher.app.core.catalog.QuoteEntry
 import org.fasolauncher.app.core.data.HomeItemEntity
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_APP
 import org.fasolauncher.app.core.data.HomeItemEntity.Companion.TYPE_FOLDER
@@ -121,8 +127,19 @@ import org.fasolauncher.app.core.layout.Placed
 import org.fasolauncher.app.core.model.AppInfo
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.widgets.WidgetProvider
 import org.fasolauncher.app.feature.drawer.DrawerActions
 import org.fasolauncher.app.feature.drawer.DrawerScreen
+import org.fasolauncher.app.feature.widgets.AppWidgetCell
+import org.fasolauncher.app.feature.widgets.BatteryWidget
+import org.fasolauncher.app.feature.widgets.DateWidget
+import org.fasolauncher.app.feature.widgets.InternalWidgetKind
+import org.fasolauncher.app.feature.widgets.QuoteWidget
+import org.fasolauncher.app.feature.widgets.ResizeWidgetDialog
+import org.fasolauncher.app.feature.widgets.UnavailableWidget
+import org.fasolauncher.app.feature.widgets.WidgetChoice
+import org.fasolauncher.app.feature.widgets.WidgetPicker
+import org.fasolauncher.app.feature.widgets.resizeRangesFor
 
 /** Vrai si les animations doivent être réduites (réglage de l'appli ou animations système coupées). */
 fun shouldReduceMotion(setting: Boolean): Boolean = setting || !ValueAnimator.areAnimatorsEnabled()
@@ -140,7 +157,12 @@ private class AppIndex(state: AppsState) {
 }
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onOpenSettings: (SettingsTarget) -> Unit) {
+fun HomeScreen(
+    vm: HomeViewModel,
+    onOpenSettings: (SettingsTarget) -> Unit,
+    onAddProviderWidget: (WidgetProvider, Long?) -> Unit = { _, _ -> },
+    onOpenCatalog: () -> Unit = {},
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val view = LocalView.current
@@ -162,27 +184,47 @@ fun HomeScreen(vm: HomeViewModel, onOpenSettings: (SettingsTarget) -> Unit) {
     var confirmRemoveFolder by remember { mutableStateOf<HomeItemEntity?>(null) }
     var editSheet by rememberSaveable { mutableStateOf(false) }
     var moveMode by remember { mutableStateOf<HomeItemEntity?>(null) }
+    var resizeTarget by remember { mutableStateOf<HomeItemEntity?>(null) }
+    val widgetPicker by vm.widgetPicker.collectAsStateWithLifecycle()
+    val container = context.container
+    val quotes by produceState<List<QuoteEntry>>(emptyList()) { value = container.catalog.load() }
 
     val pageCount = (layout.pages.size + if (drag.dragging) 1 else 0).coerceAtLeast(1)
     val pagerState = rememberPagerState { pageCount }
     val currentPageId = layout.pages.getOrNull(pagerState.currentPage)?.id
 
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(resources.getString(it)) } }
+    // Après un ajout, affiche la page où l'élément a été placé (elle peut venir d'être créée).
+    val layoutForReveal by rememberUpdatedState(layout)
+    LaunchedEffect(vm) {
+        vm.revealPage.collect { pageId ->
+            val index = withTimeoutOrNull(2_000) {
+                snapshotFlow { layoutForReveal.pages.indexOfFirst { it.id == pageId } }.first { it >= 0 }
+            } ?: return@collect
+            snapshotFlow { pagerState.pageCount }.first { it > index }
+            if (index != pagerState.currentPage) {
+                if (reduceMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index)
+            }
+        }
+    }
     LaunchedEffect(vm) {
         vm.homePressed.collect {
             openFolderId = null
             menuFor = null
             editSheet = false
             moveMode = null
+            resizeTarget = null
+            vm.closeWidgetPicker()
             if (pagerState.currentPage != 0) {
                 if (reduceMotion) pagerState.scrollToPage(0) else pagerState.animateScrollToPage(0)
             }
         }
     }
     BackHandler(enabled = drawerOpen) { vm.closeDrawer() }
-    BackHandler(enabled = !drawerOpen && (openFolderId != null || moveMode != null)) {
+    BackHandler(enabled = !drawerOpen && (openFolderId != null || moveMode != null || widgetPicker)) {
         openFolderId = null
         moveMode = null
+        vm.closeWidgetPicker()
     }
 
     // ---- Dépôt : appliqué à la fin du glisser.
@@ -378,15 +420,19 @@ fun HomeScreen(vm: HomeViewModel, onOpenSettings: (SettingsTarget) -> Unit) {
                             drag = drag,
                             menuOpen = menuFor == item.id,
                             onMenu = { menuFor = it },
-                            onTap = {
-                                when (item.type) {
-                                    TYPE_APP -> item.appKey?.let { key ->
-                                        if (index.available(key)) vm.launch(context, key, view, null) else menuFor = item.id
+                            onTap = when (item.type) {
+                                TYPE_APP -> {
+                                    {
+                                        item.appKey?.let { key ->
+                                            if (index.available(key)) vm.launch(context, key, view, null) else menuFor = item.id
+                                        }
                                     }
-                                    TYPE_FOLDER -> openFolderId = item.id
-                                    else -> menuFor = item.id
                                 }
+                                TYPE_FOLDER -> { { openFolderId = item.id } }
+                                // Les widgets gèrent eux-mêmes leurs touchers.
+                                else -> null
                             },
+                            onOpenCatalog = onOpenCatalog,
                             menu = {
                                 ItemMenu(
                                     item = item,
@@ -398,6 +444,7 @@ fun HomeScreen(vm: HomeViewModel, onOpenSettings: (SettingsTarget) -> Unit) {
                                     onUninstall = { item.appKey?.let { vm.uninstall(context, it) } },
                                     onOpenFolder = { openFolderId = item.id },
                                     onRename = { renameTarget = item },
+                                    onResize = { resizeTarget = item },
                                 )
                             },
                         )
@@ -474,6 +521,27 @@ fun HomeScreen(vm: HomeViewModel, onOpenSettings: (SettingsTarget) -> Unit) {
             }
         }
 
+        if (widgetPicker) {
+            val density = LocalDensity.current
+            val cellW = with(density) { (drag.gridBounds.width / settings.gridColumns).toDp().value }.takeIf { it > 0f } ?: 90f
+            val cellH = with(density) { (drag.gridBounds.height / settings.gridRows).toDp().value }.takeIf { it > 0f } ?: 110f
+            WidgetPicker(
+                cellWidthDp = cellW,
+                cellHeightDp = cellH,
+                columns = settings.gridColumns,
+                rows = settings.gridRows,
+                quoteAvailable = quotes.isNotEmpty(),
+                onPick = { choice ->
+                    vm.closeWidgetPicker()
+                    when (choice) {
+                        is WidgetChoice.Internal -> vm.addInternalWidget(choice.kind, choice.spanX, choice.spanY, currentPageId)
+                        is WidgetChoice.Provider -> onAddProviderWidget(choice.provider, currentPageId)
+                    }
+                },
+                onClose = vm::closeWidgetPicker,
+            )
+        }
+
         AnimatedVisibility(
             visible = drawerOpen,
             enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(250)) { it / 3 } + fadeIn(tween(200)),
@@ -517,6 +585,36 @@ fun HomeScreen(vm: HomeViewModel, onOpenSettings: (SettingsTarget) -> Unit) {
                 editSheet = false
                 currentPageId?.let(vm::deletePage)
             },
+            onWidgets = {
+                editSheet = false
+                vm.openWidgetPicker()
+            },
+        )
+    }
+    resizeTarget?.let { item ->
+        val info = item.widgetId?.let { container.widgets.infoFor(it) }
+        val gridDensity = LocalDensity.current
+        val cellW = with(gridDensity) { (drag.gridBounds.width / settings.gridColumns).toDp().value }.takeIf { it > 0f } ?: 90f
+        val cellH = with(gridDensity) { (drag.gridBounds.height / settings.gridRows).toDp().value }.takeIf { it > 0f } ?: 110f
+        val (rx, ry) = if (item.type == HomeItemEntity.TYPE_APPWIDGET) {
+            resizeRangesFor(
+                info,
+                info?.let { container.widgets.minResizeSpans(it, cellW, cellH, settings.gridColumns, settings.gridRows) } ?: (1 to 1),
+                item.spanX, item.spanY, settings.gridColumns, settings.gridRows,
+            )
+        } else {
+            (1..settings.gridColumns) to (1..settings.gridRows)
+        }
+        ResizeWidgetDialog(
+            spanX = item.spanX,
+            spanY = item.spanY,
+            rangeX = rx,
+            rangeY = ry,
+            onDismiss = { resizeTarget = null },
+            onConfirm = { w, h ->
+                vm.resizeWidget(item.id, w, h)
+                resizeTarget = null
+            },
         )
     }
     renameTarget?.let { folder ->
@@ -551,7 +649,7 @@ private fun Modifier.itemGestures(
     item: HomeItemEntity,
     drag: DragState,
     label: String,
-    onTap: () -> Unit,
+    onTap: (() -> Unit)?,
     onMenu: (Long?) -> Unit,
 ): Modifier {
     val haptic = LocalHapticFeedback.current
@@ -560,12 +658,18 @@ private fun Modifier.itemGestures(
     val currentItem by rememberUpdatedState(item)
     return this
         .onGloballyPositioned { holder[0] = it }
-        .semantics(mergeDescendants = true) {
+        .semantics(mergeDescendants = onTap != null) {
             contentDescription = label
-            onClick(label) { onTap(); true }
+            if (onTap != null) onClick(label) { onTap(); true }
             onLongClick(optionsLabel) { onMenu(item.id); true }
         }
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onTap)
+        .then(
+            if (onTap != null) {
+                Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onTap)
+            } else {
+                Modifier
+            },
+        )
         .pointerInput(item.id) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -587,7 +691,8 @@ private fun HomeItemCell(
     drag: DragState,
     menuOpen: Boolean,
     onMenu: (Long?) -> Unit,
-    onTap: () -> Unit,
+    onTap: (() -> Unit)?,
+    onOpenCatalog: () -> Unit,
     menu: @Composable () -> Unit,
 ) {
     val isDragged = drag.dragging && drag.armed?.id == item.id
@@ -595,8 +700,15 @@ private fun HomeItemCell(
     val label = when (item.type) {
         TYPE_APP -> index.label(item).let { if (index.available(item.appKey)) it else stringResource(R.string.home_unavailable_label, it) }
         TYPE_FOLDER -> stringResource(R.string.folder_content_description, item.title.orEmpty(), layout.folders[item.id].orEmpty().size)
-        TYPE_WIDGET_INTERNAL -> stringResource(R.string.widget_clock)
-        else -> item.title.orEmpty()
+        TYPE_WIDGET_INTERNAL -> stringResource(
+            when (item.widgetKind) {
+                InternalWidgetKind.DATE -> R.string.widget_date
+                InternalWidgetKind.BATTERY -> R.string.widget_battery
+                InternalWidgetKind.QUOTE -> R.string.widget_quote
+                else -> R.string.widget_clock
+            },
+        )
+        else -> stringResource(R.string.widgets_title)
     }
     Box(
         Modifier
@@ -607,7 +719,13 @@ private fun HomeItemCell(
         contentAlignment = Alignment.Center,
     ) {
         when (item.type) {
-            TYPE_WIDGET_INTERNAL -> ClockWidget()
+            TYPE_WIDGET_INTERNAL -> when (item.widgetKind) {
+                InternalWidgetKind.DATE -> DateWidget()
+                InternalWidgetKind.BATTERY -> BatteryWidget()
+                InternalWidgetKind.QUOTE -> QuoteWidget(onOpenCatalog)
+                else -> ClockWidget()
+            }
+            HomeItemEntity.TYPE_APPWIDGET -> item.widgetId?.let { id -> AppWidgetCell(id, onLongPress = { onMenu(item.id) }) } ?: UnavailableWidget()
             else -> CellIconBox(settings.iconSizeDp.dp, settings.showLabels) { size ->
                 IconAndLabel(
                     label = if (item.type == TYPE_FOLDER) item.title.orEmpty() else index.label(item),
@@ -664,6 +782,7 @@ private fun ItemMenu(
     onUninstall: () -> Unit,
     onOpenFolder: () -> Unit,
     onRename: () -> Unit,
+    onResize: () -> Unit = {},
 ) {
     val p = LocalFasoPalette.current
     DropdownMenu(expanded = true, onDismissRequest = onDismiss, containerColor = p.surface, modifier = Modifier.exposeTestTags()) {
@@ -683,7 +802,10 @@ private fun ItemMenu(
             entry(stringResource(R.string.home_menu_open_folder), FasoIcons.Folder, "menu_open", action = onOpenFolder)
             entry(stringResource(R.string.action_rename), FasoIcons.Edit, "menu_rename", action = onRename)
         }
-        entry(stringResource(R.string.home_menu_move), FasoIcons.Resize, "menu_move", action = onMove)
+        entry(stringResource(R.string.home_menu_move), FasoIcons.Gesture, "menu_move", action = onMove)
+        if (item.type == TYPE_WIDGET_INTERNAL || item.type == HomeItemEntity.TYPE_APPWIDGET) {
+            entry(stringResource(R.string.widget_resize), FasoIcons.Resize, "menu_resize", action = onResize)
+        }
         entry(
             stringResource(if (item.type == TYPE_FOLDER) R.string.home_menu_remove_folder else R.string.home_menu_remove),
             FasoIcons.Close,
@@ -1022,6 +1144,7 @@ private fun HomeEditSheet(
     onPersonalize: () -> Unit,
     onAddPage: () -> Unit,
     onDeletePage: () -> Unit,
+    onWidgets: () -> Unit,
 ) {
     val p = LocalFasoPalette.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.surface, modifier = Modifier.exposeTestTags()) {
@@ -1038,6 +1161,7 @@ private fun HomeEditSheet(
                 }
             }
             row(stringResource(R.string.dashboard_title), FasoIcons.Palette, "edit_personalize", onPersonalize)
+            row(stringResource(R.string.edit_widgets), FasoIcons.Widgets, "edit_widgets", onWidgets)
             row(stringResource(R.string.edit_home_settings), FasoIcons.Settings, "edit_home_settings", onHomeSettings)
             row(stringResource(R.string.edit_add_page), FasoIcons.Plus, "edit_add_page", onAddPage)
             if (canDeletePage) row(stringResource(R.string.edit_delete_page), FasoIcons.Trash, "edit_delete_page", onDeletePage)

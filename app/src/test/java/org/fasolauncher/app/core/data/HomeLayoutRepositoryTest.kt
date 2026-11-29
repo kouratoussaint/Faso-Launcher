@@ -150,6 +150,22 @@ class HomeLayoutRepositoryTest {
     }
 
     @Test
+    fun `un widget sans place sur la page courante va sur une nouvelle page, que pageOf indique`() = runBlocking {
+        repo.initializeIfEmpty(spec, (1..19).map { app(it) }, emptyList())
+        val first = repo.snapshot().pages.single().id
+        val widget = repo.addWidget("battery", 2, 2, spec, first)!!
+        val pages = repo.snapshot().pages
+        assertEquals(2, pages.size)
+        assertEquals(pages[1].id, repo.pageOf(widget))
+        // Un élément du dock n'est sur aucune page.
+        val pageOfNew = repo.addApp(key(50), "Dock", spec, first)
+        val docked = repo.snapshot().pages.first { it.id == pageOfNew }.items.single { it.appKey == key(50) }.id
+        assertEquals(pageOfNew, repo.pageOf(docked))
+        repo.moveToDock(docked, 0, spec)
+        assertNull(repo.pageOf(docked))
+    }
+
+    @Test
     fun `desinstallation supprime les raccourcis partout sans toucher aux paquets proches`() = runBlocking {
         val target = AppKey("com.a_b", "com.a_b.Main", 0)
         val similar = AppKey("com.aXb", "com.aXb.Main", 0)
