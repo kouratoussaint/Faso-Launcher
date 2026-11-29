@@ -1,0 +1,30 @@
+# Gradle / Android
+.gradle/
+build/
+/local.properties
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+output-metadata.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Kotlin
+.kotlin/
+
+# Signature : ne jamais versionner de clés
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Divers
+*.log
+/tmp/

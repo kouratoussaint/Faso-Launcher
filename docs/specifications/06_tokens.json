@@ -1,0 +1,37 @@
+{
+  "color": {
+    "primary": "#062C20",
+    "accent": "#FFC400",
+    "red": "#D91022",
+    "green": "#008C39",
+    "ivory": "#F8F5ED",
+    "black": "#101411",
+    "gold": "#D4A437",
+    "neutral": "#727D76",
+    "white": "#FFFFFF"
+  },
+  "spacingDp": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "radiusDp": [
+    12,
+    16,
+    24
+  ],
+  "minTouchDp": 48,
+  "fontSp": {
+    "caption": 12,
+    "body": 16,
+    "section": 20,
+    "title": 28
+  },
+  "motionMs": {
+    "short": 150,
+    "standard": 250
+  }
+}

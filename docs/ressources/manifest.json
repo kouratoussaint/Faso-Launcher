@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "requiredFields": [
+    "id",
+    "type",
+    "file",
+    "title",
+    "creator",
+    "sourceUrl",
+    "license",
+    "rightsEvidence",
+    "date",
+    "context",
+    "reviewState"
+  ],
+  "allowedReviewStates": [
+    "draft",
+    "verified",
+    "rejected"
+  ],
+  "assets": []
+}
