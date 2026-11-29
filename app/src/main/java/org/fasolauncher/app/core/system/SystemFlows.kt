@@ -14,11 +14,21 @@ import kotlinx.coroutines.flow.conflate
 /**
  * Flux système pilotés par diffusion : aucun sondage périodique. Les récepteurs ne sont enregistrés
  * que pendant la collecte (écran visible, via collectAsStateWithLifecycle).
+ *
+ * Ils sont enregistrés sur le contexte de l'APPLICATION : enregistrés sur une activité, Android les
+ * retire d'office à sa destruction (recréation après un changement de configuration), puis l'arrêt
+ * du flux les retirait une seconde fois, ce qui levait « Receiver not registered » (plantage
+ * constaté par les tests sur émulateur).
  */
 object SystemFlows {
 
+    private fun Context.unregisterQuietly(receiver: BroadcastReceiver) {
+        runCatching { unregisterReceiver(receiver) }
+    }
+
     /** Émet l'heure courante à chaque minute (ACTION_TIME_TICK) et lors d'un changement d'heure/fuseau. */
     fun minuteTicks(context: Context): Flow<Long> = callbackFlow {
+        val app = context.applicationContext
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) {
                 trySend(System.currentTimeMillis())
@@ -30,15 +40,16 @@ object SystemFlows {
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
             addAction(Intent.ACTION_DATE_CHANGED)
         }
-        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         trySend(System.currentTimeMillis())
-        awaitClose { context.unregisterReceiver(receiver) }
+        awaitClose { app.unregisterQuietly(receiver) }
     }.conflate()
 
     data class Battery(val percent: Int, val charging: Boolean)
 
     /** Niveau de batterie (diffusion « collante » ACTION_BATTERY_CHANGED, sans permission). */
     fun battery(context: Context): Flow<Battery> = callbackFlow {
+        val app = context.applicationContext
         fun parse(intent: Intent?): Battery? {
             intent ?: return null
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
@@ -54,9 +65,9 @@ object SystemFlows {
             }
         }
         val sticky = ContextCompat.registerReceiver(
-            context, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+            app, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         parse(sticky)?.let { trySend(it) }
-        awaitClose { context.unregisterReceiver(receiver) }
+        awaitClose { app.unregisterQuietly(receiver) }
     }.conflate()
 }

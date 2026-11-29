@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,8 +36,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.fasolauncher.app.R
 import org.fasolauncher.app.core.designsystem.DanFaniBand
 import org.fasolauncher.app.core.designsystem.DisclaimerNote
@@ -58,10 +65,7 @@ fun BrandHeader(modifier: Modifier = Modifier, logoSize: Int = 112, horizontal: 
             Image(painterResource(R.drawable.logo_faso), contentDescription = stringResource(R.string.app_name), modifier = Modifier.size(logoSize.dp))
             Spacer(Modifier.width(14.dp))
             Column {
-                Row {
-                    Text("Faso ", style = MaterialTheme.typography.headlineMedium, color = p.onBackground)
-                    Text("Launcher", style = MaterialTheme.typography.headlineMedium, color = if (p.isDark) FasoColors.Gold else FasoColors.DeepGreen)
-                }
+                BrandTitle(MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodySmall, color = p.onSurfaceMuted)
             }
         }
@@ -69,13 +73,34 @@ fun BrandHeader(modifier: Modifier = Modifier, logoSize: Int = 112, horizontal: 
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
             Image(painterResource(R.drawable.logo_faso), contentDescription = stringResource(R.string.app_name), modifier = Modifier.size(logoSize.dp))
             Spacer(Modifier.height(12.dp))
-            Row {
-                Text("Faso ", style = MaterialTheme.typography.headlineLarge, color = p.onBackground)
-                Text("Launcher", style = MaterialTheme.typography.headlineLarge, color = if (p.isDark) FasoColors.Gold else FasoColors.DeepGreen)
-            }
+            BrandTitle(MaterialTheme.typography.headlineLarge)
             Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyMedium, color = p.onSurfaceMuted)
         }
     }
+}
+
+/**
+ * Nom de l'application en un seul texte (lu d'un tenant par TalkBack), sur une ligne : avec une
+ * grande taille de police d'accessibilité, il est réduit au lieu d'être coupé au milieu d'un mot.
+ */
+@Composable
+private fun BrandTitle(style: TextStyle) {
+    val p = LocalFasoPalette.current
+    val accent = if (p.isDark) FasoColors.Gold else FasoColors.DeepGreen
+    val title = remember(accent) {
+        buildAnnotatedString {
+            append("Faso ")
+            withStyle(SpanStyle(color = accent)) { append("Launcher") }
+        }
+    }
+    Text(
+        title,
+        style = style,
+        color = p.onBackground,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
+    )
 }
 
 /** F01 — Bienvenue : présentation, statut indépendant, continuer ou quitter. Fonctionne hors ligne. */

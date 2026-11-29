@@ -51,6 +51,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -242,7 +246,11 @@ private fun DrawerAppItem(app: AppInfo, iconSizeDp: Int, actions: DrawerActions,
     }
 }
 
-/** Index alphabétique vertical : accès direct à une lettre (cibles ≥ 24 dp, liste complète accessible). */
+/**
+ * Index alphabétique : une seule bande tactile (toucher ou glisser pour aller à une lettre).
+ * Masquée à TalkBack : la recherche et la grille défilante sont les parcours accessibles, et des
+ * lettres de 20 dp ne respecteraient pas la taille minimale des cibles (48 dp).
+ */
 @Composable
 private fun AlphabetIndex(apps: List<AppInfo>, onLetter: (Int) -> Unit) {
     val p = LocalFasoPalette.current
@@ -255,30 +263,40 @@ private fun AlphabetIndex(apps: List<AppInfo>, onLetter: (Int) -> Unit) {
         map
     }
     if (firstIndex.size < 2) return
-    val indexLabel = stringResource(R.string.drawer_index)
+    val entries = remember(firstIndex) { firstIndex.entries.toList() }
+    val currentOnLetter by androidx.compose.runtime.rememberUpdatedState(onLetter)
     Column(
         Modifier
             .fillMaxHeight()
-            .padding(vertical = 8.dp, horizontal = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .width(28.dp)
+            .padding(vertical = 8.dp)
+            .clip(RoundedCornerShape(14.dp))
             .background(p.surface.copy(alpha = 0.6f))
-            .semantics { contentDescription = indexLabel },
+            .clearAndSetSemantics { }
+            .pointerInput(entries) {
+                fun pick(y: Float) {
+                    val i = ((y / size.height) * entries.size).toInt().coerceIn(0, entries.size - 1)
+                    currentOnLetter(entries[i].value)
+                }
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    pick(down.position.y)
+                    down.consume()
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull() ?: break
+                        if (!change.pressed) break
+                        pick(change.position.y)
+                        change.consume()
+                    }
+                }
+            }
+            .testTag("drawer_index"),
         verticalArrangement = Arrangement.SpaceEvenly,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        firstIndex.forEach { (letter, index) ->
-            val desc = stringResource(R.string.drawer_index_letter, letter.toString())
-            Text(
-                letter.toString(),
-                fontSize = 12.sp,
-                color = p.accent,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .width(28.dp)
-                    .heightIn(min = 20.dp)
-                    .clickable { onLetter(index) }
-                    .semantics { contentDescription = desc },
-            )
+        entries.forEach { (letter, _) ->
+            Text(letter.toString(), fontSize = 12.sp, color = p.accent, textAlign = TextAlign.Center)
         }
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -158,14 +159,18 @@ fun FasoTopBar(
 @Composable
 fun FasoFilterChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalFasoPalette.current
+    // Cible tactile ≥ 48 × 48 dp même pour un libellé d'un caractère ; l'état « sélectionné » est
+    // annoncé par TalkBack.
     Row(
         modifier
             .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(if (selected) p.accent else Color.Transparent)
             .border(1.dp, if (selected) p.accent else p.outline, RoundedCornerShape(24.dp))
-            .clickable(role = Role.Tab, onClick = onClick)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected) {

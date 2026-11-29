@@ -1,5 +1,6 @@
 package org.fasolauncher.app.core.widgets
 
+import android.annotation.SuppressLint
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -158,10 +159,16 @@ class FasoWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context, hos
 
 /**
  * Vue de widget : détecte l'appui long sans gêner les interactions du widget (boutons, listes) ;
- * l'appui long est alors intercepté pour ouvrir le menu de l'accueil.
+ * l'appui long est alors intercepté pour ouvrir le menu de l'accueil. Il passe par
+ * [performLongClick] : TalkBack et Switch Access peuvent donc ouvrir le même menu
+ * (action d'accessibilité « appui long »).
  */
 class FasoWidgetHostView(context: Context) : AppWidgetHostView(context) {
     var onLongPress: (() -> Unit)? = null
+
+    init {
+        isLongClickable = true
+    }
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var downY = 0f
@@ -169,7 +176,13 @@ class FasoWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private val trigger = Runnable {
         longPressed = true
         performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-        onLongPress?.invoke()
+        performLongClick()
+    }
+
+    override fun performLongClick(): Boolean {
+        val action = onLongPress ?: return super.performLongClick()
+        action()
+        return true
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -188,6 +201,9 @@ class FasoWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     override fun performClick(): Boolean = super.performClick()
 
+    // Aucun clic n'est détecté ici : la fin d'un appui long déjà traité est consommée, tout le reste
+    // (dont les clics, qui appellent performClick) est laissé à l'implémentation d'origine.
+    @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (longPressed) {
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) longPressed = false

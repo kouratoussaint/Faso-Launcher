@@ -57,6 +57,7 @@ class WidgetFlowTest {
 
     @Before
     fun setUp() {
+        device.dismissAnrDialogs()
         val cmd = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "cmd role add-role-holder android.app.role.HOME $pkg"
         } else {

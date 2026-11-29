@@ -79,4 +79,26 @@ class AppSearchTest {
         assertEquals(null, AppKey.parse("invalide"))
         assertEquals(null, AppKey.parse("a/b#x"))
     }
+
+    /**
+     * Cible indicative du cahier de tests : recherche locale < 150 ms pour 300 applications.
+     * Mesure sur JVM (pas sur téléphone) : elle détecte une régression algorithmique, pas la vitesse
+     * réelle d'un appareil d'entrée de gamme, qui reste à mesurer sur matériel.
+     */
+    @Test
+    fun `recherche sur 300 applications nettement sous 150 ms`() {
+        val words = listOf("Agenda", "Banque", "Caméra", "Écran", "Fichiers", "Météo", "Radio", "Santé", "Télé", "Œuvres")
+        val many = (0 until 300).map { app("${words[it % words.size]} ${it / words.size} Édition", "pkg.app$it") }
+        val queries = listOf("e", "me", "meteo", "tele 1", "ed", "zz", "banque 2", "oeuvres 29")
+        repeat(20) { queries.forEach { q -> AppSearch.search(many, q) } } // préchauffage JIT
+        val samples = (1..30).map {
+            val start = System.nanoTime()
+            queries.forEach { q -> AppSearch.search(many, q) }
+            (System.nanoTime() - start) / 1_000_000.0 / queries.size
+        }.sorted()
+        val median = samples[samples.size / 2]
+        println("Recherche 300 apps : médiane ${"%.3f".format(median)} ms par requête")
+        assertTrue("Médiane $median ms", median < 150.0)
+        assertEquals(30, AppSearch.search(many, "meteo").size)
+    }
 }

@@ -134,6 +134,98 @@ catalogue vide.
 Android réel lié, affiché puis retiré avec identifiant libéré, catalogue (entrées vérifiées seulement,
 favori).
 
+**Correctif après CI** : les deux tests de widgets échouaient sur API 26 et 35. Cause réelle : la
+page courante (horloge + applis par défaut) n'a pas de place 2×2, le widget était donc créé sur une
+nouvelle page sans que l'accueil s'y rende — l'utilisateur ne voyait rien. L'accueil défile
+maintenant vers la page où l'élément ajouté a été placé (widget ou appli).
+
 **Limites** : pas de glisser-déposer garanti pour les widgets Android (déplacement via le menu
 « Déplacer ») ; options de style des widgets internes (format, couleur, transparence) non
 implémentées ; météo absente faute de source configurée.
+
+## Phase 5 — Audit : accessibilité, performances, autorisations, licences (branche `feature/phase-5-audit`)
+**Livré**
+- `AccessibilityAuditTest` (instrumenté) : sur chaque écran (bienvenue, choix du rôle, tableau de
+  bord, thèmes, galerie, icônes, apparence, réglages de l'accueil, à propos, catalogue, accueil,
+  tiroir), tout élément cliquable doit avoir une cible ≥ 48 × 48 dp et un libellé lu par TalkBack.
+- `PoliceAgrandieTest` : captures avec la police système à 200 %. Ce réglage étant global au
+  téléphone, la CI exécute ce test dans un second passage, après tous les autres
+  (annotation `@ModifieReglagesGlobaux`).
+- Index alphabétique du tiroir refait : une seule bande tactile (glisser ou toucher), masquée pour
+  TalkBack qui dispose déjà de la recherche — l'ancien index exposait 27 cibles de quelques dp.
+- Variante `benchmark` (R8, non débogable, signée avec la clé de debug locale, suffixe
+  `.benchmark`) et `tools/ci/measure.sh` : 5 démarrages à froid de l'accueil, mémoire PSS/RSS,
+  et contrôle de l'activité de fond au repos (alarmes, verrous de réveil, tâches, services : 0 attendu).
+  Résultats dans l'artefact `perf.txt` de chaque émulateur.
+- Test de performance de la recherche (300 applications) : médiane observée **0,37 ms** par requête
+  sur JVM, pour une cible de 150 ms.
+- Audit des autorisations sur l'APK compilé par R8 (`aapt2 dump permissions`) :
+  `SET_WALLPAPER`, `REQUEST_DELETE_PACKAGES` et la permission interne ajoutée par AndroidX pour les
+  récepteurs non exportés. Ni Internet, ni `QUERY_ALL_PACKAGES`, ni accessibilité (déjà verrouillé
+  par `ManifestTest`).
+- Audit des licences : toutes les bibliothèques livrées sont sous Apache 2.0, polices sous OFL 1.1
+  → [`docs/LICENCES.md`](LICENCES.md) ; texte À propos complété.
+- Projet de politique de confidentialité fidèle au binaire → [`docs/CONFIDENTIALITE.md`](CONFIDENTIALITE.md).
+
+**Défauts trouvés par l'audit et corrigés**
+| Défaut | Constat | Correction |
+|---|---|---|
+| Plantage « Receiver not registered » | À la destruction de l'activité (recréation après changement de configuration : police, thème…), Android retirait les récepteurs horloge/batterie enregistrés sur l'activité, puis l'arrêt du flux les retirait une seconde fois → exception sur le fil principal | Récepteurs enregistrés sur le contexte applicatif, retrait sans exception (`SystemFlows`) |
+| Cible tactile trop petite | Puces de choix à un caractère (« 5 » colonnes du tiroir) : 40 dp de large | Largeur minimale 48 dp ; état « sélectionné » annoncé par TalkBack (`selectable`) |
+| Texte coupé à 200 % | « Faso Laun / cher » dans l'en-tête ; onglets « Accuei/l », « Réglag/es » | Marque en un seul texte sur une ligne, réduit si nécessaire ; idem pour les onglets |
+| Index alphabétique | 27 cibles de quelques dp exposées à TalkBack | Une seule bande tactile, masquée pour TalkBack (la recherche reste accessible) |
+| Appui long des widgets Android | Inaccessible à TalkBack et Switch Access | Passe par `performLongClick` (action d'accessibilité « appui long ») |
+
+**Résultats CI** (run vert du commit `3e5442d`) : sur API 26 et 35, les 14 tests instrumentés
+fonctionnels + `AccessibilityAuditTest` (3) réussis, puis `PoliceAgrandieTest` (1) réussi, soit 18.
+Un run ultérieur a connu, sur API 35 uniquement, 13 échecs simultanés pendant que l'émulateur
+rendait des images système de 2 à 6 s (fenêtre de l'accueil présente dans la hiérarchie mais non
+dessinée) : instabilité de l'émulateur, le code testé étant identique au run vert.
+
+**Mesures sur émulateurs de CI** (variante `benchmark`, R8, `am start -W`, médianes ; à titre
+indicatif, voir les limites)
+
+| | API 26 | API 35 |
+|---|---|---|
+| Accueil Faso, démarrage à froid | ≈ 2,7 s | ≈ 0,45 s |
+| Idem après compilation guidée par profil | ≈ 2,7 s | ≈ 0,4 s |
+| Étalon : Pixel Launcher (launcher de Google fourni avec l'image), à froid, mêmes conditions | ≈ 2,4 s | non mesuré (mesure invalide) |
+| Écran Réglages Faso, à froid | ≈ 0,85 s | ≈ 0,9–1,2 s |
+| Étalon : appli Paramètres du système, à froid | ≈ 0,6 s | ≈ 0,4 s |
+| Mémoire de l'accueil au repos (PSS, selon les runs) | ≈ 38–41 Mo | ≈ 38–85 Mo |
+| Alarmes, verrous de réveil, tâches, services | 0 | 0 |
+
+Analyse du cas API 26 : la compilation ne change rien, donc le temps n'est pas passé à exécuter
+notre code. Le journal du système montre ~2 s entre le lien du processus (`am_proc_bound`) et le
+lancement de l'activité d'accueil (`am_restart_activity`), puis l'activité s'affiche en ~0,75 s
+(« Displayed +745ms »). Mesuré dans les mêmes conditions, le Pixel Launcher de Google démarre en
+≈ 2,4 s : ce délai est propre au lancement d'un écran d'accueil sur cet émulateur Android 8, et
+Faso Launcher reste dans la même fourchette que le launcher de Google. Sur API 35, l'accueil Faso
+démarre en ≈ 0,5 s. Piste d'amélioration, à profiler : l'écran Réglages démarre en ≈ 1 s sur API 35,
+contre 0,4 s pour les Paramètres du système.
+
+**Hors ligne** : l'application ne déclare pas la permission Internet ; Android lui interdit donc tout
+accès réseau. Il n'existe pas de mode « en ligne » à tester.
+
+**Batterie** : horloge et date sur `ACTION_TIME_TICK` (diffusion système chaque minute, uniquement
+quand l'accueil est visible), batterie sur `ACTION_BATTERY_CHANGED` ; aucun service, alarme, tâche
+planifiée ni verrou de réveil (contrôlé par `measure.sh`). Aucune consommation chiffrée n'est
+annoncée : elle exige une mesure sur appareil réel.
+
+**Vérification locale**
+```
+./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleBenchmark :app:bundleRelease
+```
+Résultat observé : BUILD SUCCESSFUL, lint sans erreur, **75 tests** unitaires réussis.
+
+**Limites**
+- Aucun appareil physique n'a été disponible : pas de mesure sur téléphone d'entrée de gamme
+  (2–3 Go de RAM), ni sur Samsung. Les chiffres de `perf.txt` viennent d'émulateurs x86_64 de CI à
+  rendu logiciel et ne valent pas mesure réelle ; l'objectif « accueil froid < 2 s » est atteint sur
+  API 35, pas sur l'émulateur API 26 où le launcher de Google ne l'atteint pas non plus. À confirmer
+  sur matériel.
+- Pas de Macrobenchmark ni de profil de référence (baseline profile) propre à l'application : seul le
+  profil fourni par les bibliothèques AndroidX est embarqué.
+- L'audit d'accessibilité automatique ne remplace pas un passage complet avec TalkBack et Switch
+  Access par une personne ; les captures à 200 % demandent une revue visuelle.
+- Le scénario d'endurance de 30 minutes sans ANR n'a pas été exécuté.

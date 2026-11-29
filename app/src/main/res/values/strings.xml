@@ -285,8 +285,6 @@
     <string name="drawer_error_body">La liste des applications n’a pas pu être chargée.</string>
     <string name="search_no_result_title">Aucun résultat</string>
     <string name="search_no_result_body">Aucune application ne correspond à « %1$s ».</string>
-    <string name="drawer_index">Index alphabétique</string>
-    <string name="drawer_index_letter">Aller à la lettre %1$s</string>
     <string name="app_menu_info">Infos sur l’application</string>
     <string name="app_menu_uninstall">Désinstaller…</string>
     <string name="app_menu_add_home">Ajouter à l’accueil</string>
@@ -305,7 +303,7 @@
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Faso Launcher ne collecte aucune donnée et ne demande pas l’accès à Internet. La liste de vos applications et vos préférences sont traitées uniquement sur votre téléphone.</string>
     <string name="about_licences_title">Licences</string>
-    <string name="about_licences_body">Polices Manrope, Inter et Space Grotesk : SIL Open Font License 1.1. Bibliothèques AndroidX et Kotlin : Apache 2.0.</string>
+    <string name="about_licences_body">Polices Manrope, Inter et Space Grotesk : SIL Open Font License 1.1. Bibliothèques AndroidX, Kotlin, kotlinx, Okio, Guava (ListenableFuture) et JSpecify : Apache 2.0.</string>
     <plurals name="drawer_count">
         <item quantity="one">%1$d application</item>
         <item quantity="many">%1$d d’applications</item>
