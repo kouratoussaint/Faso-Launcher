@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import org.fasolauncher.app.R
 import org.fasolauncher.app.core.designsystem.CardShape
@@ -112,7 +114,15 @@ fun CustomBottomBar(current: CustomTab, onSelect: (CustomTab) -> Unit) {
                 ) {
                     Icon(tab.icon, contentDescription = null, tint = if (selected) p.accent else p.onSurfaceMuted)
                 }
-                Text(label, style = MaterialTheme.typography.labelSmall, color = if (selected) p.onBackground else p.onSurfaceMuted)
+                // Une ligne, réduite si besoin avec une grande police (jamais coupée au milieu d'un mot).
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) p.onBackground else p.onSurfaceMuted,
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelSmall.fontSize, stepSize = 0.5.sp),
+                )
             }
         }
     }
