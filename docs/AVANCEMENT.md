@@ -176,8 +176,8 @@ implémentées ; météo absente faute de source configurée.
 | Index alphabétique | 27 cibles de quelques dp exposées à TalkBack | Une seule bande tactile, masquée pour TalkBack (la recherche reste accessible) |
 | Appui long des widgets Android | Inaccessible à TalkBack et Switch Access | Passe par `performLongClick` (action d'accessibilité « appui long ») |
 
-**Résultats CI** (run vert du commit `3e5442d`) : sur API 26 et 35, les 17 tests instrumentés
-fonctionnels + `AccessibilityAuditTest` (3) réussis, puis `PoliceAgrandieTest` réussi.
+**Résultats CI** (run vert du commit `3e5442d`) : sur API 26 et 35, les 14 tests instrumentés
+fonctionnels + `AccessibilityAuditTest` (3) réussis, puis `PoliceAgrandieTest` (1) réussi, soit 18.
 Un run ultérieur a connu, sur API 35 uniquement, 13 échecs simultanés pendant que l'émulateur
 rendait des images système de 2 à 6 s (fenêtre de l'accueil présente dans la hiérarchie mais non
 dessinée) : instabilité de l'émulateur, le code testé étant identique au run vert.
