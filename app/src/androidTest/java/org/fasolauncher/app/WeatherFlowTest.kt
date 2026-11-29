@@ -3,6 +3,7 @@ package org.fasolauncher.app
 import android.content.Intent
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -130,9 +131,17 @@ class WeatherFlowTest {
 
         runBlocking { c.layout.addWidget("weather", c.gridSpec().columns, 2, c.gridSpec(), null) }
         ActivityScenario.launch(HomeActivity::class.java).use {
-            rule.waitUntil(15_000) {
-                rule.onAllNodes(hasContentDescription("Météo à ${snapshot.city.name}", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            val widget = hasContentDescription("Météo à ${snapshot.city.name}", substring = true)
+            rule.waitUntil(15_000) { rule.onAllNodes(widget).fetchSemanticsNodes().isNotEmpty() }
+            // Le widget peut avoir été placé sur une autre page : faire défiler jusqu'à lui.
+            repeat(4) {
+                val shown = runCatching { rule.onNode(widget).assertIsDisplayed() }.isSuccess
+                if (!shown) {
+                    device.swipe(device.displayWidth * 9 / 10, device.displayHeight / 2, device.displayWidth / 10, device.displayHeight / 2, 20)
+                    rule.waitForIdle()
+                }
             }
+            rule.onNode(widget).assertIsDisplayed()
             screenshot("62_meteo_widget_accueil")
         }
 
