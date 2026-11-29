@@ -71,6 +71,8 @@ android {
         checkDependencies = false
         // Les mises à jour de dépendances sont suivies manuellement (versions verrouillées).
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // targetSdk 36 volontaire (exigence Play actuelle), voir ADR 0001.
+        disable += "OldTargetApi"
     }
 
     packaging {
@@ -86,6 +88,7 @@ kotlin {
         freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+            "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
         )
     }
 }
