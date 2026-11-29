@@ -39,7 +39,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.fasolauncher.app.R
 import org.fasolauncher.app.container
+import org.fasolauncher.app.core.icons.IconPacks
+import org.fasolauncher.app.core.icons.PackFrame
+import org.fasolauncher.app.core.icons.PackGlyphIcon
 import org.fasolauncher.app.core.model.AppKey
+import org.fasolauncher.app.core.theme.LocalGlyphMapping
+import org.fasolauncher.app.core.theme.LocalIconStyle
 
 /** Charge l'icône native d'une application à la taille utile (cache mémoire borné). */
 @Composable
@@ -61,6 +66,27 @@ fun AppIconImage(key: AppKey, size: Dp, modifier: Modifier = Modifier) {
         Image(icon, contentDescription = null, modifier = modifier.size(size))
     } else {
         Box(modifier.size(size).clip(RoundedCornerShape(size / 4)).background(Color.White.copy(alpha = 0.18f)))
+    }
+}
+
+/**
+ * Icône d'application selon le pack choisi : glyphe original pour les catégories reconnues
+ * (téléphone, messages…), sinon icône native présentée dans le cadre du pack. Pack « système » :
+ * icône native seule.
+ */
+@Composable
+fun ThemedAppIcon(key: AppKey, size: Dp, modifier: Modifier = Modifier) {
+    val style = LocalIconStyle.current
+    val pack = IconPacks.byId(style.packId)
+    if (pack == null) {
+        AppIconImage(key, size, modifier)
+        return
+    }
+    val glyph = LocalGlyphMapping.current[key.packageName]
+    if (glyph != null) {
+        PackGlyphIcon(pack, style.shape, glyph, size, modifier)
+    } else {
+        PackFrame(pack, style.shape, size, modifier) { AppIconImage(key, size * 0.7f) }
     }
 }
 
@@ -111,7 +137,7 @@ fun AppTile(
         verticalArrangement = Arrangement.Top,
     ) {
         Box(Modifier.onGloballyPositioned { holder.coordinates = it }) {
-            if (iconContent != null) iconContent() else AppIconImage(key, iconSize)
+            if (iconContent != null) iconContent() else ThemedAppIcon(key, iconSize)
         }
         if (showLabel) {
             Spacer(Modifier.height(6.dp))

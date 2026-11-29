@@ -59,7 +59,7 @@ data class FasoPalette(
             accent = FasoColors.Gold,
             onAccent = FasoColors.Black,
             secondary = FasoColors.Green,
-            danger = FasoColors.Red,
+            danger = Color(0xFFFF6B6B),
             outline = Color(0x66FFC400),
         )
         val LightDefault = FasoPalette(

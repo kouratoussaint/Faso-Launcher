@@ -64,6 +64,38 @@ object FasoIcons {
     val Lock by lazy { stroke("lock", roundRect(5f, 10.5f, 14f, 10f, 2f) + "M8,10.5V7.5a4,4 0,0,1 8,0V10.5") }
     val Gesture by lazy { stroke("gesture", "M12,20V5M7,10L12,5L17,10") }
 
+    // ----- Glyphes des packs d'icônes (catégories d'applications, aucun logo de marque) -----
+    val Phone by lazy {
+        stroke(
+            "phone",
+            "M7,3.5H9.4L11,7.8L8.9,9.3C10,11.6 12.4,14 14.7,15.1L16.2,13L20.5,14.6V17.2C20.5,18.9 19.2,20.2 17.5,20.1C10.4,19.5 4.5,13.6 3.9,6.5C3.8,4.8 5.2,3.5 7,3.5Z",
+        )
+    }
+    val Message by lazy {
+        stroke(
+            "message",
+            "M4,6.5a2.5,2.5 0,0,1 2.5,-2.5H17.5a2.5,2.5 0,0,1 2.5,2.5V14a2.5,2.5 0,0,1 -2.5,2.5H10L6,20V16.5a2.5,2.5 0,0,1 -2,-2.5Z" +
+                circle(8.5f, 10.3f, 0.5f) + circle(12f, 10.3f, 0.5f) + circle(15.5f, 10.3f, 0.5f),
+        )
+    }
+    val Camera by lazy { stroke("camera", roundRect(3f, 7f, 18f, 13f, 2.5f) + "M8.5,7L10,4.5H14L15.5,7" + circle(12f, 13.5f, 3.5f)) }
+    val Globe by lazy {
+        stroke("globe", circle(12f, 12f, 9f) + "M3,12H21M12,3C9.5,5.6 8.5,8.7 8.5,12S9.5,18.4 12,21C14.5,18.4 15.5,15.3 15.5,12S14.5,5.6 12,3Z")
+    }
+    val Person by lazy { stroke("person", circle(12f, 8f, 4f) + "M4.5,20.5C5.5,16.6 8.4,14.5 12,14.5S18.5,16.6 19.5,20.5") }
+    val Calculator by lazy {
+        stroke(
+            "calculator",
+            roundRect(5f, 3f, 14f, 18f, 2.5f) + "M8.5,7H15.5" +
+                circle(9f, 12f, 0.4f) + circle(12f, 12f, 0.4f) + circle(15f, 12f, 0.4f) +
+                circle(9f, 16f, 0.4f) + circle(12f, 16f, 0.4f) + circle(15f, 16f, 0.4f),
+        )
+    }
+    val Mail by lazy { stroke("mail", roundRect(3f, 5.5f, 18f, 13f, 2.5f) + "M3.8,7.2L12,13L20.2,7.2") }
+    val MapPin by lazy { stroke("map_pin", "M12,21C12,21 5,14.6 5,9.5a7,7 0,0,1 14,0C19,14.6 12,21 12,21Z" + circle(12f, 9.5f, 2.5f)) }
+    val Music by lazy { stroke("music", "M9,18V5.5L19,3.5V16" + circle(6.5f, 18f, 2.5f) + circle(16.5f, 16f, 2.5f)) }
+    val Bag by lazy { stroke("bag", "M5,8H19L18,20.5H6Z M9,8V6.5a3,3 0,0,1 6,0V8") }
+
     // ----- Constructeurs de tracés -----
 
     internal fun stroke(name: String, path: String, width: Float = 2f): ImageVector =

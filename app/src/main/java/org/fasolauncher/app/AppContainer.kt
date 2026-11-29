@@ -13,6 +13,10 @@ import org.fasolauncher.app.core.data.HomeLayoutRepository
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fasolauncher.app.core.data.DefaultEntry
+import org.fasolauncher.app.core.icons.IconResolver
+import org.fasolauncher.app.core.theme.ThemeApplier
+import org.fasolauncher.app.core.wallpaper.ThumbnailCache
+import org.fasolauncher.app.core.wallpaper.WallpaperService
 import org.fasolauncher.app.core.prefs.SettingsRepository
 import org.fasolauncher.app.core.system.AppLauncher
 import org.fasolauncher.app.core.system.HomeRoleHelper
@@ -32,6 +36,10 @@ class AppContainer(context: Context) {
     val launcher by lazy { AppLauncher(appContext, apps) }
     val homeRole by lazy { HomeRoleHelper(appContext) }
     val defaultApps by lazy { DefaultApps(appContext, apps) }
+    val iconResolver by lazy { IconResolver(defaultApps) }
+    val wallpapers by lazy { WallpaperService(appContext) }
+    val thumbnails by lazy { ThumbnailCache(wallpapers) }
+    val themes by lazy { ThemeApplier(settings, wallpapers) }
     val database by lazy { FasoDatabase.build(appContext) }
     val layout by lazy { HomeLayoutRepository(database) }
 
@@ -61,6 +69,13 @@ class AppContainer(context: Context) {
     }
 
     suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
+
+    /** Recalcule les glyphes des packs quand les applications changent. */
+    fun startIconResolver() {
+        appScope.launch {
+            apps.state.collect { if (it is org.fasolauncher.app.core.apps.AppsState.Ready) iconResolver.refresh() }
+        }
+    }
 
     /** Nettoie l'accueil quand une application est désinstallée (aucun raccourci cassé). */
     fun startPackageCleanup() {

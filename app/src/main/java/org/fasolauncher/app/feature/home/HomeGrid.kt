@@ -92,7 +92,7 @@ fun FolderIcon(children: List<HomeItemEntity>, size: Dp, modifier: Modifier = Mo
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     row.forEach { child ->
                         val key = child.appKey
-                        if (key != null) AppIconImage(key, inner) else Box(Modifier.size(inner))
+                        if (key != null) ThemedAppIcon(key, inner) else Box(Modifier.size(inner))
                     }
                 }
             }

@@ -99,7 +99,6 @@ fun HomeSettingsScreen(settings: LauncherSettings, actions: HomeSettingsActions,
             ChoiceRow(stringResource(R.string.hs_drawer_columns), LauncherSettings.COLUMN_RANGE.toList(), settings.drawerColumns, "hs_drawer") {
                 actions.setDrawerColumns(it)
             }
-            SwitchRow(stringResource(R.string.hs_motion), stringResource(R.string.hs_motion_body), settings.reduceMotion, "hs_motion", actions::setReduceMotion)
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.hs_reset_body), color = p.onSurfaceMuted, style = MaterialTheme.typography.bodyMedium)

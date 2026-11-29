@@ -15,8 +15,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Mode d'affichage de l'interface du launcher. */
-enum class DarkMode { SYSTEM, LIGHT, DARK }
+/** Mode d'affichage de l'interface du launcher. THEME : mode préféré du thème actif. */
+enum class DarkMode { THEME, SYSTEM, LIGHT, DARK }
 
 /** Préférences locales du launcher (DataStore). Aucune n'est synchronisée hors de l'appareil. */
 data class LauncherSettings(
@@ -31,7 +31,7 @@ data class LauncherSettings(
     val iconShape: String = DEFAULT_ICON_SHAPE,
     val themeId: String = DEFAULT_THEME,
     val previousThemeId: String? = null,
-    val darkMode: DarkMode = DarkMode.SYSTEM,
+    val darkMode: DarkMode = DarkMode.THEME,
     val reduceMotion: Boolean = false,
     val drawerColumns: Int = DEFAULT_COLUMNS,
 ) {
