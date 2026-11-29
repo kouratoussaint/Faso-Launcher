@@ -263,3 +263,20 @@ démarches Play Console.
 
 **Limites** : le workflow `release.yml` ne peut être exécuté qu'une fois fusionné dans `main` et les
 secrets créés : il n'a donc pas encore tourné sur GitHub. Aucun envoi sur Google Play n'a été fait.
+
+## Lot V2 — Sauvegarde locale de l'accueil (branche `feature/v2-sauvegarde`)
+**Livré** (ADR 0007) : Réglages > « Sauvegarder l'accueil » et « Restaurer une sauvegarde » ;
+fichier JSON versionné choisi par l'utilisateur ; restauration confirmée, transactionnelle, avec bilan ;
+politique de confidentialité mise à jour.
+
+**Vérification locale** : lint sans erreur, tests unitaires réussis dont `BackupCodecTest` (6) et
+l'aller-retour en base ; `BackupFlowTest` (2) exécuté par la CI sur émulateurs.
+
+**Limites** : les widgets d'autres applications, le fond d'écran et les images importées ne sont pas
+sauvegardés ; pas de chiffrement du fichier (il ne contient ni mot de passe ni donnée de compte, mais
+révèle la liste des applications placées sur l'accueil).
+
+**Reste du lot V2** : gestes, rotation des fonds locaux, gestion fine des pages (hors ligne) ; météo
+et téléchargement de packs (exigent l'accès à Internet : accord du propriétaire et mise à jour de la
+politique de confidentialité nécessaires).
+

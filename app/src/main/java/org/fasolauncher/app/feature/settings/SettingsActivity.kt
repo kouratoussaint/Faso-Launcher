@@ -1,6 +1,7 @@
 package org.fasolauncher.app.feature.settings
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -27,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -38,6 +41,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fasolauncher.app.R
 import org.fasolauncher.app.container
+import org.fasolauncher.app.core.backup.BackupCodec
+import org.fasolauncher.app.core.backup.BackupError
+import org.fasolauncher.app.core.backup.BackupException
+import org.fasolauncher.app.core.designsystem.ConfirmDialog
+import org.fasolauncher.app.core.designsystem.FasoColors
+import org.fasolauncher.app.core.designsystem.FasoIcons
+import org.fasolauncher.app.core.designsystem.SettingsRow
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.theme.FasoThemedContent
@@ -45,6 +55,7 @@ import org.fasolauncher.app.core.theme.ThemeCatalog
 import org.fasolauncher.app.core.wallpaper.WallpaperError
 import org.fasolauncher.app.core.wallpaper.WallpaperException
 import org.fasolauncher.app.core.wallpaper.WallpaperRef
+import org.fasolauncher.app.feature.catalog.CatalogScreen
 import org.fasolauncher.app.feature.customization.AppearanceScreen
 import org.fasolauncher.app.feature.customization.CustomBottomBar
 import org.fasolauncher.app.feature.customization.CustomTab
@@ -56,13 +67,7 @@ import org.fasolauncher.app.feature.customization.SettingsListScreen
 import org.fasolauncher.app.feature.customization.ThemePreviewScreen
 import org.fasolauncher.app.feature.customization.ThemesScreen
 import org.fasolauncher.app.feature.customization.WallpaperPreviewScreen
-import org.fasolauncher.app.feature.catalog.CatalogScreen
 import org.fasolauncher.app.feature.home.HomeActivity
-import org.fasolauncher.app.core.designsystem.FasoColors
-import org.fasolauncher.app.core.designsystem.FasoIcons
-import org.fasolauncher.app.core.designsystem.SettingsRow
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
 import org.fasolauncher.app.feature.onboarding.WelcomeScreen
@@ -136,6 +141,50 @@ class SettingsActivity : ComponentActivity() {
         var outcome by rememberSaveable { mutableStateOf(RoleOutcome.NONE) }
         var busy by remember { mutableStateOf(false) }
         var galleryRefresh by remember { mutableIntStateOf(0) }
+        // Sauvegarde locale : documents choisis par l'utilisateur (aucune autorisation de stockage).
+        var restoreUri by remember { mutableStateOf<Uri?>(null) }
+        fun backupError(e: BackupException) = message(
+            when (e.error) {
+                BackupError.INVALID -> R.string.backup_error_invalid
+                BackupError.UNSUPPORTED_VERSION -> R.string.backup_error_version
+                BackupError.TOO_LARGE -> R.string.backup_error_size
+                BackupError.IO -> R.string.backup_error_io
+            },
+        )
+        val createBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BackupCodec.MIME)) { uri ->
+            if (uri != null) {
+                scope.launch {
+                    try {
+                        val result = c.backup.export(uri)
+                        if (result.skippedAndroidWidgets > 0) message(R.string.backup_done_skipped, result.skippedAndroidWidgets)
+                        else message(R.string.backup_done)
+                    } catch (e: BackupException) {
+                        backupError(e)
+                    }
+                }
+            }
+        }
+        val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> restoreUri = uri }
+        restoreUri?.let { uri ->
+            ConfirmDialog(
+                title = stringResource(R.string.backup_confirm_title),
+                message = stringResource(R.string.backup_confirm_body),
+                confirmLabel = stringResource(R.string.backup_confirm_action),
+                destructive = true,
+                onDismiss = { restoreUri = null },
+                onConfirm = {
+                    restoreUri = null
+                    scope.launch {
+                        try {
+                            val r = c.backup.import(uri)
+                            message(R.string.backup_restored, r.restored, r.missingApps, r.rejected)
+                        } catch (e: BackupException) {
+                            backupError(e)
+                        }
+                    }
+                },
+            )
+        }
         val lastWallpaper by c.wallpapers.lastApplied.collectAsStateWithLifecycle(initialValue = null)
         LifecycleResumeEffect(Unit) {
             isDefault = c.homeRole.isDefaultHome()
@@ -260,6 +309,24 @@ class SettingsActivity : ComponentActivity() {
                                                 )
                                             },
                                             modifier = Modifier.testTag("row_widgets"),
+                                        )
+                                        SettingsRow(
+                                            stringResource(R.string.backup_export_title),
+                                            stringResource(R.string.backup_export_body),
+                                            FasoIcons.Download,
+                                            FasoColors.Green,
+                                            onClick = {
+                                                createBackup.launch(resources.getString(R.string.backup_file_name, java.time.LocalDate.now().toString()))
+                                            },
+                                            modifier = Modifier.testTag("row_backup_export"),
+                                        )
+                                        SettingsRow(
+                                            stringResource(R.string.backup_import_title),
+                                            stringResource(R.string.backup_import_body),
+                                            FasoIcons.Upload,
+                                            FasoColors.Red,
+                                            onClick = { openBackup.launch(arrayOf(BackupCodec.MIME, "text/plain", "application/octet-stream")) },
+                                            modifier = Modifier.testTag("row_backup_import"),
                                         )
                                         SettingsRow(
                                             stringResource(R.string.catalog_title),

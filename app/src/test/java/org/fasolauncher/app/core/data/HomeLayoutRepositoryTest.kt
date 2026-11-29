@@ -272,4 +272,46 @@ class HomeLayoutRepositoryTest {
         context.deleteDatabase(name)
         Unit
     }
+
+    @Test
+    fun `sauvegarde puis restauration reproduit la disposition et libere les anciens widgets`() = runBlocking {
+        repo.initializeIfEmpty(
+            spec,
+            listOf(DefaultEntry.Widget("clock", 4, 2), app(1), app(2), app(3)),
+            listOf(app(10), app(11)),
+        )
+        val items = repo.snapshot().pages.single().items.filter { it.type == HomeItemEntity.TYPE_APP }
+        repo.dropOnItem(items[1].id, items[2].id, spec, "Outils")
+        repo.addWidget("provider", 2, 2, spec, null, appWidgetId = 77)
+        val before = repo.snapshot()
+
+        val exported = org.fasolauncher.app.core.backup.BackupCodec.export(
+            before, org.fasolauncher.app.core.prefs.LauncherSettings(), emptyList(), "test", ownUserSerial = 0,
+        )
+        assertEquals(1, exported.skippedAndroidWidgets)
+        val plan = org.fasolauncher.app.core.backup.BackupCodec.plan(exported.file, { c ->
+            AppKey(c.substringBefore('/'), c.substringAfter('/'), 0)
+        }) { null }
+
+        // Disposition différente avant restauration.
+        repo.clearAll()
+        repo.initializeIfEmpty(spec, listOf(app(50)), emptyList())
+
+        val freed = repo.restore(plan)
+        assertTrue(freed.isEmpty()) // clearAll avait déjà rendu l'identifiant 77
+        val after = repo.snapshot()
+        fun describe(l: HomeLayout) = l.pages.map { p ->
+            p.items.filter { it.type != HomeItemEntity.TYPE_APPWIDGET }
+                .map { e -> listOf(e.type, e.component, e.title.takeIf { e.type == TYPE_FOLDER }, e.widgetKind, e.cellX, e.cellY, e.spanX, e.spanY) }
+                .sortedBy { it.toString() }
+        } to l.dock.map { it.component to it.cellX }
+        assertEquals(describe(before), describe(after))
+        val folder = after.pages.single().items.single { it.type == TYPE_FOLDER }
+        assertEquals(before.folders.values.single().map { it.component }, after.folders[folder.id]!!.map { it.component })
+        assertNoOverlap(after)
+
+        // Une restauration libère les widgets Android de la disposition remplacée.
+        repo.addWidget("provider", 1, 1, spec, null, appWidgetId = 88)
+        assertEquals(listOf(88), repo.restore(plan))
+    }
 }

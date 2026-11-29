@@ -78,6 +78,9 @@ interface FavoriteDao {
     @Query("SELECT quoteId FROM favorite_quotes ORDER BY addedAt DESC")
     fun observeIds(): Flow<List<String>>
 
+    @Query("SELECT quoteId FROM favorite_quotes ORDER BY addedAt DESC")
+    suspend fun ids(): List<String>
+
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun add(entity: FavoriteQuoteEntity)
 
