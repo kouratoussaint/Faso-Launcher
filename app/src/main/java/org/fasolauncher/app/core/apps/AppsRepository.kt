@@ -155,6 +155,26 @@ class AppsRepository(
 
     fun userFor(serial: Long): UserHandle? = userManager.getUserForSerialNumber(serial)
 
+    /**
+     * Vrai si le paquet est installé pour ce profil, faux s'il a été désinstallé, null si l'état est
+     * inconnu (profil absent, verrouillé ou en pause) : dans ce cas aucun raccourci n'est supprimé.
+     */
+    fun isInstalled(key: AppKey): Boolean? {
+        val user = userFor(key.userSerial) ?: return null
+        if (user != Process.myUserHandle() && (userManager.isQuietModeEnabled(user) || !userManager.isUserUnlocked(user))) return null
+        return try {
+            launcherApps.getApplicationInfo(key.packageName, 0, user)
+            true
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
+    /** Libellé système d'une activité (pour la disposition initiale). */
+    fun labelOf(key: AppKey): String? = activityInfo(key)?.label?.toString()
+
     fun serialOf(user: UserHandle): Long = userManager.getSerialNumberForUser(user)
 
     fun currentApps(): List<AppInfo> = (state.value as? AppsState.Ready)?.apps.orEmpty()

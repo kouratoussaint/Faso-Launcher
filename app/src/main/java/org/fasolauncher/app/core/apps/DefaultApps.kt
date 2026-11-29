@@ -52,6 +52,14 @@ class DefaultApps(context: Context, private val apps: AppsRepository) {
 
     fun appFor(role: Role): AppKey? = packageFor(role)?.let { apps.firstActivityOf(it) }
 
+    /** Applications proposées sur la première page (hors dock), rôles résolus uniquement. */
+    fun initialDesktop(exclude: Set<AppKey>, max: Int): List<AppKey> {
+        val roles = listOf(Role.GALLERY, Role.CALENDAR, Role.CLOCK, Role.CONTACTS, Role.CALCULATOR, Role.FILES, Role.MAPS, Role.SETTINGS)
+        val fromRoles = roles.mapNotNull { appFor(it) }
+        val store = apps.firstActivityOf("com.android.vending")
+        return (fromRoles + listOfNotNull(store)).distinct().filter { it !in exclude }.take(max)
+    }
+
     /** Dock initial : téléphone, messages, navigateur, appareil photo (rôles résolus uniquement). */
     fun initialDock(): List<AppKey> =
         listOf(Role.PHONE, Role.MESSAGES, Role.BROWSER, Role.CAMERA).mapNotNull { appFor(it) }.distinct()

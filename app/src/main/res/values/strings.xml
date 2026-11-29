@@ -49,11 +49,63 @@
 
     <!-- Accueil -->
     <string name="home_open_drawer">Ouvrir la liste des applications</string>
-    <string name="home_swipe_hint">Balayez vers le haut pour voir toutes vos applications</string>
     <string name="home_dock">Dock</string>
     <string name="home_app_unavailable">Cette application n’est pas disponible.</string>
     <string name="home_app_error">Impossible d’ouvrir cette application.</string>
     <string name="home_page_indicator">Page %1$d sur %2$d</string>
+
+    <string name="home_added">Ajoutée à l’accueil.</string>
+    <string name="home_no_room">Pas de place à cet endroit.</string>
+    <string name="home_removed">Retiré de l’accueil. L’application reste installée.</string>
+    <string name="home_folder_removed">Dossier retiré. Les applications restent installées.</string>
+    <string name="home_page_not_empty">Seule une page vide peut être supprimée.</string>
+    <string name="home_unavailable_label">%1$s (indisponible)</string>
+    <string name="home_item_options">Options</string>
+    <string name="home_menu_remove">Retirer de l’accueil</string>
+    <string name="home_menu_remove_folder">Retirer le dossier</string>
+    <string name="home_menu_move">Déplacer</string>
+    <string name="home_menu_open_folder">Ouvrir</string>
+    <string name="drop_remove">Retirer</string>
+    <string name="drop_uninstall">Désinstaller</string>
+    <string name="dock_empty_slot">Emplacement %1$d du dock, vide</string>
+    <string name="move_mode_hint">Touchez un emplacement libre pour déplacer « %1$s ».</string>
+    <string name="move_mode_cell">Emplacement libre, ligne %1$d, colonne %2$d</string>
+    <string name="edit_home_settings">Réglages de l’accueil</string>
+    <string name="edit_add_page">Ajouter une page</string>
+    <string name="edit_delete_page">Supprimer cette page vide</string>
+    <string name="widget_clock">Horloge</string>
+
+    <!-- Dossiers (F07) -->
+    <string name="folder_default_name">Dossier</string>
+    <string name="folder_content_description">Dossier %1$s, %2$d applications</string>
+    <string name="folder_rename_title">Renommer le dossier</string>
+    <string name="folder_name_label">Nom du dossier</string>
+    <string name="folder_remove_child">Retirer du dossier</string>
+    <string name="folder_remove_confirm_title">Retirer le dossier « %1$s » ?</string>
+    <string name="folder_remove_confirm_body">Les raccourcis du dossier seront retirés de l’accueil. Les applications restent installées.</string>
+
+    <!-- Réglages de l'accueil (F13) -->
+    <string name="hs_title">Écran d’accueil</string>
+    <string name="hs_subtitle">Disposition, grille, icônes et dock</string>
+    <string name="hs_grid">Grille</string>
+    <string name="hs_columns">Colonnes</string>
+    <string name="hs_rows">Lignes</string>
+    <string name="hs_icons">Icônes</string>
+    <string name="hs_icon_size">Taille des icônes : %1$d dp</string>
+    <string name="hs_labels">Afficher les noms des applications</string>
+    <string name="hs_dock">Dock</string>
+    <string name="hs_dock_slots">Raccourcis du dock</string>
+    <string name="hs_dock_button">Bouton « Applications » dans le dock</string>
+    <string name="hs_drawer">Tiroir d’applications</string>
+    <string name="hs_drawer_columns">Colonnes du tiroir</string>
+    <string name="hs_motion">Réduire les animations</string>
+    <string name="hs_motion_body">Les animations sont aussi désactivées si elles le sont dans les réglages d’Android.</string>
+    <string name="hs_reset">Réinitialiser l’accueil</string>
+    <string name="hs_reset_body">Remet la disposition et les réglages par défaut. Vos applications ne sont pas désinstallées.</string>
+    <string name="hs_reset_confirm_title">Réinitialiser l’accueil ?</string>
+    <string name="hs_reset_done">Accueil réinitialisé.</string>
+    <string name="hs_choice">%1$d</string>
+    <string name="settings_home_row_body">Grille, pages, icônes, dock, tiroir</string>
 
     <!-- Tiroir (F05) et recherche (F06) -->
     <string name="drawer_title">Applications</string>

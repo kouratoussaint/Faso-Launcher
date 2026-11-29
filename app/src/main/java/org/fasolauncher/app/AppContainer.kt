@@ -7,12 +7,22 @@ import kotlinx.coroutines.SupervisorJob
 import org.fasolauncher.app.core.apps.AppsRepository
 import org.fasolauncher.app.core.apps.DefaultApps
 import org.fasolauncher.app.core.apps.IconCache
+import org.fasolauncher.app.core.data.FasoDatabase
+import org.fasolauncher.app.core.data.GridSpec
+import org.fasolauncher.app.core.data.HomeLayoutRepository
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.fasolauncher.app.core.data.DefaultEntry
 import org.fasolauncher.app.core.prefs.SettingsRepository
 import org.fasolauncher.app.core.system.AppLauncher
 import org.fasolauncher.app.core.system.HomeRoleHelper
 
 /** Conteneur de dépendances (injection manuelle, voir ADR 0001). */
 class AppContainer(context: Context) {
+    companion object {
+        const val CLOCK_WIDGET = "clock"
+    }
+
     private val appContext = context.applicationContext
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -22,6 +32,42 @@ class AppContainer(context: Context) {
     val launcher by lazy { AppLauncher(appContext, apps) }
     val homeRole by lazy { HomeRoleHelper(appContext) }
     val defaultApps by lazy { DefaultApps(appContext, apps) }
+    val database by lazy { FasoDatabase.build(appContext) }
+    val layout by lazy { HomeLayoutRepository(database) }
+
+    /**
+     * Crée la disposition initiale si nécessaire (horloge, applications par défaut du système, dock),
+     * puis retire les raccourcis d'applications désinstallées pendant que le launcher ne tournait pas.
+     */
+    suspend fun ensureLayout() = withContext(Dispatchers.Default) {
+        val spec = gridSpec()
+        val dock = defaultApps.initialDock()
+        val desktopApps = defaultApps.initialDesktop(exclude = dock.toSet(), max = spec.columns * 2)
+        layout.initializeIfEmpty(
+            spec,
+            desktop = listOf<DefaultEntry>(DefaultEntry.Widget(CLOCK_WIDGET, spec.columns, 2)) +
+                desktopApps.map { DefaultEntry.App(it, apps.labelOf(it) ?: it.packageName) },
+            dock = dock.map { DefaultEntry.App(it, apps.labelOf(it) ?: it.packageName) },
+        )
+        layout.pruneUninstalled(spec) { apps.isInstalled(it) }
+    }
+
+    /** Réinitialisation confirmée : disposition et préférences par défaut (applications non touchées). */
+    suspend fun resetHome(): List<Int> {
+        val widgetIds = layout.clearAll()
+        settings.reset()
+        ensureLayout()
+        return widgetIds
+    }
+
+    suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
+
+    /** Nettoie l'accueil quand une application est désinstallée (aucun raccourci cassé). */
+    fun startPackageCleanup() {
+        appScope.launch {
+            apps.removedPackages.collect { (pkg, serial) -> layout.removePackage(pkg, serial, gridSpec()) }
+        }
+    }
 }
 
 val Context.container: AppContainer

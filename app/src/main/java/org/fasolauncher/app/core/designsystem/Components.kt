@@ -42,11 +42,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -268,18 +270,19 @@ fun ConfirmDialog(
     val p = LocalFasoPalette.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.exposeTestTags(),
         containerColor = p.surface,
         titleContentColor = p.onBackground,
         textContentColor = p.onSurfaceMuted,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Text(message, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp).testTag("dialog_confirm")) {
                 Text(confirmLabel, color = if (destructive) p.danger else p.accent, style = MaterialTheme.typography.labelLarge)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp).testTag("dialog_cancel")) {
                 Text(stringResource(R.string.action_cancel), color = p.onBackground, style = MaterialTheme.typography.labelLarge)
             }
         },
@@ -346,6 +349,12 @@ fun DisclaimerNote(modifier: Modifier = Modifier) {
         Text(stringResource(R.string.app_disclaimer), style = MaterialTheme.typography.bodySmall, color = p.onBackground)
     }
 }
+
+/**
+ * Les fenêtres contextuelles (menus, dialogues, feuilles) ont leur propre arbre sémantique :
+ * on y expose aussi les testTag comme identifiants de ressource (tests UiAutomator).
+ */
+fun Modifier.exposeTestTags(): Modifier = this.semantics { testTagsAsResourceId = true }
 
 /** Largeur de contenu bornée pour les grands écrans. */
 fun Modifier.contentWidth(): Modifier = this.widthIn(max = 600.dp)

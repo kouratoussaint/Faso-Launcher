@@ -61,6 +61,7 @@ import org.fasolauncher.app.core.designsystem.EmptyState
 import org.fasolauncher.app.core.designsystem.FasoIcons
 import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.SearchField
+import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.model.AppInfo
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.search.AppSearch
@@ -216,12 +217,13 @@ private fun DrawerAppItem(app: AppInfo, iconSizeDp: Int, actions: DrawerActions,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             iconContent = renderIcon?.let { r -> { r(app.key) } },
         )
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = p.surface) {
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = p.surface, modifier = Modifier.exposeTestTags()) {
             if (actions.canAddToHome) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.app_menu_add_home), color = p.onBackground) },
                     leadingIcon = { Icon(FasoIcons.Home, null, tint = p.accent) },
                     onClick = { menu = false; actions.addToHome(app) },
+                    modifier = Modifier.testTag("menu_add_home"),
                 )
             }
             DropdownMenuItem(
