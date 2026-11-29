@@ -174,12 +174,13 @@ fun RoleScreen(
             Spacer(Modifier.height(20.dp))
             BrandHeader(horizontal = true, logoSize = 64)
             Spacer(Modifier.height(14.dp))
-            SavannaHorizon(Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(20.dp)))
-            Spacer(Modifier.height(16.dp))
+            if (!granted && !refused) {
+                SavannaHorizon(Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(20.dp)))
+                Spacer(Modifier.height(16.dp))
+            }
             Text(stringResource(R.string.role_title), style = MaterialTheme.typography.headlineLarge, color = p.onBackground, modifier = Modifier.semantics { heading() })
             Box(Modifier.padding(vertical = 10.dp).width(64.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(p.accent))
-            Text(stringResource(R.string.role_body), style = MaterialTheme.typography.bodyLarge, color = p.onSurfaceMuted)
-            Spacer(Modifier.height(12.dp))
+            // Après une réponse, l'explication remplace l'introduction : visible sans défilement.
             when {
                 granted -> StatusLine(FasoIcons.Check, stringResource(R.string.role_already_default), p.secondary)
                 refused -> {
@@ -190,9 +191,9 @@ fun RoleScreen(
                         Text(body, style = MaterialTheme.typography.bodyMedium, color = p.onSurfaceMuted)
                     }
                 }
-                else -> Unit
+                else -> Text(stringResource(R.string.role_body), style = MaterialTheme.typography.bodyLarge, color = p.onSurfaceMuted)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             BenefitCard(FasoIcons.Grid, stringResource(R.string.role_card_home_title), stringResource(R.string.role_card_home_body))
             BenefitCard(FasoIcons.Palette, stringResource(R.string.role_card_custom_title), stringResource(R.string.role_card_custom_body))
             BenefitCard(FasoIcons.StarFilled, stringResource(R.string.role_card_identity_title), stringResource(R.string.role_card_identity_body))

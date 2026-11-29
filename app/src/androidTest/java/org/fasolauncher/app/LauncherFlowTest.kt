@@ -128,7 +128,9 @@ class LauncherFlowTest {
                 ?: device.findObject(By.text("Cancel"))
                 ?: device.findObject(By.text("Annuler"))
             if (cancel != null) cancel.click() else device.pressBack()
+            // Refus : explication visible et choix proposés, sans nouvelle demande automatique.
             assertTrue("Le refus doit être expliqué sans boucle", device.wait(Until.hasObject(By.res("role_refused")), timeout))
+            assertTrue(device.wait(Until.hasObject(By.res("role_preview")), timeout))
             screenshot("09_role_refuse")
             assertTrue(!context.container.homeRole.isDefaultHome())
         } finally {
