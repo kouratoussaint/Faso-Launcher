@@ -91,17 +91,33 @@ class WeatherFlowTest {
 
         ActivityScenario.launch<SettingsActivity>(
             Intent(context, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_SCREEN, Screen.WEATHER.name),
-        ).use {
+        ).use { scenario ->
+            fun closeSoftKeyboard() {
+                scenario.onActivity { a ->
+                    androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView)
+                        .hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+                }
+                rule.waitForIdle()
+            }
             rule.onNodeWithTag("weather_enable").performClick()
             rule.waitUntil(5_000) { runBlocking { c.weather.current().enabled } }
             rule.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("weather_search"))).performTextInput("Ouagadougou")
+            closeSoftKeyboard()
             rule.onNodeWithTag("weather_search_button").performScrollTo().performClick()
             rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("weather_result_0")).fetchSemanticsNodes().isNotEmpty() }
+            closeSoftKeyboard()
             screenshot("60_meteo_recherche")
             rule.onNodeWithTag("weather_result_0").performScrollTo().performClick()
-            rule.waitUntil(30_000) { runBlocking { c.weather.current().snapshot != null } }
-            rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("weather_current")).fetchSemanticsNodes().isNotEmpty() }
+            rule.waitUntil(5_000) { runBlocking { c.weather.current().city != null } }
+            // Prévisions ou erreur explicite ; une nouvelle tentative si l'erreur est passagère.
+            repeat(2) {
+                rule.waitUntil(30_000) { runBlocking { c.weather.current().let { it.snapshot != null || (!it.refreshing && it.lastError != null) } } }
+                if (runBlocking { c.weather.current().snapshot } == null) runBlocking { c.weather.refresh(force = true) }
+            }
             screenshot("61_meteo_ville_choisie")
+            val st = runBlocking { c.weather.current() }
+            assertTrue("Prévisions non reçues pour ${st.city} : erreur ${st.lastError}", st.snapshot != null)
+            rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("weather_current")).fetchSemanticsNodes().isNotEmpty() }
         }
         val snapshot = runBlocking { c.weather.current().snapshot!! }
         assertTrue("Température plausible : ${snapshot.temperatureC}", snapshot.temperatureC in -40.0..60.0)
