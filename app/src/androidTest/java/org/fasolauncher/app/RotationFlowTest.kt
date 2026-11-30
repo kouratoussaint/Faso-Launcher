@@ -53,7 +53,9 @@ class RotationFlowTest {
     }
 
     @After
-    fun tearDown() = runBlocking { c.rotation.setEnabled(false) }
+    fun tearDown() {
+        runBlocking { c.rotation.setEnabled(false) }
+    }
 
     private fun waitApplied(predicate: (WallpaperRef?) -> Boolean): WallpaperRef? {
         val end = System.currentTimeMillis() + timeout
