@@ -104,10 +104,8 @@ class CustomThemeFlowTest {
         assertTrue("Fichier écrit", java.io.File(context.filesDir, "custom_themes.json").readText().contains("Harmattan"))
 
         // Retour à la liste : la carte du thème personnalisé est proposée en modification.
-        val edit = device.wait(Until.findObject(By.res("theme_edit_$id")), timeout) ?: run {
-            device.findObject(By.res("theme_filter_custom"))?.click()
-            device.wait(Until.findObject(By.res("theme_edit_$id")), timeout)
-        }
+        assertTrue("Retour à la liste des thèmes", device.wait(Until.hasObject(By.res("themes")), timeout))
+        val edit = device.wait(Until.findObject(By.res("theme_edit_$id")), timeout)
         assertNotNull("Carte du thème", edit)
         screenshot("96_liste_themes_perso")
         edit!!.click()

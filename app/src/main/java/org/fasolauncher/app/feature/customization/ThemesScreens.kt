@@ -79,7 +79,8 @@ fun ThemesScreen(
     val p = LocalFasoPalette.current
     var filter by rememberSaveable { mutableStateOf<ThemeCategory?>(null) }
     val customCount = CustomThemeRegistry.themes.size
-    val themes = ThemeCatalog.all().filter { filter == null || it.category == filter }
+    // Thèmes de l'utilisateur en tête, juste sous « Créer un thème ».
+    val themes = (CustomThemeRegistry.all().map { it.toSpec() } + ThemeCatalog.ALL).filter { filter == null || it.category == filter }
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().testTag("themes")) {
         FasoTopBar(title = stringResource(R.string.themes_title), subtitle = stringResource(R.string.themes_subtitle))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
