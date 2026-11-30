@@ -24,6 +24,7 @@ import org.fasolauncher.app.core.system.AppLauncher
 import org.fasolauncher.app.core.system.HomeRoleHelper
 import org.fasolauncher.app.core.theme.ThemeApplier
 import org.fasolauncher.app.core.wallpaper.ThumbnailCache
+import org.fasolauncher.app.core.wallpaper.WallpaperRotation
 import org.fasolauncher.app.core.wallpaper.WallpaperService
 import org.fasolauncher.app.core.weather.WeatherRepository
 import org.fasolauncher.app.core.widgets.WidgetHostManager
@@ -99,6 +100,7 @@ class AppContainer(context: Context) {
     suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
 
     val sounds by lazy { SoundEffects(appContext) }
+    val rotation by lazy { WallpaperRotation(appContext, wallpapers) }
 
     /** Suit le réglage « Sons de l'interface » et prépare les sons s'ils sont autorisés. */
     fun startSounds() {

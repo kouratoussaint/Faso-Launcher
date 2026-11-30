@@ -14,8 +14,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.launch
 import org.fasolauncher.app.container
 import org.fasolauncher.app.core.theme.FasoThemedContent
 import org.fasolauncher.app.core.widgets.WidgetProvider
@@ -83,6 +85,8 @@ class HomeActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         applicationContext.container.widgets.startListening()
+        // Changement automatique du fond : vérifié seulement quand l'accueil redevient visible.
+        lifecycleScope.launch { applicationContext.container.rotation.runIfDue() }
     }
 
     override fun onStop() {

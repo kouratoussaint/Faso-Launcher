@@ -342,6 +342,24 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Changement automatique du fond (lot V2) -->
+    <string name="rotation_title">Changement automatique</string>
+    <string name="rotation_subtitle">Un nouveau fond d’écran de temps en temps</string>
+    <string name="rotation_enable">Changer de fond automatiquement</string>
+    <string name="rotation_enable_body">Le fond suivant est appliqué quand vous revenez à l’accueil après le délai choisi.</string>
+    <string name="rotation_source">Fonds utilisés</string>
+    <string name="rotation_source_all">Toutes les illustrations</string>
+    <string name="rotation_source_imported">Mes images</string>
+    <string name="rotation_imported_note">Images importées dans la galerie (6 au maximum).</string>
+    <string name="rotation_interval">Fréquence</string>
+    <string name="rotation_hourly">Toutes les heures</string>
+    <string name="rotation_six_hours">Toutes les 6 heures</string>
+    <string name="rotation_daily">Chaque jour</string>
+    <string name="rotation_lock">Aussi sur l’écran de verrouillage</string>
+    <string name="rotation_now">Changer maintenant</string>
+    <string name="rotation_nothing">Aucun fond disponible pour cette source.</string>
+    <string name="rotation_note">Aucune activité en arrière-plan : rien ne se passe tant que l’accueil n’est pas affiché.</string>
+
     <!-- Gestes (lot V2) -->
     <string name="gestures_title">Gestes</string>
     <string name="gestures_note">Sur une zone vide de l’accueil.</string>

@@ -89,6 +89,7 @@ fun GalleryScreen(
     importing: Boolean,
     refreshKey: Int,
     onDeleteImport: (String) -> Unit,
+    onRotation: () -> Unit = {},
 ) {
     val p = LocalFasoPalette.current
     val c = LocalContext.current.container
@@ -99,6 +100,12 @@ fun GalleryScreen(
 
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().testTag("gallery")) {
         FasoTopBar(title = stringResource(R.string.gallery_title), subtitle = stringResource(R.string.gallery_subtitle))
+        SecondaryButton(
+            stringResource(R.string.rotation_title),
+            onClick = onRotation,
+            icon = FasoIcons.Undo,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().testTag("open_rotation"),
+        )
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("gallery_filters"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FasoFilterChip(stringResource(R.string.gallery_all), filter == FILTER_ALL, { filter = FILTER_ALL }, Modifier.testTag("gallery_filter_all"))
             WallpaperCollection.entries.forEach { col ->
