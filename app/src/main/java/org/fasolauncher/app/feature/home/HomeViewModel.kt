@@ -68,8 +68,14 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    fun openDrawer() {
+    private val _drawerSearch = MutableStateFlow(false)
+
+    /** Vrai si le tiroir a été ouvert pour une recherche (clavier affiché). */
+    val drawerSearch = _drawerSearch.asStateFlow()
+
+    fun openDrawer(search: Boolean = false) {
         if (!_drawerOpen.value) c.sounds.play(UiSound.OPEN)
+        _drawerSearch.value = search
         _drawerOpen.value = true
     }
 

@@ -314,3 +314,12 @@ originaux synthétisés, réglage « Sons de l'interface » respectant le mode s
 **Limites** : rendu visuel et sonore non évalué sur téléphone réel ; pas de vibrations
 personnalisées supplémentaires.
 
+## Lot V2 — Gestes configurables (branche `feature/v2-gestes`)
+**Livré** (ADR 0011) : glisser vers le haut / le bas et double toucher sur l'accueil, chacun réglable
+(rien, tiroir, recherche, modifier l'accueil, réglages, application au choix) ; sauvegardés.
+
+**Vérification locale** : lint sans erreur, 102 tests unitaires réussis dont `GesturesTest` (3).
+
+**Limites** : pas de verrouillage de l'écran ni d'ouverture des notifications par geste (restrictions
+Android respectées) ; pas de geste à deux doigts.
+

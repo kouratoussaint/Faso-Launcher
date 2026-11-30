@@ -44,6 +44,8 @@ import org.fasolauncher.app.core.designsystem.FasoTopBar
 import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.SecondaryButton
 import org.fasolauncher.app.core.designsystem.SectionTitle
+import org.fasolauncher.app.core.gestures.GestureAction
+import org.fasolauncher.app.core.gestures.GestureKind
 import org.fasolauncher.app.core.prefs.LauncherSettings
 
 /** Actions des réglages de l'accueil. */
@@ -55,6 +57,7 @@ interface HomeSettingsActions {
     fun setDockButton(show: Boolean)
     fun setDrawerColumns(columns: Int)
     fun setReduceMotion(reduce: Boolean)
+    fun setGesture(kind: GestureKind, action: GestureAction) {}
     fun resetHome()
 }
 
@@ -99,6 +102,8 @@ fun HomeSettingsScreen(settings: LauncherSettings, actions: HomeSettingsActions,
             ChoiceRow(stringResource(R.string.hs_drawer_columns), LauncherSettings.COLUMN_RANGE.toList(), settings.drawerColumns, "hs_drawer") {
                 actions.setDrawerColumns(it)
             }
+
+            GestureSettings(settings, actions::setGesture)
 
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.hs_reset_body), color = p.onSurfaceMuted, style = MaterialTheme.typography.bodyMedium)

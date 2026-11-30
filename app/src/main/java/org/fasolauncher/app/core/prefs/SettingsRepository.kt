@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.fasolauncher.app.core.gestures.GestureAction
+import org.fasolauncher.app.core.gestures.GestureCodec
+import org.fasolauncher.app.core.gestures.GestureKind
 
 /** Mode d'affichage de l'interface du launcher. THEME : mode préféré du thème actif. */
 enum class DarkMode { THEME, SYSTEM, LIGHT, DARK }
@@ -34,8 +37,21 @@ data class LauncherSettings(
     val darkMode: DarkMode = DarkMode.THEME,
     val reduceMotion: Boolean = false,
     val soundsEnabled: Boolean = true,
+    /** Gestes de l'accueil, codés par GestureCodec (null : action par défaut). */
+    val swipeUpAction: String? = null,
+    val swipeDownAction: String? = null,
+    val doubleTapAction: String? = null,
     val drawerColumns: Int = DEFAULT_COLUMNS,
 ) {
+    fun gesture(kind: GestureKind): GestureAction = GestureCodec.decode(
+        kind,
+        when (kind) {
+            GestureKind.SWIPE_UP -> swipeUpAction
+            GestureKind.SWIPE_DOWN -> swipeDownAction
+            GestureKind.DOUBLE_TAP -> doubleTapAction
+        },
+    )
+
     companion object {
         const val DEFAULT_COLUMNS = 4
         const val DEFAULT_ROWS = 5
@@ -72,6 +88,9 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val darkMode = stringPreferencesKey("dark_mode")
         val reduceMotion = booleanPreferencesKey("reduce_motion")
         val sounds = booleanPreferencesKey("ui_sounds")
+        val swipeUp = stringPreferencesKey("gesture_swipe_up")
+        val swipeDown = stringPreferencesKey("gesture_swipe_down")
+        val doubleTap = stringPreferencesKey("gesture_double_tap")
         val drawerColumns = intPreferencesKey("drawer_columns")
     }
 
@@ -98,6 +117,9 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             darkMode = this[Keys.darkMode]?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() } ?: d.darkMode,
             reduceMotion = this[Keys.reduceMotion] ?: d.reduceMotion,
             soundsEnabled = this[Keys.sounds] ?: d.soundsEnabled,
+            swipeUpAction = this[Keys.swipeUp],
+            swipeDownAction = this[Keys.swipeDown],
+            doubleTapAction = this[Keys.doubleTap],
             drawerColumns = (this[Keys.drawerColumns] ?: d.drawerColumns).coerceIn(LauncherSettings.COLUMN_RANGE),
         )
     }
@@ -116,6 +138,16 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setDarkMode(mode: DarkMode) = store.edit { it[Keys.darkMode] = mode.name }
     suspend fun setReduceMotion(reduce: Boolean) = store.edit { it[Keys.reduceMotion] = reduce }
     suspend fun setSoundsEnabled(enabled: Boolean) = store.edit { it[Keys.sounds] = enabled }
+
+    suspend fun setGesture(kind: GestureKind, action: GestureAction) = store.edit {
+        it[keyOf(kind)] = GestureCodec.encode(action)
+    }
+
+    private fun keyOf(kind: GestureKind) = when (kind) {
+        GestureKind.SWIPE_UP -> Keys.swipeUp
+        GestureKind.SWIPE_DOWN -> Keys.swipeDown
+        GestureKind.DOUBLE_TAP -> Keys.doubleTap
+    }
     suspend fun setDrawerColumns(columns: Int) = store.edit { it[Keys.drawerColumns] = columns.coerceIn(LauncherSettings.COLUMN_RANGE) }
 
     /**
@@ -146,6 +178,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         it[Keys.darkMode] = (runCatching { DarkMode.valueOf(b.darkMode) }.getOrNull() ?: DarkMode.THEME).name
         it[Keys.reduceMotion] = b.reduceMotion
         it[Keys.sounds] = b.soundsEnabled
+        listOf(GestureKind.SWIPE_UP to b.swipeUpAction, GestureKind.SWIPE_DOWN to b.swipeDownAction, GestureKind.DOUBLE_TAP to b.doubleTapAction)
+            .forEach { (kind, value) -> if (value == null) it.remove(keyOf(kind)) else it[keyOf(kind)] = value }
         it[Keys.drawerColumns] = b.drawerColumns.coerceIn(LauncherSettings.COLUMN_RANGE)
     }
 

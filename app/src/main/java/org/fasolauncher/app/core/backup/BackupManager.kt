@@ -11,6 +11,9 @@ import org.fasolauncher.app.core.apps.AppsRepository
 import org.fasolauncher.app.core.data.FavoriteDao
 import org.fasolauncher.app.core.data.FavoriteQuoteEntity
 import org.fasolauncher.app.core.data.HomeLayoutRepository
+import org.fasolauncher.app.core.gestures.GestureAction
+import org.fasolauncher.app.core.gestures.GestureCodec
+import org.fasolauncher.app.core.gestures.GestureKind
 import org.fasolauncher.app.core.icons.IconPacks
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.model.AppKey
@@ -62,12 +65,26 @@ class BackupManager(
         val plan = BackupCodec.plan(file, ::resolve, apps::labelOf)
         // Disposition d'abord (elle correspond déjà à la grille restaurée), puis réglages.
         layout.restore(plan).forEach(widgets::deleteId)
-        settings.restore(sanitize(file.settings))
+        settings.restore(remapGestures(sanitize(file.settings)))
         favorites.clear()
         file.favoriteQuotes.distinct().forEachIndexed { i, id ->
             favorites.add(FavoriteQuoteEntity(id.take(MAX_ID), System.currentTimeMillis() - i))
         }
         plan.report
+    }
+
+    /** Gestes « ouvrir une application » rattachés à l'application installée ici, sinon désactivés. */
+    private fun remapGestures(s: BackupSettings): BackupSettings {
+        fun remap(kind: GestureKind, value: String?): String? = when (val a = GestureCodec.decode(kind, value)) {
+            is GestureAction.App -> resolve("${a.key.packageName}/${a.key.className}")
+                ?.let { GestureCodec.encode(GestureAction.App(it)) } ?: GestureCodec.encode(GestureAction.None)
+            else -> value
+        }
+        return s.copy(
+            swipeUpAction = remap(GestureKind.SWIPE_UP, s.swipeUpAction),
+            swipeDownAction = remap(GestureKind.SWIPE_DOWN, s.swipeDownAction),
+            doubleTapAction = remap(GestureKind.DOUBLE_TAP, s.doubleTapAction),
+        )
     }
 
     /** Application installée ici correspondant au composant exporté (ou sa première activité). */

@@ -3,6 +3,8 @@ package org.fasolauncher.app.feature.drawer
 import android.graphics.Rect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,21 +43,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,8 +93,14 @@ fun DrawerScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     renderIcon: (@Composable (AppKey) -> Unit)? = null,
+    focusSearch: Boolean = false,
 ) {
     val p = LocalFasoPalette.current
+    // Geste « Recherche » : le tiroir s'ouvre avec le champ de recherche prêt (clavier affiché).
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(focusSearch) {
+        if (focusSearch) runCatching { searchFocus.requestFocus() }
+    }
     var query by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
     val gridState = rememberLazyGridState()
@@ -147,6 +155,7 @@ fun DrawerScreen(
             onValueChange = { query = it },
             placeholder = stringResource(R.string.drawer_search_hint),
             modifier = Modifier.padding(horizontal = 16.dp).testTag("drawer_search"),
+            focusRequester = searchFocus,
             onSubmit = {
                 val apps = (state as? AppsState.Ready)?.apps.orEmpty()
                 AppSearch.search(apps, query).firstOrNull()?.let { actions.launch(it, null) }

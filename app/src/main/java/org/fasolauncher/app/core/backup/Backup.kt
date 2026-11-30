@@ -49,6 +49,9 @@ data class BackupSettings(
     val darkMode: String = "THEME",
     val reduceMotion: Boolean = false,
     val soundsEnabled: Boolean = true,
+    val swipeUpAction: String? = null,
+    val swipeDownAction: String? = null,
+    val doubleTapAction: String? = null,
     val drawerColumns: Int = LauncherSettings.DEFAULT_COLUMNS,
 ) {
     /** Grille décrite par la sauvegarde, bornée aux valeurs autorisées. */
@@ -180,6 +183,9 @@ object BackupCodec {
                 darkMode = settings.darkMode.name,
                 reduceMotion = settings.reduceMotion,
                 soundsEnabled = settings.soundsEnabled,
+                swipeUpAction = settings.swipeUpAction,
+                swipeDownAction = settings.swipeDownAction,
+                doubleTapAction = settings.doubleTapAction,
                 drawerColumns = settings.drawerColumns,
             ),
             pages = layout.pages.map { page -> BackupPage(page.items.sortedWith(compareBy({ it.cellY }, { it.cellX })).mapNotNull(::item)) },
