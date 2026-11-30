@@ -87,10 +87,14 @@ fun BrandHeader(modifier: Modifier = Modifier, logoSize: Int = 112, horizontal: 
 private fun BrandTitle(style: TextStyle) {
     val p = LocalFasoPalette.current
     val accent = if (p.isDark) FasoColors.Gold else FasoColors.DeepGreen
-    val title = remember(accent) {
+    // Nom lu dans les ressources (jamais traduit, mais vérifiable par la pseudo-langue) ;
+    // le dernier mot prend la couleur d'accent.
+    val name = stringResource(R.string.app_name)
+    val title = remember(accent, name) {
+        val split = name.lastIndexOf(' ').takeIf { it > 0 } ?: name.length
         buildAnnotatedString {
-            append("Faso ")
-            withStyle(SpanStyle(color = accent)) { append("Launcher") }
+            append(name.substring(0, split))
+            withStyle(SpanStyle(color = accent)) { append(name.substring(split)) }
         }
     }
     Text(
