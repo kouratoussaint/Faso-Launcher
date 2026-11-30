@@ -72,10 +72,11 @@ import org.fasolauncher.app.feature.home.HomeActivity
 import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
 import org.fasolauncher.app.feature.onboarding.WelcomeScreen
+import org.fasolauncher.app.feature.packs.PacksScreen
 import org.fasolauncher.app.feature.weather.WeatherSettingsScreen
 
 /** Destinations directes acceptées par [SettingsActivity.EXTRA_SCREEN]. */
-enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER }
+enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER, PACKS }
 
 /**
  * Activité distincte de l'accueil (icône « Faso Launcher » dans la liste d'applications) :
@@ -115,7 +116,7 @@ class SettingsActivity : ComponentActivity() {
         if (!s.onboardingDone) return listOf(Screen.WELCOME.name)
         val requested = intent.getStringExtra(EXTRA_SCREEN)?.let { runCatching { Screen.valueOf(it) }.getOrNull() }
         return when (requested) {
-            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG, Screen.WEATHER -> listOf(tab(CustomTab.SETTINGS), requested.name)
+            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG, Screen.WEATHER, Screen.PACKS -> listOf(tab(CustomTab.SETTINGS), requested.name)
             Screen.THEMES -> listOf(tab(CustomTab.THEMES))
             Screen.GALLERY -> listOf(tab(CustomTab.GALLERY))
             else -> listOf(tab(CustomTab.HOME))
@@ -412,6 +413,11 @@ class SettingsActivity : ComponentActivity() {
                 current == Screen.ABOUT.name -> AboutScreen(onBack = ::pop)
                 current == Screen.CATALOG.name -> CatalogScreen(onBack = ::pop)
                 current == Screen.WEATHER.name -> WeatherSettingsScreen(onBack = ::pop, onMessage = { message(it) })
+                current == Screen.PACKS.name -> PacksScreen(
+                    settings = settings,
+                    onApply = { id -> scope.launch { c.settings.setIconPack(id) } },
+                    onBack = ::pop,
+                )
                 current == Screen.ICONS.name -> IconsScreen(
                     settings = settings,
                     actions = remember {
@@ -423,6 +429,14 @@ class SettingsActivity : ComponentActivity() {
                         }
                     },
                     onBack = ::pop,
+                    onDownloadPacks = { push(Screen.PACKS.name) },
+                    onRemovePack = { id ->
+                        scope.launch {
+                            if (settings.iconPackId == id) c.settings.setIconPack(LauncherSettings.DEFAULT_ICON_PACK)
+                            c.packs.remove(id)
+                            message(R.string.packs_removed)
+                        }
+                    },
                 )
                 current == Screen.APPEARANCE.name -> AppearanceScreen(
                     settings = settings,

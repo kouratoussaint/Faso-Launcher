@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import org.fasolauncher.app.core.net.HttpGet
+import org.fasolauncher.app.core.net.NetworkException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,8 +68,8 @@ class WeatherTest {
         try {
             OpenMeteo.parseCities("<html>")
             fail()
-        } catch (e: WeatherException) {
-            assertEquals(WeatherException.Reason.INVALID_RESPONSE, e.reason)
+        } catch (e: NetworkException) {
+            assertEquals(NetworkException.Reason.INVALID_RESPONSE, e.reason)
         }
     }
 
@@ -83,8 +85,8 @@ class WeatherTest {
         try {
             OpenMeteo.parseForecast("""{"current":{"weather_code":1}}""", ouaga, 0)
             fail()
-        } catch (e: WeatherException) {
-            assertEquals(WeatherException.Reason.INVALID_RESPONSE, e.reason)
+        } catch (e: NetworkException) {
+            assertEquals(NetworkException.Reason.INVALID_RESPONSE, e.reason)
         }
     }
 
@@ -114,11 +116,11 @@ class WeatherTest {
 
     private class FakeHttp : HttpGet {
         val calls = mutableListOf<String>()
-        var failure: WeatherException.Reason? = null
+        var failure: NetworkException.Reason? = null
         var body = ""
-        override fun get(url: String): String {
+        override fun get(url: String, maxBytes: Int): String {
             calls += url
-            failure?.let { throw WeatherException(it) }
+            failure?.let { throw NetworkException(it) }
             return if (url.contains("geocoding")) """{"results":[{"name":"Ouagadougou","latitude":12.36566,"longitude":-1.53388,"country":"Burkina Faso"}]}""" else body
         }
     }
@@ -156,11 +158,11 @@ class WeatherTest {
         assertEquals("Cache frais : pas de nouvel appel", 2, http.calls.size)
 
         now += 31 * 60 * 1000L
-        http.failure = WeatherException.Reason.NETWORK
+        http.failure = NetworkException.Reason.NETWORK
         r.refresh()
         assertEquals(3, http.calls.size)
         val s = r.current()
-        assertEquals(WeatherException.Reason.NETWORK, s.lastError)
+        assertEquals(NetworkException.Reason.NETWORK, s.lastError)
         assertEquals("Dernières données conservées", 27.4, s.snapshot!!.temperatureC, 0.0)
 
         r.setEnabled(false)

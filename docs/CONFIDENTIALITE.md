@@ -11,8 +11,9 @@ Burkina Faso ni à la Présidence.
 
 ## En résumé
 - Aucune donnée n'est collectée ni vendue par FasoSoft ; aucun serveur FasoSoft.
-- Par défaut, l'application n'envoie rien. La seule fonction en ligne est la **météo facultative**,
-  désactivée tant que vous ne l'activez pas (voir « Météo »).
+- Par défaut, l'application n'envoie rien. Deux fonctions en ligne, facultatives : la **météo**,
+  désactivée tant que vous ne l'activez pas, et le **téléchargement de packs**, uniquement quand vous
+  le demandez (voir ci-dessous).
 - Pas de compte, pas de publicité, pas de mesure d'audience, pas de rapport de plantage automatique.
 - Aucune opinion, aucun profil politique n'est recueilli.
 
@@ -47,6 +48,13 @@ Actualisation au plus une fois par heure, uniquement quand le widget Météo est
 activité en arrière-plan. La ville choisie et les dernières prévisions sont conservées sur le
 téléphone. **Désactiver et effacer** : Réglages > Météo > « Désactiver et effacer les données météo ».
 
+## Packs à télécharger (à votre demande uniquement)
+Réglages > Icônes > « Packs à télécharger ». Rien n'est téléchargé tant que vous n'appuyez pas sur
+« Afficher les packs disponibles ». L'application télécharge alors, en HTTPS, la liste puis le pack
+choisi depuis le dépôt public du projet sur GitHub (`raw.githubusercontent.com`), qui voit
+l'adresse IP de connexion. Aucune donnée personnelle n'est envoyée. Les packs installés sont
+conservés dans le dossier privé de l'application et se suppriment depuis l'écran Icônes.
+
 **Aucune sauvegarde automatique** : la sauvegarde cloud et le transfert d'appareil sont désactivés pour
 ces données (`allowBackup=false`, règles d'exclusion).
 
@@ -55,7 +63,7 @@ ces données (`allowBackup=false`, règles d'exclusion).
 |---|---|
 | `SET_WALLPAPER` | Appliquer le fond d'écran que vous choisissez |
 | `REQUEST_DELETE_PACKAGES` | Ouvrir la confirmation système de désinstallation quand vous la demandez |
-| `INTERNET` | Uniquement pour la météo facultative, si vous l'activez |
+| `INTERNET` | Uniquement pour la météo facultative (si vous l'activez) et les packs que vous demandez |
 
 L'application ne demande ni localisation, ni contacts, ni appareil photo, ni accès à
 toutes les applications (`QUERY_ALL_PACKAGES`), ni service d'accessibilité. La visibilité des

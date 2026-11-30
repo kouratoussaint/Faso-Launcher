@@ -7,6 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.fasolauncher.app.R
+import org.fasolauncher.app.core.net.NetworkException
 
 /*
  * Météo facultative (lot V2) — fournisseur Open-Meteo (https://open-meteo.com) :
@@ -74,10 +75,6 @@ object WeatherCodes {
     }
 }
 
-class WeatherException(val reason: Reason, val httpCode: Int? = null) : Exception(if (httpCode != null) "${reason.name} (HTTP $httpCode)" else reason.name) {
-    enum class Reason { NETWORK, SERVICE, INVALID_RESPONSE }
-}
-
 object OpenMeteo {
     const val GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
     const val FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
@@ -103,7 +100,7 @@ object OpenMeteo {
         val response = try {
             json.decodeFromString(GeoResponse.serializer(), body)
         } catch (_: Exception) {
-            throw WeatherException(WeatherException.Reason.INVALID_RESPONSE)
+            throw NetworkException(NetworkException.Reason.INVALID_RESPONSE)
         }
         return response.results.orEmpty()
             .filter { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 && it.name.isNotBlank() }
@@ -114,10 +111,10 @@ object OpenMeteo {
         val r = try {
             json.decodeFromString(ForecastResponse.serializer(), body)
         } catch (_: Exception) {
-            throw WeatherException(WeatherException.Reason.INVALID_RESPONSE)
+            throw NetworkException(NetworkException.Reason.INVALID_RESPONSE)
         }
-        val current = r.current ?: throw WeatherException(WeatherException.Reason.INVALID_RESPONSE)
-        val temperature = current.temperature ?: throw WeatherException(WeatherException.Reason.INVALID_RESPONSE)
+        val current = r.current ?: throw NetworkException(NetworkException.Reason.INVALID_RESPONSE)
+        val temperature = current.temperature ?: throw NetworkException(NetworkException.Reason.INVALID_RESPONSE)
         val d = r.daily
         val days = if (d == null) {
             emptyList()

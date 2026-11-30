@@ -32,9 +32,10 @@ GPL-3.0 ; les polices sous OFL 1.1 peuvent être distribuées avec lui en gardan
 Aucune bibliothèque de publicité, d'analyse d'audience, de rapport de plantage ou de réseau
 (la météo utilise `HttpsURLConnection` d'Android, sans dépendance ajoutée).
 
-## Service en ligne facultatif
+## Services en ligne facultatifs
 | Service | Usage | Conditions |
 |---|---|---|
+| GitHub (`raw.githubusercontent.com`, dépôt du projet) | Packs téléchargés à la demande | Contenu du dossier `packs/` sous la licence du dépôt (GPL-3.0-only) ; conditions d'utilisation de GitHub |
 | Open-Meteo (https://open-meteo.com) | Météo facultative, désactivée par défaut | API gratuite pour usage non commercial, sans clé, moins de 10 000 appels par jour ; données sous licence CC BY 4.0, attribution affichée dans Réglages > Météo et À propos |
 Les dépendances de test (JUnit EPL 1.0, Robolectric MIT, AndroidX Test Apache 2.0) ne sont pas
 livrées dans l'application.

@@ -19,9 +19,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import java.io.FileInputStream
 import kotlinx.coroutines.runBlocking
-import org.fasolauncher.app.core.weather.HttpsGet
+import org.fasolauncher.app.core.net.HttpsGet
+import org.fasolauncher.app.core.net.NetworkException
 import org.fasolauncher.app.core.weather.OpenMeteo
-import org.fasolauncher.app.core.weather.WeatherException
 import org.fasolauncher.app.feature.home.HomeActivity
 import org.fasolauncher.app.feature.settings.Screen
 import org.fasolauncher.app.feature.settings.SettingsActivity
@@ -74,9 +74,9 @@ class WeatherFlowTest {
         val t = Thread {
             reachable = try {
                 OpenMeteo.parseCities(HttpsGet("FasoLauncher-test").get(OpenMeteo.searchUrl("Ouagadougou"))).isNotEmpty()
-            } catch (e: WeatherException) {
+            } catch (e: NetworkException) {
                 // Une réponse illisible est un défaut de l'intégration, pas du réseau : échec.
-                assertFalse("Réponse Open-Meteo illisible", e.reason == WeatherException.Reason.INVALID_RESPONSE)
+                assertFalse("Réponse Open-Meteo illisible", e.reason == NetworkException.Reason.INVALID_RESPONSE)
                 false
             }
         }
@@ -120,7 +120,7 @@ class WeatherFlowTest {
             if (st.snapshot == null) {
                 // Indisponibilité du service gratuit (souvent HTTP 429 ou 5xx pour les adresses de CI
                 // partagées) : test ignoré avec le code reçu. Une réponse illisible reste un échec.
-                assertFalse("Réponse de prévision illisible", st.lastError == WeatherException.Reason.INVALID_RESPONSE)
+                assertFalse("Réponse de prévision illisible", st.lastError == NetworkException.Reason.INVALID_RESPONSE)
                 assumeTrue("Prévisions Open-Meteo indisponibles : ${forecastDiagnostic(st.city!!)}", false)
             }
             rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("weather_current")).fetchSemanticsNodes().isNotEmpty() }
@@ -156,7 +156,7 @@ class WeatherFlowTest {
             result = try {
                 HttpsGet("FasoLauncher-test").get(OpenMeteo.forecastUrl(city))
                 "réponse 200 à la nouvelle tentative"
-            } catch (e: WeatherException) {
+            } catch (e: NetworkException) {
                 e.message.orEmpty()
             }
         }

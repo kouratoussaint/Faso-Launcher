@@ -9,9 +9,6 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,55 +19,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-
-/** Accès réseau minimal : HTTPS uniquement, délais courts, taille de réponse bornée, aucun cookie. */
-fun interface HttpGet {
-    /** Corps de la réponse 200 ; lève [WeatherException] sinon. */
-    fun get(url: String): String
-}
-
-class HttpsGet(private val userAgent: String) : HttpGet {
-    override fun get(url: String): String {
-        require(url.startsWith("https://")) { "HTTPS obligatoire" }
-        val connection = try {
-            URL(url).openConnection() as HttpsURLConnection
-        } catch (_: IOException) {
-            throw WeatherException(WeatherException.Reason.NETWORK)
-        }
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.useCaches = false
-            connection.instanceFollowRedirects = false
-            connection.setRequestProperty("User-Agent", userAgent)
-            connection.setRequestProperty("Accept", "application/json")
-            val code = connection.responseCode
-            if (code != HttpURLConnection.HTTP_OK) throw WeatherException(WeatherException.Reason.SERVICE, code)
-            return connection.inputStream.use { input ->
-                val out = java.io.ByteArrayOutputStream()
-                val buffer = ByteArray(8 * 1024)
-                while (true) {
-                    val n = input.read(buffer)
-                    if (n < 0) break
-                    out.write(buffer, 0, n)
-                    if (out.size() > MAX_BYTES) throw WeatherException(WeatherException.Reason.INVALID_RESPONSE)
-                }
-                out.toString(Charsets.UTF_8.name())
-            }
-        } catch (e: WeatherException) {
-            throw e
-        } catch (_: IOException) {
-            throw WeatherException(WeatherException.Reason.NETWORK)
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private companion object {
-        const val TIMEOUT_MS = 10_000
-        const val MAX_BYTES = 256 * 1024
-    }
-}
+import org.fasolauncher.app.core.net.HttpGet
+import org.fasolauncher.app.core.net.HttpsGet
+import org.fasolauncher.app.core.net.NetworkException
 
 /** État affiché par le widget et l'écran de réglages. */
 data class WeatherState(
@@ -78,7 +29,7 @@ data class WeatherState(
     val city: WeatherCity? = null,
     val snapshot: WeatherSnapshot? = null,
     val refreshing: Boolean = false,
-    val lastError: WeatherException.Reason? = null,
+    val lastError: NetworkException.Reason? = null,
 )
 
 private val Context.weatherStore: DataStore<Preferences> by preferencesDataStore(name = "weather")
@@ -103,7 +54,7 @@ class WeatherRepository(
 
     private val json = Json { ignoreUnknownKeys = true }
     private val mutex = Mutex()
-    private val transient = MutableStateFlow(false to (null as WeatherException.Reason?))
+    private val transient = MutableStateFlow(false to (null as NetworkException.Reason?))
 
     val state: Flow<WeatherState> = store.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
@@ -166,7 +117,7 @@ class WeatherRepository(
                 val result = OpenMeteo.parseForecast(body, city, clock())
                 store.edit { it[Keys.snapshot] = json.encodeToString(WeatherSnapshot.serializer(), result) }
                 transient.value = false to null
-            } catch (e: WeatherException) {
+            } catch (e: NetworkException) {
                 transient.value = false to e.reason
             }
         }

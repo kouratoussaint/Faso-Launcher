@@ -1,0 +1,15 @@
+{
+  "format": "faso-launcher-pack",
+  "schemaVersion": 1,
+  "type": "icons",
+  "id": "dl_karite",
+  "name": "Karité",
+  "description": "Crème de karité et brun, tout en douceur.",
+  "version": 1,
+  "author": "FasoSoft",
+  "license": "GPL-3.0-only",
+  "backgroundTop": "#F7EEDF",
+  "backgroundBottom": "#E6D3B3",
+  "border": "#8A5A34",
+  "glyph": "#5A3A22"
+}

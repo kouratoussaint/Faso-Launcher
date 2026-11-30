@@ -68,9 +68,9 @@ import org.fasolauncher.app.core.designsystem.SearchField
 import org.fasolauncher.app.core.designsystem.SecondaryButton
 import org.fasolauncher.app.core.designsystem.SectionTitle
 import org.fasolauncher.app.core.designsystem.SpaceGrotesk
+import org.fasolauncher.app.core.net.NetworkException
 import org.fasolauncher.app.core.weather.WeatherCity
 import org.fasolauncher.app.core.weather.WeatherCodes
-import org.fasolauncher.app.core.weather.WeatherException
 import org.fasolauncher.app.core.weather.WeatherKind
 import org.fasolauncher.app.core.weather.WeatherRepository
 import org.fasolauncher.app.core.weather.WeatherState
@@ -87,11 +87,11 @@ fun weatherIcon(code: Int, isDay: Boolean): ImageVector = when (WeatherCodes.kin
 }
 
 @Composable
-private fun errorText(reason: WeatherException.Reason): String = stringResource(
+private fun errorText(reason: NetworkException.Reason): String = stringResource(
     when (reason) {
-        WeatherException.Reason.NETWORK -> R.string.weather_error_network
-        WeatherException.Reason.SERVICE -> R.string.weather_error_service
-        WeatherException.Reason.INVALID_RESPONSE -> R.string.weather_error_invalid
+        NetworkException.Reason.NETWORK -> R.string.weather_error_network
+        NetworkException.Reason.SERVICE -> R.string.weather_error_service
+        NetworkException.Reason.INVALID_RESPONSE -> R.string.weather_error_invalid
     },
 )
 
@@ -207,7 +207,7 @@ fun WeatherSettingsScreen(onBack: () -> Unit, onMessage: (Int) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<WeatherCity>?>(null) }
     var searching by remember { mutableStateOf(false) }
-    var searchError by remember { mutableStateOf<WeatherException.Reason?>(null) }
+    var searchError by remember { mutableStateOf<NetworkException.Reason?>(null) }
 
     fun search() {
         if (query.trim().length < 2 || searching) return
@@ -216,7 +216,7 @@ fun WeatherSettingsScreen(onBack: () -> Unit, onMessage: (Int) -> Unit) {
         scope.launch {
             results = try {
                 c.weather.search(query)
-            } catch (e: WeatherException) {
+            } catch (e: NetworkException) {
                 searchError = e.reason
                 null
             }

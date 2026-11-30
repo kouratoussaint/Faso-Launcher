@@ -76,6 +76,9 @@ jobs:
           ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleBenchmark
       - name: Run instrumented tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          # Commit dont les fichiers packs/ sont téléchargés par PacksFlowTest (ceux de la PR testée).
+          PACKS_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
@@ -83,7 +86,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=org.fasolauncher.app.ModifieReglagesGlobaux || echo failed > tests_failed.txt
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=org.fasolauncher.app.ModifieReglagesGlobaux -Pandroid.testInstrumentationRunnerArguments.packsRef=$PACKS_REF || echo failed > tests_failed.txt
             mkdir -p test-results && cp -r app/build/outputs/androidTest-results/connected test-results/principaux || true
             ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.annotation=org.fasolauncher.app.ModifieReglagesGlobaux || echo failed > tests_failed.txt
             cp -r app/build/outputs/androidTest-results/connected test-results/reglages-globaux || true

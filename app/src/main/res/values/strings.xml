@@ -342,6 +342,29 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Packs téléchargeables (lot V2) -->
+    <string name="packs_title">Packs à télécharger</string>
+    <string name="packs_subtitle">Nouveaux packs d’icônes, facultatifs</string>
+    <string name="packs_explain">Les packs sont de simples fichiers de couleurs, publiés et relus dans le dépôt public de Faso Launcher sur GitHub. Aucun code n’est téléchargé. Chaque fichier est vérifié (empreinte, format, lisibilité) avant installation.</string>
+    <string name="packs_privacy">Rien n’est téléchargé tant que vous n’appuyez pas sur le bouton ci-dessous. La connexion se fait en HTTPS vers raw.githubusercontent.com (GitHub), qui voit l’adresse IP de connexion ; aucune donnée personnelle n’est envoyée.</string>
+    <string name="packs_load">Afficher les packs disponibles</string>
+    <string name="packs_loading">Chargement…</string>
+    <string name="packs_empty">Aucun pack disponible pour le moment.</string>
+    <string name="packs_install">Installer</string>
+    <string name="packs_update">Mettre à jour</string>
+    <string name="packs_apply">Utiliser ce pack</string>
+    <string name="packs_in_use">Pack utilisé</string>
+    <string name="packs_by">%1$s · version %2$d · licence %3$s</string>
+    <string name="packs_installed_msg">Pack « %1$s » installé.</string>
+    <string name="packs_removed">Pack supprimé.</string>
+    <string name="packs_remove">Supprimer le pack « %1$s »</string>
+    <string name="packs_downloaded_label">Téléchargé</string>
+    <string name="packs_error_network">Pas de connexion Internet.</string>
+    <string name="packs_error_service">Service de packs indisponible pour le moment.</string>
+    <string name="packs_error_invalid">Pack refusé : fichier non conforme.</string>
+    <string name="packs_error_integrity">Pack refusé : le fichier ne correspond pas à l’empreinte publiée.</string>
+    <string name="packs_error_contrast">Pack refusé : couleurs trop peu lisibles.</string>
+
     <!-- Sauvegarde locale (lot V2) -->
     <string name="backup_export_title">Sauvegarder l’accueil</string>
     <string name="backup_export_body">Disposition, réglages et favoris, dans le fichier de votre choix</string>
