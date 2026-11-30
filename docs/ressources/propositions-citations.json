@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "note": "PROPOSITIONS NON PUBLIÉES (reviewState=draft). À valider par le propriétaire avant tout passage en « verified » et copie dans app/src/main/assets/catalog/catalog.json.",
+  "quotes": [
+    {
+      "id": "it-2023-07-28-revolte",
+      "text": "L’esclave qui n’est pas capable d’assumer sa révolte ne mérite pas que l’on s’apitoie sur son sort.",
+      "creator": "Capitaine Ibrahim Traoré (citant « nos devanciers »)",
+      "title": "Discours au 2e sommet Russie-Afrique, Saint-Pétersbourg",
+      "sourceUrl": "https://www.wakatsera.com/2e-sommet-russie-afrique-les-verites-du-capitaine-ibrahim-traore/",
+      "date": "2023-07-28",
+      "context": "Maxime que le capitaine présente comme un enseignement de « nos devanciers », et non comme sa propre formule.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Texte publié par la Présidence du Faso le 28/07/2023, repris par Wakat Séra",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2023-07-28-hommage",
+      "text": "Nous devons rendre hommage à nos peuples, à nos peuples qui se battent.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours au 2e sommet Russie-Afrique, Saint-Pétersbourg",
+      "sourceUrl": "https://www.wakatsera.com/2e-sommet-russie-afrique-les-verites-du-capitaine-ibrahim-traore/",
+      "date": "2023-07-28",
+      "context": "Conclusion du discours.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Texte publié par la Présidence du Faso le 28/07/2023, repris par Wakat Séra",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2023-07-28-gloire",
+      "text": "Gloire à nos peuples, dignité à nos peuples, victoire à nos peuples.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours au 2e sommet Russie-Afrique, Saint-Pétersbourg",
+      "sourceUrl": "https://www.afrique-sur7.fr/494146-depuis-la-russie-ibrahim-traore-attaque-les-presidents-marionnettes",
+      "date": "2023-07-28",
+      "context": "Derniers mots du discours.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Discours intégral publié par Afrique-sur7 ; « Gloire à nos peuples » confirmé par Wakat Séra",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-07-06-chaine",
+      "text": "Nous sommes venus briser la chaîne, et c’est inconcevable pour eux.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours d'ouverture du 1er sommet des chefs d'État de l'AES, Niamey",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2024/07/Discours.pdf",
+      "date": "2024-07-06",
+      "context": "Sur la dépendance des États du Sahel ; retranscription officielle d'un discours oral.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription)",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-07-06-unis",
+      "text": "Soyez unis et solidaires, peuples de l’AES !",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours d'ouverture du 1er sommet des chefs d'État de l'AES, Niamey",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2024/07/Discours.pdf",
+      "date": "2024-07-06",
+      "context": "Appel final aux peuples du Burkina Faso, du Mali et du Niger.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription)",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-07-06-sang",
+      "text": "Nous avons le même sang qui coule dans nos veines.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours d'ouverture du 1er sommet des chefs d'État de l'AES, Niamey",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2024/07/Discours.pdf",
+      "date": "2024-07-06",
+      "context": "Sur la fraternité entre les peuples de l'AES.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription)",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-12-10-abdiquer",
+      "text": "Le Burkina Faso n’abdiquera jamais.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille du 64e anniversaire de l'indépendance",
+      "sourceUrl": "https://www.sidwaya.info/11-decembre-2024-le-burkina-faso-nabdiquera-jamais-le-capitaine-ibrahim-traore-president-du-faso/",
+      "date": "2024-12-10",
+      "context": "Message télévisé prononcé le 10 décembre 2024.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya, quotidien public",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-12-10-epreuves",
+      "text": "Camarades, les épreuves définissent les peuples.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille du 64e anniversaire de l'indépendance",
+      "sourceUrl": "https://www.sidwaya.info/11-decembre-2024-le-burkina-faso-nabdiquera-jamais-le-capitaine-ibrahim-traore-president-du-faso/",
+      "date": "2024-12-10",
+      "context": "Message télévisé prononcé le 10 décembre 2024.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya, quotidien public",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-12-10-richesses",
+      "text": "Nous sommes victimes de nos richesses.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille du 64e anniversaire de l'indépendance",
+      "sourceUrl": "https://www.sidwaya.info/11-decembre-2024-le-burkina-faso-nabdiquera-jamais-le-capitaine-ibrahim-traore-president-du-faso/",
+      "date": "2024-12-10",
+      "context": "Sur les causes de l'insécurité.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya ; aussi titre de Burkina 24",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-03-desordre",
+      "text": "Rien de solide ne peut se construire dans le désordre.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message de lancement des Journées nationales d'engagement patriotique et de participation citoyenne (2e édition)",
+      "sourceUrl": "https://lefaso.net/IMG/pdf/message_du_pf_jeppc_25-03-2025_version_finale-15h30.pdf",
+      "date": "2025-03",
+      "context": "Thème de l'édition : « Pour l’ordre et la discipline : je m’engage ».",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié en PDF par Lefaso.net",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-11-modele",
+      "text": "Le Burkina Faso doit être un modèle pour inspirer d’autres peuples.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille de la Fête nationale",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2025/12/MESSAGE-DU-CHEF-DE-LETAT-DU-11-DECEMBRE-2025.pdf",
+      "date": "2025-12-11",
+      "context": "Retranscription officielle d'un message oral.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription)",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-11-reussir",
+      "text": "Nous sommes observés ; les gens nous suivent et nous n’avons pas le choix que de réussir.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille de la Fête nationale",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2025/12/MESSAGE-DU-CHEF-DE-LETAT-DU-11-DECEMBRE-2025.pdf",
+      "date": "2025-12-11",
+      "context": "Retranscription officielle d'un message oral.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription)",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-11-souverainete",
+      "text": "La souveraineté n’est pas qu’un mot, c’est un ensemble.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille de la Fête nationale",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2025/12/MESSAGE-DU-CHEF-DE-LETAT-DU-11-DECEMBRE-2025.pdf",
+      "date": "2025-12-11",
+      "context": "Retranscription officielle d'un message oral.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription)",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-23-affirmer",
+      "text": "Nous allons vaincre le terrorisme. Nous allons nous développer et nous allons nous affirmer.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message au peuple de l'AES, 2e session du Collège des chefs d'État de la Confédération AES, Bamako",
+      "sourceUrl": "https://www.sidwaya.info/le-president-du-faso-au-peuple-de-laes-nous-allons-nous-developper-et-nous-affirmer/",
+      "date": "2025-12-23",
+      "context": "Message prononcé à Bamako.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya, quotidien public",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-23-manipulation",
+      "text": "Aucune manipulation ne peut nous amener à haïr d’autres personnes.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message au peuple de l'AES, 2e session du Collège des chefs d'État de la Confédération AES, Bamako",
+      "sourceUrl": "https://www.sidwaya.info/le-president-du-faso-au-peuple-de-laes-nous-allons-nous-developper-et-nous-affirmer/",
+      "date": "2025-12-23",
+      "context": "Appel à l'unité et au refus de la haine.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya, quotidien public",
+      "reviewState": "draft",
+      "tags": [
+        "discours"
+      ]
+    }
+  ],
+  "wallpapers": [],
+  "collections": []
+}
