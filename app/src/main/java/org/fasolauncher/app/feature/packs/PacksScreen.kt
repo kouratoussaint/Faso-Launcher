@@ -174,12 +174,13 @@ fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: (
                                 icon = FasoIcons.Download,
                                 modifier = Modifier.fillMaxWidth().testTag("pack_install_${entry.id}"),
                             )
-                            isWallpapers -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // Boutons empilés : libellés entiers sur petit écran et en grande police.
+                            isWallpapers -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SecondaryButton(
                                     stringResource(R.string.packs_open_gallery),
                                     onClick = onOpenGallery,
                                     icon = FasoIcons.Image,
-                                    modifier = Modifier.weight(1f).testTag("pack_gallery_${entry.id}"),
+                                    modifier = Modifier.fillMaxWidth().testTag("pack_gallery_${entry.id}"),
                                 )
                                 SecondaryButton(
                                     stringResource(R.string.packs_delete),
@@ -190,7 +191,7 @@ fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: (
                                         }
                                     },
                                     icon = FasoIcons.Trash,
-                                    modifier = Modifier.weight(1f).testTag("pack_remove_${entry.id}"),
+                                    modifier = Modifier.fillMaxWidth().testTag("pack_remove_${entry.id}"),
                                 )
                             }
                             settings.iconPackId == entry.id -> Text(stringResource(R.string.packs_in_use), color = p.accent, modifier = Modifier.testTag("pack_in_use_${entry.id}"))
