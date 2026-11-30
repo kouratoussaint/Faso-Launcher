@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -197,7 +198,8 @@ private fun ColorEditor(color: Int, presets: List<Int>, tag: String, onChange: (
         hsv = floatArrayOf(h, s, v)
         onChange(fromHsv(hsv))
     }
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Pastilles sur plusieurs lignes : toutes visibles, même sur un écran étroit.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         presets.forEachIndexed { i, c ->
             val selected = ThemeDerivation.opaque(c) == ThemeDerivation.opaque(color)
             val label = stringResource(R.string.theme_swatch, hex(c))
