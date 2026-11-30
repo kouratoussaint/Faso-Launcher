@@ -1,0 +1,15 @@
+{
+  "format": "faso-launcher-pack",
+  "schemaVersion": 1,
+  "type": "icons",
+  "id": "dl_sahel",
+  "name": "Sahel",
+  "description": "Sable et ocre du Sahel, glyphes brun profond.",
+  "version": 1,
+  "author": "FasoSoft",
+  "license": "GPL-3.0-only",
+  "backgroundTop": "#E3B36F",
+  "backgroundBottom": "#C98D45",
+  "border": "#FFF3DC",
+  "glyph": "#3B1F0A"
+}

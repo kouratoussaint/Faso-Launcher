@@ -12,5 +12,6 @@ class FasoApp : Application() {
         container = AppContainer(this)
         container.startPackageCleanup()
         container.startIconResolver()
+        container.loadInstalledPacks()
     }
 }

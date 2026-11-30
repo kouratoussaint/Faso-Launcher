@@ -292,3 +292,14 @@ quand le widget est visible ; cache, erreurs affichées, effacement complet ; au
 **Limites** : pas d'alertes météo ; un seul lieu ; la ville n'est pas incluse dans la sauvegarde ;
 la qualité des prévisions dépend d'Open-Meteo, sans garantie de service sur l'offre gratuite.
 
+## Lot V2 — Packs téléchargeables (branche `feature/v2-packs`)
+**Livré** (ADR 0009) : écran Réglages > Icônes > « Packs à télécharger » ; packs de données (couleurs)
+publiés dans `packs/` du dépôt, vérifiés par empreinte SHA-256, format et contraste ; installation,
+mise à jour, application et suppression ; 3 packs originaux (Sahel, Karité, Nuit étoilée) ; aucune
+requête sans action de l'utilisateur ; politique de confidentialité, fiche Play et licences mises à jour.
+
+**Vérification locale** : lint sans erreur, 97 tests unitaires réussis dont `PacksTest` (7).
+`PacksFlowTest` exécuté par la CI sur émulateurs (téléchargement réel au commit de la PR).
+
+**Limites** : packs d'icônes uniquement ; dépendance à la disponibilité de GitHub.
+

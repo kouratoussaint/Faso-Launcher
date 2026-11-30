@@ -1,6 +1,8 @@
 package org.fasolauncher.app.core.icons
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import org.fasolauncher.app.R
 import org.fasolauncher.app.core.designsystem.FasoTokens
 
@@ -10,15 +12,20 @@ enum class GlyphKind { PHONE, MESSAGES, CAMERA, BROWSER, SETTINGS, GALLERY, CONT
 /**
  * Pack d'icônes : fond, liseré et couleur de glyphe (valeurs ARGB testables). Les applications non
  * couvertes par un glyphe affichent leur icône native dans le cadre du pack.
+ *
+ * Les packs intégrés ont des noms traduits ([nameRes]) ; les packs téléchargés (données seulement,
+ * jamais de code) apportent leur [name] et leur [description].
  */
 data class IconPack(
     val id: String,
-    @StringRes val nameRes: Int,
-    @StringRes val descriptionRes: Int,
+    @StringRes val nameRes: Int = 0,
+    @StringRes val descriptionRes: Int = 0,
     val backgroundTop: Int,
     val backgroundBottom: Int,
     val border: Int,
     val glyph: Int,
+    val name: String? = null,
+    val description: String? = null,
 )
 
 /** Forme des icônes. */
@@ -60,5 +67,10 @@ object IconPacks {
 
     val ALL = listOf(ORIGINAL, PRESTIGE, EMERAUDE, IVOIRE, ROUGE)
 
-    fun byId(id: String?): IconPack? = ALL.firstOrNull { it.id == id }
+    /** Packs téléchargés et installés, observés par l'interface (état Compose). */
+    val downloaded: SnapshotStateMap<String, IconPack> = mutableStateMapOf()
+
+    fun installed(): List<IconPack> = downloaded.values.sortedBy { it.name.orEmpty().lowercase() }
+
+    fun byId(id: String?): IconPack? = ALL.firstOrNull { it.id == id } ?: id?.let { downloaded[it] }
 }

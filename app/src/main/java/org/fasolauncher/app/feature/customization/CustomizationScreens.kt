@@ -240,7 +240,13 @@ interface IconActions {
 
 /** F10 — Packs d'icônes (5 packs + icônes du système), forme, taille, étiquettes. */
 @Composable
-fun IconsScreen(settings: LauncherSettings, actions: IconActions, onBack: () -> Unit) {
+fun IconsScreen(
+    settings: LauncherSettings,
+    actions: IconActions,
+    onBack: () -> Unit,
+    onDownloadPacks: () -> Unit = {},
+    onRemovePack: (String) -> Unit = {},
+) {
     val p = LocalFasoPalette.current
     val shape = IconShape.byId(settings.iconShape)
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("icons_screen")) {
@@ -258,6 +264,23 @@ fun IconsScreen(settings: LauncherSettings, actions: IconActions, onBack: () -> 
                     PACK_SAMPLE.forEach { g -> PackGlyphIcon(pack, shape, g, 36.dp) }
                 }
             }
+            IconPacks.installed().forEach { pack ->
+                PackRow(
+                    name = pack.name.orEmpty(),
+                    description = stringResource(R.string.packs_downloaded_label) + " — " + pack.description.orEmpty(),
+                    active = settings.iconPackId == pack.id,
+                    tag = "pack_${pack.id}",
+                    onClick = { actions.setPack(pack.id) },
+                ) {
+                    PACK_SAMPLE.forEach { g -> PackGlyphIcon(pack, shape, g, 36.dp) }
+                }
+                SecondaryButton(
+                    stringResource(R.string.packs_remove, pack.name.orEmpty()),
+                    onClick = { onRemovePack(pack.id) },
+                    icon = FasoIcons.Trash,
+                    modifier = Modifier.fillMaxWidth().testTag("remove_${pack.id}"),
+                )
+            }
             PackRow(
                 name = stringResource(R.string.pack_system),
                 description = stringResource(R.string.pack_system_desc),
@@ -266,6 +289,12 @@ fun IconsScreen(settings: LauncherSettings, actions: IconActions, onBack: () -> 
                 onClick = { actions.setPack(IconPacks.SYSTEM) },
             ) {}
             Text(stringResource(R.string.icons_fallback_note), style = MaterialTheme.typography.bodySmall, color = p.onSurfaceMuted)
+            SecondaryButton(
+                stringResource(R.string.packs_title),
+                onClick = onDownloadPacks,
+                icon = FasoIcons.Download,
+                modifier = Modifier.fillMaxWidth().testTag("open_packs"),
+            )
 
             SectionTitle(stringResource(R.string.icons_shape))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

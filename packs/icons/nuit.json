@@ -1,0 +1,15 @@
+{
+  "format": "faso-launcher-pack",
+  "schemaVersion": 1,
+  "type": "icons",
+  "id": "dl_nuit",
+  "name": "Nuit étoilée",
+  "description": "Bleu nuit et or, pour un accueil sombre et élégant.",
+  "version": 1,
+  "author": "FasoSoft",
+  "license": "GPL-3.0-only",
+  "backgroundTop": "#1F3057",
+  "backgroundBottom": "#0E1730",
+  "border": "#E8B931",
+  "glyph": "#F2D27A"
+}

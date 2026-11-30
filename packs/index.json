@@ -1,0 +1,42 @@
+{
+  "format": "faso-launcher-packs",
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "id": "dl_karite",
+      "type": "icons",
+      "name": "Karité",
+      "description": "Crème de karité et brun, tout en douceur.",
+      "version": 1,
+      "file": "icons/karite.json",
+      "sha256": "172ab74a34d06fa264f81a64f75e19d23d282e6c05ca393fc018a74346736f0b",
+      "size": 361,
+      "author": "FasoSoft",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "dl_nuit",
+      "type": "icons",
+      "name": "Nuit étoilée",
+      "description": "Bleu nuit et or, pour un accueil sombre et élégant.",
+      "version": 1,
+      "file": "icons/nuit.json",
+      "sha256": "5d71d19c4f81a7593fb1896dbc00272df07bff5e27d495755e6a6a178a82fa76",
+      "size": 376,
+      "author": "FasoSoft",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "dl_sahel",
+      "type": "icons",
+      "name": "Sahel",
+      "description": "Sable et ocre du Sahel, glyphes brun profond.",
+      "version": 1,
+      "file": "icons/sahel.json",
+      "sha256": "51223a113fd39939d5cac8f9bf77dbce931983a58182853e58bda124a28b5ff1",
+      "size": 360,
+      "author": "FasoSoft",
+      "license": "GPL-3.0-only"
+    }
+  ]
+}

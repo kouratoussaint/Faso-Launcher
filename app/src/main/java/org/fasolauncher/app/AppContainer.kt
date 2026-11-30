@@ -16,6 +16,8 @@ import org.fasolauncher.app.core.data.FasoDatabase
 import org.fasolauncher.app.core.data.GridSpec
 import org.fasolauncher.app.core.data.HomeLayoutRepository
 import org.fasolauncher.app.core.icons.IconResolver
+import org.fasolauncher.app.core.net.HttpsGet
+import org.fasolauncher.app.core.packs.PackRepository
 import org.fasolauncher.app.core.prefs.SettingsRepository
 import org.fasolauncher.app.core.system.AppLauncher
 import org.fasolauncher.app.core.system.HomeRoleHelper
@@ -49,8 +51,10 @@ class AppContainer(context: Context) {
     val catalog by lazy { CatalogRepository(appContext, database.favoriteDao()) }
     val layout by lazy { HomeLayoutRepository(database) }
     val weather by lazy {
-        WeatherRepository(appContext, "FasoLauncher/${BuildConfig.VERSION_NAME} (+https://github.com/kouratoussaint/Faso-Launcher)")
+        WeatherRepository(appContext, userAgent)
     }
+    private val userAgent = "FasoLauncher/${BuildConfig.VERSION_NAME} (+https://github.com/kouratoussaint/Faso-Launcher)"
+    val packs by lazy { PackRepository(appContext.filesDir, HttpsGet(userAgent)) }
     val backup by lazy {
         BackupManager(appContext.contentResolver, settings, layout, database.favoriteDao(), apps, widgets, BuildConfig.VERSION_NAME)
     }
@@ -92,6 +96,11 @@ class AppContainer(context: Context) {
     }
 
     suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
+
+    /** Recharge les packs téléchargés (fichiers locaux, aucune requête réseau). */
+    fun loadInstalledPacks() {
+        appScope.launch { packs.loadInstalled() }
+    }
 
     /** Recalcule les glyphes des packs quand les applications changent. */
     fun startIconResolver() {
