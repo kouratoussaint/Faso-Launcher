@@ -16,7 +16,7 @@ class ThemeApplier(
     private val wallpapers: WallpaperService,
 ) {
     suspend fun apply(theme: ThemeSpec, withWallpaper: Boolean): Result<Unit> = runCatching {
-        if (withWallpaper) {
+        if (withWallpaper && theme.wallpaperId.isNotEmpty()) {
             val spec = WallpaperCatalog.byId(theme.wallpaperId) ?: error("Fond inconnu : ${theme.wallpaperId}")
             wallpapers.applyBuiltin(spec, WallpaperTarget.HOME)
         }

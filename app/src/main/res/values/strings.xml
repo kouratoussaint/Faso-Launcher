@@ -342,6 +342,38 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Éditeur de thèmes (lot V3) -->
+    <string name="theme_cat_custom">Mes thèmes</string>
+    <string name="theme_custom">Thème personnalisé</string>
+    <string name="theme_custom_desc">Vos couleurs, lisibilité vérifiée</string>
+    <string name="theme_create">Créer un thème</string>
+    <string name="theme_create_limit">Limite de %1$d thèmes personnalisés atteinte</string>
+    <string name="theme_edit">Modifier</string>
+    <string name="theme_editor_new">Nouveau thème</string>
+    <string name="theme_editor_edit">Modifier le thème</string>
+    <string name="theme_editor_subtitle">Le texte est toujours ajusté pour rester lisible</string>
+    <string name="theme_name">Nom du thème</string>
+    <string name="theme_name_default">Mon thème</string>
+    <string name="theme_bg">Couleur de fond</string>
+    <string name="theme_accent">Couleur d’accent</string>
+    <string name="theme_icons">Icônes</string>
+    <string name="theme_hue">Teinte</string>
+    <string name="theme_saturation">Saturation</string>
+    <string name="theme_brightness">Luminosité</string>
+    <string name="theme_swatch">Couleur %1$s</string>
+    <string name="theme_contrast_text">Lisibilité du texte : %1$s:1</string>
+    <string name="theme_contrast_accent">Contraste de l’accent : %1$s:1 (minimum 3:1)</string>
+    <string name="theme_accent_adjusted">L’accent choisi était trop peu visible sur ce fond : il a été ajusté pour atteindre 3:1.</string>
+    <string name="theme_preview_text">Texte secondaire</string>
+    <string name="theme_preview_button">Bouton</string>
+    <string name="theme_save">Enregistrer et appliquer</string>
+    <string name="theme_delete">Supprimer le thème</string>
+    <string name="theme_delete_title">Supprimer « %1$s » ?</string>
+    <string name="theme_delete_body">S’il est utilisé, le thème d’origine sera appliqué. Votre fond d’écran ne change pas.</string>
+    <string name="theme_custom_saved">Thème « %1$s » enregistré et appliqué.</string>
+    <string name="theme_custom_deleted">Thème supprimé.</string>
+    <string name="theme_custom_no_wallpaper">Ce thème conserve votre fond d’écran actuel.</string>
+
     <!-- Organisation des pages (lot V2) -->
     <string name="edit_pages">Organiser les pages</string>
     <string name="pages_title">Pages de l’accueil</string>

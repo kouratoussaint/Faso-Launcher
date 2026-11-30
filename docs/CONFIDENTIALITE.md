@@ -23,9 +23,10 @@ Burkina Faso ni à la Présidence.
 | Liste des applications lançables (nom, icône) | Afficher le tiroir, la recherche, l'accueil | Lue à la demande via le service système `LauncherApps`, gardée en mémoire | Tant que l'application tourne |
 | Disposition de l'accueil (pages, dock, dossiers, widgets) | Retrouver votre accueil | Base locale privée (Room) | Jusqu'à réinitialisation ou désinstallation |
 | Préférences (thème, grille, icônes, mode sombre…) | Appliquer vos réglages | Fichier local privé (DataStore) | Idem |
+| Thèmes personnalisés (nom, deux couleurs, pack d'icônes ; 12 au maximum) | Appliquer vos thèmes | Fichier local privé | Jusqu'à leur suppression ou la désinstallation |
 | Images importées comme fond d'écran (6 au maximum) | Les réappliquer | Dossier privé de l'application, copie redimensionnée | Jusqu'à leur suppression dans la galerie ou la désinstallation |
 | Favoris du catalogue (facultatif) | Retrouver vos citations favorites | Base locale privée | Jusqu'au retrait du favori ou la désinstallation |
-| Fichier de sauvegarde (facultatif) : disposition de l'accueil (identifiants des applications placées), réglages, favoris | Restaurer votre accueil, par exemple sur un nouveau téléphone | Uniquement à votre demande, dans le fichier et à l'emplacement que vous choisissez (sélecteur de documents d'Android) ; ni image, ni identifiant d'appareil, ni widget d'autres applications | Tant que vous conservez ce fichier ; Faso Launcher ne l'envoie nulle part |
+| Fichier de sauvegarde (facultatif) : disposition de l'accueil (identifiants des applications placées), réglages, favoris, thèmes personnalisés | Restaurer votre accueil, par exemple sur un nouveau téléphone | Uniquement à votre demande, dans le fichier et à l'emplacement que vous choisissez (sélecteur de documents d'Android) ; ni image, ni identifiant d'appareil, ni widget d'autres applications | Tant que vous conservez ce fichier ; Faso Launcher ne l'envoie nulle part |
 
 Les images sont choisies avec le sélecteur de photos du système : l'application n'a pas accès à
 l'ensemble de vos photos. Les widgets d'autres applications sont affichés par Android ; leur contenu

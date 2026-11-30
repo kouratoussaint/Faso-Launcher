@@ -58,6 +58,8 @@ import org.fasolauncher.app.core.designsystem.SecondaryButton
 import org.fasolauncher.app.core.icons.IconPacks
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.theme.CustomTheme
+import org.fasolauncher.app.core.theme.CustomThemeRegistry
 import org.fasolauncher.app.core.theme.ThemeCatalog
 import org.fasolauncher.app.core.theme.ThemeCategory
 import org.fasolauncher.app.core.theme.ThemeSpec
@@ -71,15 +73,19 @@ fun ThemesScreen(
     onPreview: (ThemeSpec) -> Unit,
     onApply: (ThemeSpec) -> Unit,
     onRevert: () -> Unit,
+    onCreate: () -> Unit = {},
+    onEdit: (String) -> Unit = {},
 ) {
     val p = LocalFasoPalette.current
     var filter by rememberSaveable { mutableStateOf<ThemeCategory?>(null) }
-    val themes = ThemeCatalog.ALL.filter { filter == null || it.category == filter }
+    val customCount = CustomThemeRegistry.themes.size
+    val themes = ThemeCatalog.all().filter { filter == null || it.category == filter }
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().testTag("themes")) {
         FasoTopBar(title = stringResource(R.string.themes_title), subtitle = stringResource(R.string.themes_subtitle))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FasoFilterChip(stringResource(R.string.theme_cat_all), filter == null, { filter = null })
-            ThemeCategory.entries.forEach { c -> FasoFilterChip(stringResource(c.nameRes), filter == c, { filter = c }) }
+            ThemeCategory.entries.filter { it != ThemeCategory.CUSTOM || customCount > 0 }
+                .forEach { c -> FasoFilterChip(stringResource(c.nameRes), filter == c, { filter = c }, Modifier.testTag("theme_filter_${c.name.lowercase()}")) }
         }
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -90,7 +96,7 @@ fun ThemesScreen(
             if (previous != null) {
                 item {
                     SecondaryButton(
-                        stringResource(R.string.theme_revert, stringResource(previous.nameRes)),
+                        stringResource(R.string.theme_revert, previous.label()),
                         onClick = onRevert,
                         icon = FasoIcons.Undo,
                         enabled = !busy,
@@ -98,15 +104,25 @@ fun ThemesScreen(
                     )
                 }
             }
+            item {
+                val full = customCount >= CustomTheme.MAX_THEMES
+                SecondaryButton(
+                    if (full) stringResource(R.string.theme_create_limit, CustomTheme.MAX_THEMES) else stringResource(R.string.theme_create),
+                    onClick = onCreate,
+                    icon = FasoIcons.Plus,
+                    enabled = !busy && !full,
+                    modifier = Modifier.fillMaxWidth().testTag("theme_create"),
+                )
+            }
             items(themes, key = { it.id }) { theme ->
-                ThemeCard(theme, active = theme.id == settings.themeId, busy = busy, shape = IconShape.byId(settings.iconShape), onPreview = { onPreview(theme) }, onApply = { onApply(theme) })
+                ThemeCard(theme, active = theme.id == settings.themeId, busy = busy, shape = IconShape.byId(settings.iconShape), onPreview = { onPreview(theme) }, onApply = { onApply(theme) }, onEdit = { onEdit(theme.id) })
             }
         }
     }
 }
 
 @Composable
-private fun ThemeCard(theme: ThemeSpec, active: Boolean, busy: Boolean, shape: IconShape, onPreview: () -> Unit, onApply: () -> Unit) {
+private fun ThemeCard(theme: ThemeSpec, active: Boolean, busy: Boolean, shape: IconShape, onPreview: () -> Unit, onApply: () -> Unit, onEdit: () -> Unit) {
     val p = LocalFasoPalette.current
     Row(
         Modifier
@@ -118,15 +134,19 @@ private fun ThemeCard(theme: ThemeSpec, active: Boolean, busy: Boolean, shape: I
             .testTag("theme_${theme.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MiniHomePreview(
-            wallpaper = WallpaperRef.Builtin(theme.wallpaperId),
-            pack = IconPacks.byId(theme.iconPackId),
-            shape = shape,
-            modifier = Modifier.width(108.dp).aspectRatio(0.62f),
-        )
+        if (theme.isCustom) {
+            PalettePreview(theme.dark, theme.label(), Modifier.width(108.dp).aspectRatio(0.62f), corner = 16.dp)
+        } else {
+            MiniHomePreview(
+                wallpaper = WallpaperRef.Builtin(theme.wallpaperId),
+                pack = IconPacks.byId(theme.iconPackId),
+                shape = shape,
+                modifier = Modifier.width(108.dp).aspectRatio(0.62f),
+            )
+        }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(theme.nameRes), style = MaterialTheme.typography.titleMedium, color = p.onBackground)
+            Text(theme.label(), style = MaterialTheme.typography.titleMedium, color = p.onBackground)
             Text(stringResource(theme.descriptionRes), style = MaterialTheme.typography.bodySmall, color = p.onSurfaceMuted)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 theme.swatches.forEach { c ->
@@ -141,7 +161,11 @@ private fun ThemeCard(theme: ThemeSpec, active: Boolean, busy: Boolean, shape: I
                 }
             }
             // Boutons empilés : lisibles sur petit écran et avec une grande taille de police.
-            SecondaryButton(stringResource(R.string.theme_preview), onPreview, icon = FasoIcons.Eye, modifier = Modifier.fillMaxWidth().testTag("theme_preview_${theme.id}"))
+            if (theme.isCustom) {
+                SecondaryButton(stringResource(R.string.theme_edit), onEdit, icon = FasoIcons.Palette, modifier = Modifier.fillMaxWidth().testTag("theme_edit_${theme.id}"))
+            } else {
+                SecondaryButton(stringResource(R.string.theme_preview), onPreview, icon = FasoIcons.Eye, modifier = Modifier.fillMaxWidth().testTag("theme_preview_${theme.id}"))
+            }
             if (!active) {
                 PrimaryButton(stringResource(R.string.theme_apply), onApply, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("theme_apply_${theme.id}"))
             }
@@ -162,8 +186,13 @@ fun ThemePreviewScreen(
     var withWallpaper by rememberSaveable { mutableStateOf(true) }
     var confirm by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("theme_preview")) {
-        FasoTopBar(title = stringResource(theme.nameRes), subtitle = stringResource(theme.descriptionRes), onBack = onBack)
+        FasoTopBar(title = theme.label(), subtitle = stringResource(theme.descriptionRes), onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (theme.isCustom) {
+                PalettePreview(theme.dark, theme.label(), Modifier.fillMaxWidth(0.8f).aspectRatio(1.4f), corner = 28.dp)
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.theme_custom_no_wallpaper), style = MaterialTheme.typography.bodyMedium, color = p.onSurfaceMuted)
+            } else {
             MiniHomePreview(
                 wallpaper = WallpaperRef.Builtin(theme.wallpaperId),
                 pack = IconPacks.byId(theme.iconPackId),
@@ -184,6 +213,7 @@ fun ThemePreviewScreen(
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.theme_with_wallpaper), style = MaterialTheme.typography.bodyLarge, color = p.onBackground)
             }
+            }
         }
         Column(Modifier.padding(16.dp)) {
             if (theme.id == settings.themeId) {
@@ -195,14 +225,18 @@ fun ThemePreviewScreen(
     }
     if (confirm) {
         ConfirmDialog(
-            title = stringResource(R.string.theme_apply_confirm_title, stringResource(theme.nameRes)),
-            message = stringResource(if (withWallpaper) R.string.theme_apply_confirm_body_wallpaper else R.string.theme_apply_confirm_body),
+            title = stringResource(R.string.theme_apply_confirm_title, theme.label()),
+            message = stringResource(if (withWallpaper && !theme.isCustom) R.string.theme_apply_confirm_body_wallpaper else R.string.theme_apply_confirm_body),
             confirmLabel = stringResource(R.string.theme_apply),
             onConfirm = {
                 confirm = false
-                onApply(withWallpaper)
+                onApply(withWallpaper && !theme.isCustom)
             },
             onDismiss = { confirm = false },
         )
     }
 }
+
+/** Nom affiché d'un thème (nom choisi pour un thème personnalisé). */
+@Composable
+fun ThemeSpec.label(): String = customName ?: stringResource(nameRes)

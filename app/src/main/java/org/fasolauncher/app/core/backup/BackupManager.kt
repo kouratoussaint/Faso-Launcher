@@ -19,6 +19,9 @@ import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.prefs.SettingsRepository
+import org.fasolauncher.app.core.theme.CustomThemeRegistry
+import org.fasolauncher.app.core.theme.CustomThemeRepository
+import org.fasolauncher.app.core.theme.CustomThemeValidator
 import org.fasolauncher.app.core.theme.ThemeCatalog
 import org.fasolauncher.app.core.widgets.WidgetHostManager
 
@@ -34,12 +37,13 @@ class BackupManager(
     private val apps: AppsRepository,
     private val widgets: WidgetHostManager,
     private val appVersion: String,
+    private val customThemes: CustomThemeRepository,
 ) {
 
     private val ownSerial: Long get() = apps.serialOf(Process.myUserHandle())
 
     suspend fun export(uri: Uri): ExportResult = withContext(Dispatchers.IO) {
-        val result = BackupCodec.export(layout.snapshot(), settings.current(), favorites.ids(), appVersion, ownSerial)
+        val result = BackupCodec.export(layout.snapshot(), settings.current(), favorites.ids(), appVersion, ownSerial, CustomThemeRegistry.all())
         val bytes = BackupCodec.encode(result.file).toByteArray(Charsets.UTF_8)
         try {
             val stream = runCatching { resolver.openOutputStream(uri, "wt") }.getOrNull() ?: resolver.openOutputStream(uri)
@@ -65,7 +69,10 @@ class BackupManager(
         val plan = BackupCodec.plan(file, ::resolve, apps::labelOf)
         // Disposition d'abord (elle correspond déjà à la grille restaurée), puis réglages.
         layout.restore(plan).forEach(widgets::deleteId)
-        settings.restore(remapGestures(sanitize(file.settings)))
+        // Thèmes personnalisés avant les réglages : le thème actif restauré peut en faire partie.
+        val themes = CustomThemeValidator.sanitizeAll(file.customThemes) { IconPacks.byId(it) != null }
+        customThemes.merge(themes)
+        settings.restore(remapGestures(sanitize(file.settings, CustomThemeRegistry.themes.keys.toSet())))
         favorites.clear()
         file.favoriteQuotes.distinct().forEachIndexed { i, id ->
             favorites.add(FavoriteQuoteEntity(id.take(MAX_ID), System.currentTimeMillis() - i))
@@ -113,8 +120,8 @@ class BackupManager(
         const val MAX_ID = 100
 
         /** Identifiants inconnus de cette version remplacés par les valeurs par défaut. */
-        fun sanitize(s: BackupSettings) = s.copy(
-            themeId = s.themeId.takeIf { id -> ThemeCatalog.ALL.any { it.id == id } } ?: LauncherSettings.DEFAULT_THEME,
+        fun sanitize(s: BackupSettings, customThemeIds: Set<String>) = s.copy(
+            themeId = s.themeId.takeIf { id -> ThemeCatalog.ALL.any { it.id == id } || id in customThemeIds } ?: LauncherSettings.DEFAULT_THEME,
             iconPackId = s.iconPackId.takeIf { it == IconPacks.SYSTEM || IconPacks.byId(it) != null } ?: LauncherSettings.DEFAULT_ICON_PACK,
             iconShape = IconShape.byId(s.iconShape).id,
         )

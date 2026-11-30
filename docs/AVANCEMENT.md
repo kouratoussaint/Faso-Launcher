@@ -346,3 +346,14 @@ page non vide (rien n'est désinstallé, widgets libérés).
 principale n'est pas exportée dans la sauvegarde (elle redevient la première après restauration).
 
 Le lot V2 hors ligne (gestes, rotation des fonds, organisation des pages) est ainsi complet.
+
+## Lot V3 — Éditeur de thèmes (branche `feature/v3-editeur-themes`)
+**Livré** (ADR 0014) : création, modification et suppression de thèmes personnalisés (nom, fond,
+accent, pack d'icônes) ; aperçu en direct ; lisibilité garantie par dérivation (texte ≥ 4,5:1, accent
+≥ 3:1 ajusté automatiquement) ; thèmes inclus dans la sauvegarde ; filtre « Mes thèmes ».
+
+**Vérification locale** : lint sans avertissement, 112 tests unitaires réussis dont `CustomThemesTest`
+(5) et le nouveau test de `BackupCodecTest`. `CustomThemeFlowTest` exécuté par la CI sur émulateurs.
+
+**Limites** : pas de choix de police ni de forme par thème (réglages séparés existants) ; pas de
+partage d'un thème seul (il voyage dans la sauvegarde) ; la palette ne bascule pas en mode clair/sombre.

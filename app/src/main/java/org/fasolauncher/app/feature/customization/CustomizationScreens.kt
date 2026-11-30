@@ -155,14 +155,14 @@ fun CustomizationDashboard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MiniHomePreview(
-                    wallpaper = lastWallpaper ?: WallpaperRef.Builtin(theme.wallpaperId),
+                    wallpaper = lastWallpaper ?: theme.wallpaperId.takeIf { it.isNotEmpty() }?.let { WallpaperRef.Builtin(it) },
                     pack = IconPacks.byId(settings.iconPackId),
                     shape = IconShape.byId(settings.iconShape),
                     modifier = Modifier.width(110.dp).aspectRatio(0.6f),
                 )
                 Spacer(Modifier.width(14.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.dashboard_current_theme, stringResource(theme.nameRes)), style = MaterialTheme.typography.titleSmall, color = p.onBackground)
+                    Text(stringResource(R.string.dashboard_current_theme, theme.label()), style = MaterialTheme.typography.titleSmall, color = p.onBackground)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("dashboard_status")) {
                         Icon(if (isDefault) FasoIcons.Check else FasoIcons.Info, null, tint = if (isDefault) p.secondary else p.accent, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
