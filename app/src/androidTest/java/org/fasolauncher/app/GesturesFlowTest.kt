@@ -54,7 +54,9 @@ class GesturesFlowTest {
     }
 
     @After
-    fun tearDown() = runBlocking { c.resetHome() }
+    fun tearDown() {
+        runBlocking { c.resetHome() }
+    }
 
     private val cx get() = device.displayWidth / 2
 
