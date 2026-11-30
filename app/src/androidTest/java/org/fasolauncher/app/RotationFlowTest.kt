@@ -19,6 +19,7 @@ import org.fasolauncher.app.feature.settings.Screen
 import org.fasolauncher.app.feature.settings.SettingsActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -99,7 +100,16 @@ class RotationFlowTest {
         )
         assertTrue(device.wait(Until.hasObject(By.res("rotation")), timeout))
         screenshot("91_rotation_reglages")
-        device.findObject(By.res("rotation_now")).click()
+        // Sur petit écran (API 26 : 320×640), le bouton est sous la ligne de flottaison.
+        var now = device.findObject(By.res("rotation_now"))
+        repeat(4) {
+            if (now == null) {
+                device.swipe(device.displayWidth / 2, device.displayHeight * 75 / 100, device.displayWidth / 2, device.displayHeight * 30 / 100, 20)
+                now = device.wait(Until.findObject(By.res("rotation_now")), 2_000)
+            }
+        }
+        assertNotNull("Bouton « Changer maintenant » atteint", now)
+        now!!.click()
         val applied = waitApplied { it != null && runBlocking { c.rotation.settings.first().lastRef } != before }
         assertTrue("Un fond a été appliqué", applied != null && runBlocking { c.rotation.settings.first().lastRef } != before)
     }

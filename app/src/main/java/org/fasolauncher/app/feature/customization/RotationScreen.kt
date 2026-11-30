@@ -84,7 +84,8 @@ fun RotationScreen(onBack: () -> Unit, onMessage: (Int) -> Unit) {
                 Text(stringResource(R.string.rotation_imported_note), style = MaterialTheme.typography.bodySmall, color = p.onSurfaceMuted)
             }
             SectionTitle(stringResource(R.string.rotation_interval))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Défilement horizontal : sur petit écran, les trois choix ne tiennent pas sur une ligne.
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 INTERVALS.forEach { (interval, label) ->
                     FasoFilterChip(stringResource(label), s.interval == interval, { scope.launch { c.rotation.setInterval(interval) } }, Modifier.testTag("rotation_interval_${interval.name.lowercase()}"))
                 }
