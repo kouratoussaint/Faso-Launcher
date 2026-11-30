@@ -88,8 +88,8 @@ class CustomThemeFlowTest {
         (nameField.findObject(By.clazz("android.widget.EditText")) ?: nameField).text = "Harmattan"
         hideKeyboard()
         // Fond ivoire (8e pastille) et accent or : trop pâle sur fond clair, il doit être ajusté.
-        device.wait(Until.findObject(By.res("swatch_bg_7")), timeout).click()
-        device.wait(Until.findObject(By.res("swatch_accent_0")), timeout).click()
+        find("swatch_bg_7").click()
+        find("swatch_accent_0").click()
         scrollTo("theme_accent_adjusted")
         screenshot("95_editeur_theme")
         device.wait(Until.findObject(By.res("theme_save")), timeout).click()
@@ -117,6 +117,12 @@ class CustomThemeFlowTest {
         waitFor { runBlocking { c.settings.current() }.themeId.takeIf { it == ThemeCatalog.ORIGINAL.id } }
         waitFor { CustomThemeRegistry.themes.isEmpty().takeIf { it } }
         device.pressBack()
+    }
+
+    /** Élément de l'éditeur, en faisant défiler l'écran si besoin (petits écrans). */
+    private fun find(tag: String): androidx.test.uiautomator.UiObject2 {
+        scrollTo(tag)
+        return device.wait(Until.findObject(By.res(tag)), timeout)
     }
 
     private fun scrollTo(tag: String) {
