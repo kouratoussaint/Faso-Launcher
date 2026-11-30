@@ -117,7 +117,7 @@ fun GalleryScreen(
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("gallery_filters"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FasoFilterChip(stringResource(R.string.gallery_all), filter == FILTER_ALL, { filter = FILTER_ALL }, Modifier.testTag("gallery_filter_all"))
-            WallpaperCollection.entries.forEach { col ->
+            WallpaperCollection.entries.filter { it != WallpaperCollection.TELECHARGES || WallpaperCatalog.downloaded.isNotEmpty() }.forEach { col ->
                 FasoFilterChip(stringResource(col.nameRes), filter == col.name, { filter = col.name }, Modifier.testTag("gallery_filter_${col.name}"))
             }
             FasoFilterChip(stringResource(R.string.gallery_mine), filter == FILTER_MINE, { filter = FILTER_MINE }, Modifier.testTag("gallery_filter_mine"))
@@ -162,9 +162,9 @@ fun GalleryScreen(
                     )
                 }
                 else -> {
-                    val specs = if (filter == FILTER_ALL) WallpaperCatalog.ALL else WallpaperCatalog.inCollection(WallpaperCollection.valueOf(filter))
+                    val specs = if (filter == FILTER_ALL) WallpaperCatalog.all() else WallpaperCatalog.inCollection(WallpaperCollection.valueOf(filter))
                     items(specs, key = { it.id }) { spec ->
-                        WallpaperTile(WallpaperRef.Builtin(spec.id), stringResource(spec.nameRes), illustration = true, onClick = { onOpen(WallpaperRef.Builtin(spec.id)) })
+                        WallpaperTile(WallpaperRef.Builtin(spec.id), spec.name ?: stringResource(spec.nameRes), illustration = true, onClick = { onOpen(WallpaperRef.Builtin(spec.id)) })
                     }
                 }
             }
@@ -211,7 +211,7 @@ fun WallpaperPreviewScreen(
     val p = LocalFasoPalette.current
     var chooseTarget by remember { mutableStateOf(false) }
     val name = when (ref) {
-        is WallpaperRef.Builtin -> WallpaperCatalog.byId(ref.id)?.let { stringResource(it.nameRes) }.orEmpty()
+        is WallpaperRef.Builtin -> WallpaperCatalog.byId(ref.id)?.let { it.name ?: stringResource(it.nameRes) }.orEmpty()
         is WallpaperRef.Imported -> stringResource(R.string.wp_imported_name)
     }
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("wallpaper_preview")) {

@@ -368,3 +368,14 @@ fixe en économie de batterie ou animations réduites ; rotation des fonds suspe
 
 **Limites** : consommation réelle non mesurée sur téléphone ; pas de fond animé sur l'écran de
 verrouillage géré séparément (dépend d'Android et du fabricant) ; pas de réglage de vitesse.
+
+## Lot V3 — Packs de fonds d'écran (branche `feature/v3-packs-fonds`)
+**Livré** (ADR 0016) : packs de fonds sous forme de recettes de données dessinées sur le téléphone
+(5 styles), mêmes vérifications que les packs d'icônes ; packs « Harmattan » et « Hivernage » ;
+filtre « Téléchargés » de la galerie ; inclusion dans le changement automatique ; suppression.
+
+**Vérification locale** : lint sans avertissement, 119 tests unitaires réussis dont les nouveaux tests
+de `PacksTest` et `RecipeArtTest` (2). `PacksFlowTest` (2) exécuté par la CI sur émulateurs.
+
+**Limites** : pas de photographies (choix assumé : droits et volume) ; 5 styles seulement, un nouveau
+style exige une nouvelle version de l'application.

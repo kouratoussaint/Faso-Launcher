@@ -50,6 +50,7 @@ activité en arrière-plan. La ville choisie et les dernières prévisions sont 
 téléphone. **Désactiver et effacer** : Réglages > Météo > « Désactiver et effacer les données météo ».
 
 ## Packs à télécharger (à votre demande uniquement)
+Packs d'icônes ou de fonds d'écran (fichiers de couleurs et de styles de dessin, sans image ni code).
 Réglages > Icônes > « Packs à télécharger ». Rien n'est téléchargé tant que vous n'appuyez pas sur
 « Afficher les packs disponibles ». L'application télécharge alors, en HTTPS, la liste puis le pack
 choisi depuis le dépôt public du projet sur GitHub (`raw.githubusercontent.com`), qui voit

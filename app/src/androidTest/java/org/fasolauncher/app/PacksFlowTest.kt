@@ -23,6 +23,8 @@ import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.feature.home.HomeActivity
 import org.fasolauncher.app.feature.settings.Screen
 import org.fasolauncher.app.feature.settings.SettingsActivity
+import org.fasolauncher.app.core.wallpaper.WallpaperCatalog
+import org.fasolauncher.app.core.wallpaper.WallpaperTarget
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +65,7 @@ class PacksFlowTest {
             c.settings.setOnboardingDone(true)
             c.resetHome()
             IconPacks.installed().forEach { c.packs.remove(it.id) }
+            WallpaperCatalog.downloaded.values.mapNotNull { it.packId }.toSet().forEach { c.packs.remove(it) }
         }
         c.packs.baseUrl = "https://raw.githubusercontent.com/kouratoussaint/Faso-Launcher/$ref/packs/"
     }
@@ -72,6 +75,7 @@ class PacksFlowTest {
         runBlocking {
             c.settings.setIconPack(LauncherSettings.DEFAULT_ICON_PACK)
             IconPacks.installed().forEach { c.packs.remove(it.id) }
+            WallpaperCatalog.downloaded.values.mapNotNull { it.packId }.toSet().forEach { c.packs.remove(it) }
         }
         c.packs.baseUrl = PackRepository.OFFICIAL_BASE_URL
     }
@@ -124,6 +128,50 @@ class PacksFlowTest {
             rule.waitUntil(5_000) { runBlocking { c.settings.current().iconPackId } == LauncherSettings.DEFAULT_ICON_PACK }
         }
         assertFalse(java.io.File(context.filesDir, "packs/dl_sahel.json").exists())
+    }
+
+    @Test
+    fun pack_de_fonds_reel_installe_affiche_dans_la_galerie_et_applique() {
+        ActivityScenario.launch<SettingsActivity>(
+            Intent(context, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_SCREEN, Screen.PACKS.name),
+        ).use {
+            rule.onNodeWithTag("packs_load").performClick()
+            rule.waitUntil(30_000) {
+                rule.onAllNodes(hasTestTag("pack_entry_dl_harmattan")).fetchSemanticsNodes().isNotEmpty() ||
+                    rule.onAllNodes(hasTestTag("packs_error")).fetchSemanticsNodes().isNotEmpty()
+            }
+            if (rule.onAllNodes(hasTestTag("packs_error")).fetchSemanticsNodes().isNotEmpty()) {
+                val message = textOf("packs_error")
+                val external = message == context.getString(R.string.packs_error_network) || message == context.getString(R.string.packs_error_service)
+                assertTrue("Index refusé : $message", external)
+                assumeTrue("Dépôt GitHub injoignable depuis cet émulateur ($message) : test ignoré", false)
+            }
+            rule.onNodeWithTag("pack_install_dl_harmattan").performScrollTo().performClick()
+            rule.waitUntil(30_000) {
+                rule.onAllNodes(hasTestTag("pack_gallery_dl_harmattan")).fetchSemanticsNodes().isNotEmpty() ||
+                    rule.onAllNodes(hasTestTag("packs_error")).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertTrue(
+                "Installation refusée : ${runCatching { textOf("packs_error") }.getOrDefault("")}",
+                rule.onAllNodes(hasTestTag("packs_error")).fetchSemanticsNodes().isEmpty(),
+            )
+            assertEquals(5, WallpaperCatalog.downloaded.values.count { it.packId == "dl_harmattan" })
+            rule.onNodeWithTag("pack_entry_dl_harmattan").performScrollTo()
+            screenshot("73_pack_fonds_installe")
+            // « Voir dans la galerie » : filtre « Téléchargés » proposé, fonds du pack affichés.
+            rule.onNodeWithTag("pack_gallery_dl_harmattan").performScrollTo().performClick()
+            rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("gallery_filter_TELECHARGES")).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("gallery_filter_TELECHARGES").performScrollTo().performClick()
+            rule.waitForIdle()
+            screenshot("74_galerie_telecharges")
+        }
+        // Application réelle d'un fond du pack (rendu à la taille de l'écran).
+        val spec = WallpaperCatalog.byId("dl_harmattan__dunes")
+        assertTrue("Fond du pack enregistré", spec != null)
+        runBlocking { c.wallpapers.applyBuiltin(spec!!, WallpaperTarget.HOME) }
+        runBlocking { c.packs.remove("dl_harmattan") }
+        assertEquals(null, WallpaperCatalog.byId("dl_harmattan__dunes"))
+        assertFalse(java.io.File(context.filesDir, "packs/dl_harmattan.json").exists())
     }
 
     private fun shell(cmd: String): String {

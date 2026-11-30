@@ -55,7 +55,9 @@ class WallpaperMathTest {
     @Test
     fun `catalogue integre complet sauf collection documentaire vide`() {
         assertEquals(WallpaperCatalog.ALL.size, WallpaperCatalog.ALL.map { it.id }.toSet().size)
-        WallpaperCollection.entries.filter { it != WallpaperCollection.DOCUMENTAIRE }.forEach {
+        // « Téléchargés » ne contient que les fonds des packs installés par l'utilisateur.
+        assertTrue(WallpaperCatalog.ALL.none { it.collection == WallpaperCollection.TELECHARGES })
+        WallpaperCollection.entries.filter { it != WallpaperCollection.DOCUMENTAIRE && it != WallpaperCollection.TELECHARGES }.forEach {
             assertTrue("$it vide", WallpaperCatalog.inCollection(it).isNotEmpty())
         }
         // Aucune ressource documentaire tant qu'aucune source/licence n'est validée.

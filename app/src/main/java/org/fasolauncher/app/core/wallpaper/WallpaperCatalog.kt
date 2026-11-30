@@ -2,6 +2,8 @@ package org.fasolauncher.app.core.wallpaper
 
 import android.graphics.Canvas
 import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import org.fasolauncher.app.R
 
 /** Collections de la galerie. */
@@ -12,6 +14,8 @@ enum class WallpaperCollection(@StringRes val nameRes: Int) {
     ABSTRAIT(R.string.wp_col_abstrait),
     /** Portraits et archives documentaires : vide tant qu'aucune ressource n'est validée (source, licence). */
     DOCUMENTAIRE(R.string.wp_col_documentaire),
+    /** Fonds des packs téléchargés (données vérifiées, dessinées sur l'appareil). */
+    TELECHARGES(R.string.wp_col_telecharges),
 }
 
 /**
@@ -24,8 +28,14 @@ data class WallpaperSpec(
     @StringRes val nameRes: Int,
     /** Fond majoritairement sombre (texte clair par-dessus). */
     val isDark: Boolean,
+    /** Nom fourni par un pack téléchargé ; sinon [nameRes]. */
+    val name: String? = null,
+    /** Pack téléchargé d'origine (null pour les fonds intégrés). */
+    val packId: String? = null,
     val render: (Canvas, Int, Int) -> Unit,
-)
+) {
+    fun label(resources: android.content.res.Resources): String = name ?: resources.getString(nameRes)
+}
 
 object WallpaperCatalog {
     val ALL: List<WallpaperSpec> = listOf(
@@ -46,7 +56,13 @@ object WallpaperCatalog {
         WallpaperSpec("abstrait_ivoire", WallpaperCollection.ABSTRAIT, R.string.wp_ivoire, false) { c, w, h -> WallpaperArt.ivory(c, w, h) },
     )
 
-    fun byId(id: String?): WallpaperSpec? = ALL.firstOrNull { it.id == id }
+    /** Fonds des packs téléchargés, observés par l'interface. */
+    val downloaded: SnapshotStateMap<String, WallpaperSpec> = mutableStateMapOf()
 
-    fun inCollection(collection: WallpaperCollection): List<WallpaperSpec> = ALL.filter { it.collection == collection }
+    fun byId(id: String?): WallpaperSpec? = ALL.firstOrNull { it.id == id } ?: id?.let { downloaded[it] }
+
+    /** Fonds intégrés puis fonds téléchargés. */
+    fun all(): List<WallpaperSpec> = ALL + downloaded.values.sortedBy { it.id }
+
+    fun inCollection(collection: WallpaperCollection): List<WallpaperSpec> = all().filter { it.collection == collection }
 }

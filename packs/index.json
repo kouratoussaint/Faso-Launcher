@@ -37,6 +37,30 @@
       "size": 360,
       "author": "FasoSoft",
       "license": "GPL-3.0-only"
+    },
+    {
+      "id": "dl_harmattan",
+      "type": "wallpapers",
+      "name": "Harmattan",
+      "description": "Tons chauds et poussière dorée de la saison sèche.",
+      "version": 1,
+      "file": "wallpapers/harmattan.json",
+      "sha256": "8b66e6c7ed128aafa12207cbabe486a5f738b3fca784d29e1158e6301639a122",
+      "size": 1260,
+      "author": "FasoSoft",
+      "license": "GPL-3.0-only"
+    },
+    {
+      "id": "dl_hivernage",
+      "type": "wallpapers",
+      "name": "Hivernage",
+      "description": "Verts profonds et ciels de pluie de la saison humide.",
+      "version": 1,
+      "file": "wallpapers/hivernage.json",
+      "sha256": "718781939a8ff59c2eca648aa164b784ff1926ab8ee01208927bdd0f74a913a0",
+      "size": 1265,
+      "author": "FasoSoft",
+      "license": "GPL-3.0-only"
     }
   ]
 }

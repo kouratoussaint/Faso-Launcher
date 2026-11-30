@@ -1,0 +1,68 @@
+{
+  "format": "faso-launcher-pack",
+  "schemaVersion": 1,
+  "type": "wallpapers",
+  "id": "dl_harmattan",
+  "name": "Harmattan",
+  "description": "Tons chauds et poussière dorée de la saison sèche.",
+  "version": 1,
+  "author": "FasoSoft",
+  "license": "GPL-3.0-only",
+  "wallpapers": [
+    {
+      "id": "brume",
+      "name": "Brume dorée",
+      "style": "gradient",
+      "colors": [
+        "#F3D9A4",
+        "#E0A458",
+        "#9C4F2A"
+      ]
+    },
+    {
+      "id": "dunes",
+      "name": "Dunes de sable",
+      "style": "waves",
+      "colors": [
+        "#F6C987",
+        "#E8A25C",
+        "#C9733A",
+        "#8E4320",
+        "#5A2812"
+      ]
+    },
+    {
+      "id": "soleil",
+      "name": "Soleil d'après-midi",
+      "style": "rays",
+      "colors": [
+        "#E88A3A",
+        "#F0A24E",
+        "#FFE3A1",
+        "#F6B860"
+      ]
+    },
+    {
+      "id": "nuit_seche",
+      "name": "Nuit sèche",
+      "style": "stars",
+      "colors": [
+        "#0E1A33",
+        "#3A2A4A",
+        "#F7F1E3",
+        "#1A1020"
+      ]
+    },
+    {
+      "id": "pagne",
+      "name": "Losanges ocre",
+      "style": "rhombus",
+      "colors": [
+        "#3A1A0E",
+        "#C9733A",
+        "#F3D9A4",
+        "#8E4320"
+      ]
+    }
+  ]
+}

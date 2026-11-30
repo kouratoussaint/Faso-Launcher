@@ -1,0 +1,68 @@
+{
+  "format": "faso-launcher-pack",
+  "schemaVersion": 1,
+  "type": "wallpapers",
+  "id": "dl_hivernage",
+  "name": "Hivernage",
+  "description": "Verts profonds et ciels de pluie de la saison humide.",
+  "version": 1,
+  "author": "FasoSoft",
+  "license": "GPL-3.0-only",
+  "wallpapers": [
+    {
+      "id": "pluie",
+      "name": "Ciel de pluie",
+      "style": "gradient",
+      "colors": [
+        "#2E4A5A",
+        "#4F7A6A",
+        "#8FB59A"
+      ]
+    },
+    {
+      "id": "collines",
+      "name": "Collines vertes",
+      "style": "waves",
+      "colors": [
+        "#BFD8C8",
+        "#7FA89A",
+        "#3F7A4E",
+        "#2A5A38",
+        "#163A24"
+      ]
+    },
+    {
+      "id": "eclaircie",
+      "name": "Éclaircie",
+      "style": "rays",
+      "colors": [
+        "#5F8A9A",
+        "#7FA6B0",
+        "#FFF3C4",
+        "#F2D27A"
+      ]
+    },
+    {
+      "id": "nuit_humide",
+      "name": "Nuit humide",
+      "style": "stars",
+      "colors": [
+        "#08151E",
+        "#123A3A",
+        "#CDE3D4",
+        "#06241A"
+      ]
+    },
+    {
+      "id": "tissage_vert",
+      "name": "Tissage vert",
+      "style": "rhombus",
+      "colors": [
+        "#062C20",
+        "#0E6B3A",
+        "#5FD38D",
+        "#F7F1E3"
+      ]
+    }
+  ]
+}

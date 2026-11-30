@@ -43,6 +43,7 @@ sans Internet ; seules la météo et les packs à télécharger, facultatifs, ut
 • Logiciel libre (licence GNU GPL v3), code source public
 
 **Vivant et discret**
+• Packs gratuits de fonds d'écran et d'icônes, très légers (quelques centaines d'octets)
 • Fonds animés originaux, économes (fixes en économie de batterie)
 • Créez vos propres thèmes : la lisibilité est vérifiée automatiquement
 • Pages organisables : miniatures, ordre, page principale
