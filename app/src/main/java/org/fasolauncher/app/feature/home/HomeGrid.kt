@@ -41,6 +41,8 @@ import org.fasolauncher.app.core.designsystem.FasoColors
 import org.fasolauncher.app.core.designsystem.SpaceGrotesk
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.system.SystemFlows
+import org.fasolauncher.app.core.i18n.dateLocale
+import java.time.format.FormatStyle
 
 /**
  * Grille de l'accueil : chaque élément occupe spanX×spanY cellules. La taille des cellules dépend de
@@ -118,8 +120,9 @@ fun ClockWidget(modifier: Modifier = Modifier) {
     val now by ticks.collectAsStateWithLifecycle(initialValue = System.currentTimeMillis())
     val is24 = DateFormat.is24HourFormat(context)
     val zoned = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
-    val time = zoned.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", Locale.FRENCH))
-    val date = zoned.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRENCH) }
+    val locale = dateLocale()
+    val time = zoned.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm", locale))
+    val date = zoned.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)).replaceFirstChar { it.titlecase(locale) }
     val shadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 10f)
     BoxWithConstraints(modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
         val big = (maxHeight.value * 0.48f).coerceIn(32f, 76f).sp

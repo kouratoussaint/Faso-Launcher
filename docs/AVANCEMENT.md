@@ -379,3 +379,14 @@ de `PacksTest` et `RecipeArtTest` (2). `PacksFlowTest` (2) exécuté par la CI s
 
 **Limites** : pas de photographies (choix assumé : droits et volume) ; 5 styles seulement, un nouveau
 style exige une nouvelle version de l'application.
+
+## Lot V3 — Préparation des langues (branche `feature/v3-langues`)
+**Livré** (ADR 0017, `docs/TRADUCTION.md`) : outil de traduction (export CSV pour traducteurs,
+import, vérification exécutée par la CI), langue par application d'Android 13+, dates localisées
+avec repli sur le français, pseudo-langues de test et `PseudoLocaleTest`.
+
+**Non livré, volontairement** : aucune traduction en mooré, dioula ou fulfulde — elles exigent des
+traducteurs et relecteurs natifs (deux par langue), à désigner par le propriétaire.
+
+**Vérification locale** : lint sans avertissement, 120 tests unitaires réussis dont `AppLocaleTest` ;
+aller-retour de l'outil sur une traduction factice (non livrée). `PseudoLocaleTest` exécuté par la CI.

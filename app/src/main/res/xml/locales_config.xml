@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langues proposées dans « Langue de l'application » d'Android 13+. Une langue n'est ajoutée ici
+     qu'avec une traduction complète, relue par des locuteurs natifs (docs/TRADUCTION.md). -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="fr" />
+</locale-config>

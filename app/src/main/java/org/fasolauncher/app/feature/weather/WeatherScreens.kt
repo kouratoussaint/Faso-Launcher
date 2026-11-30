@@ -75,6 +75,7 @@ import org.fasolauncher.app.core.weather.WeatherKind
 import org.fasolauncher.app.core.weather.WeatherRepository
 import org.fasolauncher.app.core.weather.WeatherState
 import org.fasolauncher.app.feature.customization.ToggleRow
+import org.fasolauncher.app.core.i18n.dateLocale
 
 fun weatherIcon(code: Int, isDay: Boolean): ImageVector = when (WeatherCodes.kind(code)) {
     WeatherKind.CLEAR -> if (isDay) FasoIcons.Sun else FasoIcons.Moon
@@ -106,6 +107,7 @@ private val textShadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 10f
  */
 @Composable
 fun WeatherWidget(onConfigure: () -> Unit, modifier: Modifier = Modifier) {
+    val locale = dateLocale()
     val c = LocalContext.current.container
     val state by c.weather.state.collectAsStateWithLifecycle(initialValue = WeatherState())
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -178,7 +180,7 @@ fun WeatherWidget(onConfigure: () -> Unit, modifier: Modifier = Modifier) {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
                             snapshot.days.take(3).forEach { day ->
                                 val name = runCatching {
-                                    LocalDate.parse(day.date).format(DateTimeFormatter.ofPattern("EEE", Locale.FRENCH))
+                                    LocalDate.parse(day.date).format(DateTimeFormatter.ofPattern("EEE", locale))
                                 }.getOrDefault(day.date)
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(name, color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall)
