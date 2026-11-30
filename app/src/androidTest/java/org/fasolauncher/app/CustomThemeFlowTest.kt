@@ -21,7 +21,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 /**
@@ -36,6 +39,19 @@ class CustomThemeFlowTest {
     private val context = instrumentation.targetContext
     private val c get() = context.container
     private val timeout = 10_000L
+
+    @get:Rule
+    val failureCapture = object : TestWatcher() {
+        override fun failed(e: Throwable?, description: Description) {
+            runCatching {
+                screenshot("ECHEC_${description.methodName}")
+                val dir = context.getExternalFilesDir(null) ?: return
+                val file = java.io.File(dir, "hierarchy.xml")
+                device.dumpWindowHierarchy(file)
+                shell("cp ${file.absolutePath} /data/local/tmp/faso-screens/api${Build.VERSION.SDK_INT}_ECHEC_${description.methodName}.xml")
+            }
+        }
+    }
 
     @Before
     fun setUp() {
@@ -62,7 +78,10 @@ class CustomThemeFlowTest {
                 .putExtra(SettingsActivity.EXTRA_SCREEN, Screen.THEMES.name)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
-        device.wait(Until.findObject(By.res("theme_create")), timeout).click()
+        assertTrue("Écran des thèmes", device.wait(Until.hasObject(By.res("themes")), timeout))
+        val create = device.wait(Until.findObject(By.res("theme_create")), timeout)
+        assertNotNull("Bouton « Créer un thème »", create)
+        create.click()
         assertTrue(device.wait(Until.hasObject(By.res("theme_editor")), timeout))
 
         val nameField = device.wait(Until.findObject(By.res("theme_name")), timeout)
