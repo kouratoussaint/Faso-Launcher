@@ -194,6 +194,8 @@ fun RoleScreen(
     onOpenSystemSettings: () -> Unit,
     onNotNow: () -> Unit,
     onOpenHome: () -> Unit,
+    wallpaperApplied: Boolean = false,
+    onApplyWallpaper: (() -> Unit)? = null,
 ) {
     val p = LocalFasoPalette.current
     val granted = isDefault || outcome == RoleOutcome.GRANTED
@@ -232,6 +234,17 @@ fun RoleScreen(
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when {
                 granted -> {
+                    // Fond d'écran Faso proposé, jamais imposé : appliqué seulement sur appui.
+                    if (onApplyWallpaper != null) {
+                        SecondaryButton(
+                            stringResource(if (wallpaperApplied) R.string.role_wallpaper_applied else R.string.role_apply_wallpaper),
+                            onApplyWallpaper,
+                            icon = if (wallpaperApplied) FasoIcons.Check else FasoIcons.Image,
+                            enabled = !wallpaperApplied,
+                            modifier = Modifier.fillMaxWidth().testTag("role_apply_wallpaper"),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
                     PrimaryButton(stringResource(R.string.role_open_home), onOpenHome, icon = FasoIcons.Home, modifier = Modifier.fillMaxWidth().testTag("role_open_home"))
                     TextButton(onClick = onNotNow, modifier = Modifier.heightIn(min = 48.dp).testTag("role_continue")) {
                         Text(stringResource(R.string.action_continue), color = p.onBackground, style = MaterialTheme.typography.labelLarge)

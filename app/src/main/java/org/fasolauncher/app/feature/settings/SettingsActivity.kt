@@ -76,7 +76,9 @@ import org.fasolauncher.app.feature.customization.IconActions
 import org.fasolauncher.app.feature.customization.IconsScreen
 import org.fasolauncher.app.feature.customization.LiveWallpaperScreen
 import org.fasolauncher.app.feature.customization.RotationScreen
+import org.fasolauncher.app.feature.customization.SettingsHubScreen
 import org.fasolauncher.app.feature.customization.SettingsListScreen
+import org.fasolauncher.app.feature.customization.SettingsNav
 import org.fasolauncher.app.feature.customization.ThemeEditorScreen
 import org.fasolauncher.app.feature.customization.ThemePreviewScreen
 import org.fasolauncher.app.feature.customization.ThemesScreen
@@ -87,10 +89,11 @@ import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
 import org.fasolauncher.app.feature.onboarding.WelcomeScreen
 import org.fasolauncher.app.feature.packs.PacksScreen
+import org.fasolauncher.app.feature.settings.HomeSection
 import org.fasolauncher.app.feature.weather.WeatherSettingsScreen
 
 /** Destinations directes acceptées par [SettingsActivity.EXTRA_SCREEN]. */
-enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER, PACKS, ROTATION, LIVE }
+enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER, PACKS, ROTATION, LIVE, DRAWER, GESTURES, WIDGETS_HUB, BACKUP, INFO }
 
 /**
  * Activité distincte de l'accueil (icône « Faso Launcher » dans la liste d'applications) :
@@ -130,7 +133,10 @@ class SettingsActivity : ComponentActivity() {
         if (!s.onboardingDone) return listOf(Screen.WELCOME.name)
         val requested = intent.getStringExtra(EXTRA_SCREEN)?.let { runCatching { Screen.valueOf(it) }.getOrNull() }
         return when (requested) {
-            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG, Screen.WEATHER, Screen.PACKS, Screen.ROTATION -> listOf(tab(CustomTab.SETTINGS), requested.name)
+            Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.CATALOG, Screen.WEATHER, Screen.PACKS, Screen.ROTATION,
+            Screen.DRAWER, Screen.GESTURES, Screen.WIDGETS_HUB, Screen.BACKUP, Screen.INFO,
+            -> listOf(tab(CustomTab.SETTINGS), requested.name)
+            Screen.ABOUT -> listOf(tab(CustomTab.SETTINGS), Screen.INFO.name, Screen.ABOUT.name)
             Screen.THEMES -> listOf(tab(CustomTab.THEMES))
             Screen.GALLERY -> listOf(tab(CustomTab.GALLERY))
             Screen.LIVE -> listOf(tab(CustomTab.GALLERY), Screen.LIVE.name)
@@ -161,6 +167,25 @@ class SettingsActivity : ComponentActivity() {
         var isDefault by remember { mutableStateOf(c.homeRole.isDefaultHome()) }
         var outcome by rememberSaveable { mutableStateOf(RoleOutcome.NONE) }
         var busy by remember { mutableStateOf(false) }
+        var faswApplied by rememberSaveable { mutableStateOf(false) }
+        val homeActions = remember {
+            object : HomeSettingsActions {
+                override fun setGrid(columns: Int, rows: Int) { scope.launch { c.settings.setGrid(columns, rows) } }
+                override fun setIconSize(dp: Int) { scope.launch { c.settings.setIconSize(dp) } }
+                override fun setShowLabels(show: Boolean) { scope.launch { c.settings.setShowLabels(show) } }
+                override fun setDockSlots(slots: Int) { scope.launch { c.settings.setDockSlots(slots) } }
+                override fun setDockButton(show: Boolean) { scope.launch { c.settings.setDockAppsButton(show) } }
+                override fun setDrawerColumns(columns: Int) { scope.launch { c.settings.setDrawerColumns(columns) } }
+                override fun setReduceMotion(reduce: Boolean) { scope.launch { c.settings.setReduceMotion(reduce) } }
+                override fun setGesture(kind: GestureKind, action: GestureAction) { scope.launch { c.settings.setGesture(kind, action) } }
+                override fun resetHome() {
+                    scope.launch {
+                        c.resetHome()
+                        message(R.string.hs_reset_done)
+                    }
+                }
+            }
+        }
         var galleryRefresh by remember { mutableIntStateOf(0) }
         // Sauvegarde locale : documents choisis par l'utilisateur (aucune autorisation de stockage).
         var restoreUri by remember { mutableStateOf<Uri?>(null) }
@@ -269,6 +294,17 @@ class SettingsActivity : ComponentActivity() {
                     onOpenSystemSettings = changeLauncher,
                     onNotNow = finishOnboarding,
                     onOpenHome = openHome,
+                    wallpaperApplied = faswApplied,
+                    onApplyWallpaper = {
+                        scope.launch {
+                            busy = true
+                            runCatching {
+                                val spec = org.fasolauncher.app.core.wallpaper.WallpaperCatalog.byId("faso_paysage") ?: error("inconnu")
+                                c.wallpapers.applyBuiltin(spec, org.fasolauncher.app.core.wallpaper.WallpaperTarget.HOME)
+                            }.onSuccess { faswApplied = true }.onFailure { wallpaperError(it) }
+                            busy = false
+                        }
+                    },
                 )
                 current.startsWith("TAB:") -> {
                     val selected = runCatching { CustomTab.valueOf(current.removePrefix("TAB:")) }.getOrDefault(CustomTab.HOME)
@@ -327,65 +363,16 @@ class SettingsActivity : ComponentActivity() {
                                     },
                                 )
                                 CustomTab.SETTINGS -> SettingsListScreen(
-                                    onHome = { push(Screen.HOME_SETTINGS.name) },
-                                    onIcons = { push(Screen.ICONS.name) },
-                                    onAppearance = { push(Screen.APPEARANCE.name) },
-                                    onDefaultLauncher = changeLauncher,
-                                    onAbout = { push(Screen.ABOUT.name) },
-                                    extraRows = {
-                                        SettingsRow(
-                                            stringResource(R.string.widgets_title),
-                                            stringResource(R.string.settings_widgets_body),
-                                            FasoIcons.Widgets,
-                                            FasoColors.Green,
-                                            onClick = {
-                                                startActivity(
-                                                    Intent(context, HomeActivity::class.java)
-                                                        .putExtra(HomeActivity.EXTRA_OPEN_WIDGETS, true)
-                                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                                )
-                                            },
-                                            modifier = Modifier.testTag("row_widgets"),
-                                        )
-                                        val weatherState by c.weather.state.collectAsStateWithLifecycle(initialValue = WeatherState())
-                                        SettingsRow(
-                                            stringResource(R.string.weather_title),
-                                            weatherState.city?.takeIf { weatherState.enabled }?.let { stringResource(R.string.weather_settings_body_on, it.name) }
-                                                ?: stringResource(R.string.weather_settings_body),
-                                            FasoIcons.CloudSun,
-                                            FasoColors.PrestigeGold,
-                                            onClick = { push(Screen.WEATHER.name) },
-                                            modifier = Modifier.testTag("row_weather"),
-                                            iconTint = FasoColors.Black,
-                                        )
-                                        SettingsRow(
-                                            stringResource(R.string.backup_export_title),
-                                            stringResource(R.string.backup_export_body),
-                                            FasoIcons.Download,
-                                            FasoColors.Green,
-                                            onClick = {
-                                                createBackup.launch(resources.getString(R.string.backup_file_name, java.time.LocalDate.now().toString()))
-                                            },
-                                            modifier = Modifier.testTag("row_backup_export"),
-                                        )
-                                        SettingsRow(
-                                            stringResource(R.string.backup_import_title),
-                                            stringResource(R.string.backup_import_body),
-                                            FasoIcons.Upload,
-                                            FasoColors.Red,
-                                            onClick = { openBackup.launch(arrayOf(BackupCodec.MIME, "text/plain", "application/octet-stream")) },
-                                            modifier = Modifier.testTag("row_backup_import"),
-                                        )
-                                        SettingsRow(
-                                            stringResource(R.string.catalog_title),
-                                            stringResource(R.string.catalog_settings_body),
-                                            FasoIcons.Quote,
-                                            FasoColors.PrestigeGold,
-                                            onClick = { push(Screen.CATALOG.name) },
-                                            modifier = Modifier.testTag("row_catalog"),
-                                            iconTint = FasoColors.Black,
-                                        )
-                                    },
+                                    SettingsNav(
+                                        onHome = { push(Screen.HOME_SETTINGS.name) },
+                                        onDrawer = { push(Screen.DRAWER.name) },
+                                        onGestures = { push(Screen.GESTURES.name) },
+                                        onIcons = { push(Screen.ICONS.name) },
+                                        onWidgets = { push(Screen.WIDGETS_HUB.name) },
+                                        onAppearance = { push(Screen.APPEARANCE.name) },
+                                        onBackup = { push(Screen.BACKUP.name) },
+                                        onInfo = { push(Screen.INFO.name) },
+                                    ),
                                 )
                             }
                         }
@@ -480,6 +467,76 @@ class SettingsActivity : ComponentActivity() {
                         )
                     }
                 }
+                current == Screen.WIDGETS_HUB.name -> SettingsHubScreen(
+                    stringResource(R.string.widgets_title), stringResource(R.string.settings_widgets_hub_body), "widgets_hub", ::pop,
+                ) {
+                    SettingsRow(
+                        stringResource(R.string.settings_widget_add),
+                        stringResource(R.string.settings_widgets_body),
+                        FasoIcons.Widgets,
+                        FasoColors.Green,
+                        onClick = {
+                            startActivity(
+                                Intent(context, HomeActivity::class.java)
+                                    .putExtra(HomeActivity.EXTRA_OPEN_WIDGETS, true)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        },
+                        modifier = Modifier.testTag("row_widgets"),
+                    )
+                    val weatherState by c.weather.state.collectAsStateWithLifecycle(initialValue = WeatherState())
+                    SettingsRow(
+                        stringResource(R.string.weather_title),
+                        weatherState.city?.takeIf { weatherState.enabled }?.let { stringResource(R.string.weather_settings_body_on, it.name) }
+                            ?: stringResource(R.string.weather_settings_body),
+                        FasoIcons.CloudSun,
+                        FasoColors.PrestigeGold,
+                        onClick = { push(Screen.WEATHER.name) },
+                        modifier = Modifier.testTag("row_weather"),
+                    )
+                    SettingsRow(
+                        stringResource(R.string.catalog_title),
+                        stringResource(R.string.catalog_settings_body),
+                        FasoIcons.Quote,
+                        FasoColors.Red,
+                        onClick = { push(Screen.CATALOG.name) },
+                        modifier = Modifier.testTag("row_catalog"),
+                    )
+                }
+                current == Screen.BACKUP.name -> SettingsHubScreen(
+                    stringResource(R.string.settings_backup), stringResource(R.string.settings_backup_body), "backup_hub", ::pop,
+                ) {
+                    SettingsRow(
+                        stringResource(R.string.backup_export_title),
+                        stringResource(R.string.backup_export_body),
+                        FasoIcons.Download,
+                        FasoColors.Green,
+                        onClick = {
+                            createBackup.launch(resources.getString(R.string.backup_file_name, java.time.LocalDate.now().toString()))
+                        },
+                        modifier = Modifier.testTag("row_backup_export"),
+                    )
+                    SettingsRow(
+                        stringResource(R.string.backup_import_title),
+                        stringResource(R.string.backup_import_body),
+                        FasoIcons.Upload,
+                        FasoColors.Red,
+                        onClick = { openBackup.launch(arrayOf(BackupCodec.MIME, "text/plain", "application/octet-stream")) },
+                        modifier = Modifier.testTag("row_backup_import"),
+                    )
+                }
+                current == Screen.INFO.name -> SettingsHubScreen(
+                    stringResource(R.string.settings_info), stringResource(R.string.settings_info_body), "info_hub", ::pop,
+                ) {
+                    SettingsRow(stringResource(R.string.settings_default_launcher), stringResource(R.string.settings_default_launcher_body), FasoIcons.Home, FasoColors.Green, changeLauncher)
+                    SettingsRow(stringResource(R.string.settings_about), stringResource(R.string.settings_about_body), FasoIcons.Info, FasoColors.PrestigeGold, { push(Screen.ABOUT.name) }, Modifier.testTag("row_about"))
+                }
+                current == Screen.DRAWER.name || current == Screen.GESTURES.name -> HomeSettingsScreen(
+                    settings = settings,
+                    actions = homeActions,
+                    onBack = ::pop,
+                    section = if (current == Screen.DRAWER.name) HomeSection.DRAWER else HomeSection.GESTURES,
+                )
                 current == Screen.ABOUT.name -> AboutScreen(onBack = ::pop)
                 current == Screen.CATALOG.name -> CatalogScreen(onBack = ::pop)
                 current == Screen.WEATHER.name -> WeatherSettingsScreen(onBack = ::pop, onMessage = { message(it) })
@@ -526,24 +583,7 @@ class SettingsActivity : ComponentActivity() {
                 )
                 current == Screen.HOME_SETTINGS.name -> HomeSettingsScreen(
                     settings = settings,
-                    actions = remember {
-                        object : HomeSettingsActions {
-                            override fun setGrid(columns: Int, rows: Int) { scope.launch { c.settings.setGrid(columns, rows) } }
-                            override fun setIconSize(dp: Int) { scope.launch { c.settings.setIconSize(dp) } }
-                            override fun setShowLabels(show: Boolean) { scope.launch { c.settings.setShowLabels(show) } }
-                            override fun setDockSlots(slots: Int) { scope.launch { c.settings.setDockSlots(slots) } }
-                            override fun setDockButton(show: Boolean) { scope.launch { c.settings.setDockAppsButton(show) } }
-                            override fun setDrawerColumns(columns: Int) { scope.launch { c.settings.setDrawerColumns(columns) } }
-                            override fun setReduceMotion(reduce: Boolean) { scope.launch { c.settings.setReduceMotion(reduce) } }
-                            override fun setGesture(kind: GestureKind, action: GestureAction) { scope.launch { c.settings.setGesture(kind, action) } }
-                            override fun resetHome() {
-                                scope.launch {
-                                    c.resetHome()
-                                    message(R.string.hs_reset_done)
-                                }
-                            }
-                        }
-                    },
+                    actions = homeActions,
                     onBack = ::pop,
                 )
                 else -> LaunchedEffectReset { replaceAll(tab(CustomTab.HOME)) }

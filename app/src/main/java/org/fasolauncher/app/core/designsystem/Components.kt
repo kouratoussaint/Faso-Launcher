@@ -307,13 +307,10 @@ fun SettingsRow(
     iconTint: Color = Color.White,
 ) {
     val p = LocalFasoPalette.current
-    Surface(
-        color = p.surface.copy(alpha = if (p.isDark) 0.85f else 1f),
-        shape = CardShape,
-        modifier = modifier.fillMaxWidth().clip(CardShape).clickable(onClick = onClick),
-    ) {
-        Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(iconBackground), contentAlignment = Alignment.Center) {
+    // Carte en relief et tuile d'icône brillante (maquette 12).
+    Box(modifier.fillMaxWidth().reliefCard(p, CardShape).clickable(onClick = onClick)) {
+        Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ReliefIconTile(iconBackground, 46.dp) {
                 Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(16.dp))

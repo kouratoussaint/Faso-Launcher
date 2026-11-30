@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
+import org.fasolauncher.app.core.designsystem.reliefTile
 import org.fasolauncher.app.core.designsystem.FasoIcons
 
 fun GlyphKind.vector(): ImageVector = when (this) {
@@ -43,12 +44,11 @@ fun IconShape.toShape(): Shape = if (this == IconShape.CIRCLE) CircleShape else 
 @Composable
 fun PackFrame(pack: IconPack, shape: IconShape, size: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val s = shape.toShape()
+    // Relief des maquettes : dégradé, reflet, liseré lumineux et ombre portée.
     Box(
         modifier
             .size(size)
-            .clip(s)
-            .background(Brush.verticalGradient(listOf(Color(pack.backgroundTop), Color(pack.backgroundBottom))))
-            .border(size / 28, Color(pack.border), s),
+            .reliefTile(Color(pack.backgroundTop), Color(pack.backgroundBottom), Color(pack.border), s, elevation = size / 9, borderWidth = size / 30),
         contentAlignment = Alignment.Center,
         content = content,
     )

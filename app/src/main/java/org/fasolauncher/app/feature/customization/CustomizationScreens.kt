@@ -1,5 +1,7 @@
 package org.fasolauncher.app.feature.customization
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,8 +41,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +70,7 @@ import org.fasolauncher.app.core.designsystem.SecondaryButton
 import org.fasolauncher.app.core.designsystem.SectionTitle
 import org.fasolauncher.app.core.designsystem.SettingsRow
 import org.fasolauncher.app.core.designsystem.StarDivider
+import org.fasolauncher.app.core.designsystem.reliefCard
 import org.fasolauncher.app.core.icons.GlyphKind
 import org.fasolauncher.app.core.icons.IconPacks
 import org.fasolauncher.app.core.icons.IconShape
@@ -203,26 +211,83 @@ fun CustomizationDashboard(
     }
 }
 
-/** Onglet Réglages (12_parametres). */
+/** Entrées de l'écran Réglages (maquette 12). */
+class SettingsNav(
+    val onHome: () -> Unit,
+    val onDrawer: () -> Unit,
+    val onGestures: () -> Unit,
+    val onIcons: () -> Unit,
+    val onWidgets: () -> Unit,
+    val onAppearance: () -> Unit,
+    val onBackup: () -> Unit,
+    val onInfo: () -> Unit,
+)
+
+/** Onglet Réglages (12_parametres) : bannière illustrée puis huit rubriques. */
 @Composable
-fun SettingsListScreen(
-    onHome: () -> Unit,
-    onIcons: () -> Unit,
-    onAppearance: () -> Unit,
-    onDefaultLauncher: () -> Unit,
-    onAbout: () -> Unit,
-    extraRows: @Composable () -> Unit = {},
-) {
+fun SettingsListScreen(nav: SettingsNav) {
     val p = LocalFasoPalette.current
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().testTag("settings_list")) {
         FasoTopBar(title = stringResource(R.string.nav_settings), subtitle = stringResource(R.string.app_name))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingsRow(stringResource(R.string.hs_title), stringResource(R.string.settings_home_row_body), FasoIcons.Home, FasoColors.PrestigeGold, onHome, Modifier.testTag("row_home_settings"), iconTint = FasoColors.Black)
-            SettingsRow(stringResource(R.string.icons_title), stringResource(R.string.icons_subtitle), FasoIcons.Layers, FasoColors.Green, onIcons, Modifier.testTag("row_icons"))
-            SettingsRow(stringResource(R.string.appearance_title), stringResource(R.string.appearance_subtitle), FasoIcons.Palette, FasoColors.Red, onAppearance, Modifier.testTag("row_appearance"))
-            extraRows()
-            SettingsRow(stringResource(R.string.settings_default_launcher), stringResource(R.string.settings_default_launcher_body), FasoIcons.Home, FasoColors.Green, onDefaultLauncher)
-            SettingsRow(stringResource(R.string.settings_about), stringResource(R.string.settings_about_body), FasoIcons.Info, FasoColors.PrestigeGold, onAbout, Modifier.testTag("row_about"), iconTint = FasoColors.Black)
+            SettingsBanner()
+            SettingsRow(stringResource(R.string.hs_title), stringResource(R.string.settings_home_row_body), FasoIcons.Home, FasoColors.PrestigeGold, nav.onHome, Modifier.testTag("row_home_settings"))
+            SettingsRow(stringResource(R.string.settings_drawer), stringResource(R.string.settings_drawer_body), FasoIcons.Grid, FasoColors.Green, nav.onDrawer, Modifier.testTag("row_drawer"))
+            SettingsRow(stringResource(R.string.gestures_title), stringResource(R.string.settings_gestures_body), FasoIcons.Gesture, FasoColors.Red, nav.onGestures, Modifier.testTag("row_gestures"))
+            SettingsRow(stringResource(R.string.icons_title), stringResource(R.string.icons_subtitle), FasoIcons.Layers, FasoColors.PrestigeGold, nav.onIcons, Modifier.testTag("row_icons"))
+            SettingsRow(stringResource(R.string.widgets_title), stringResource(R.string.settings_widgets_hub_body), FasoIcons.Widgets, FasoColors.Green, nav.onWidgets, Modifier.testTag("row_widgets_hub"))
+            SettingsRow(stringResource(R.string.appearance_title), stringResource(R.string.appearance_subtitle), FasoIcons.Palette, FasoColors.Red, nav.onAppearance, Modifier.testTag("row_appearance"))
+            SettingsRow(stringResource(R.string.settings_backup), stringResource(R.string.settings_backup_body), FasoIcons.Upload, FasoColors.Green, nav.onBackup, Modifier.testTag("row_backup"))
+            SettingsRow(stringResource(R.string.settings_info), stringResource(R.string.settings_info_body), FasoIcons.Info, FasoColors.PrestigeGold, nav.onInfo, Modifier.testTag("row_info"))
+            Spacer(Modifier.height(8.dp))
+            DanFaniBand(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)), alpha = 0.8f)
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/** Bannière des réglages : logo maître, nom, devise, sur le paysage Faso dessiné. */
+@Composable
+private fun SettingsBanner() {
+    val p = LocalFasoPalette.current
+    val shape = RoundedCornerShape(22.dp)
+    Box(Modifier.fillMaxWidth().height(118.dp).reliefCard(p, shape, elevation = 8.dp)) {
+        Canvas(Modifier.matchParentSize()) {
+            // Paysage rendu à l'échelle d'un écran, cadré sur l'horizon.
+            val fullH = size.width * 2.1f
+            drawIntoCanvas { canvas ->
+                canvas.nativeCanvas.save()
+                canvas.nativeCanvas.translate(size.width * 0.25f, -fullH * 0.47f)
+                org.fasolauncher.app.core.wallpaper.FasoArt.landscape(canvas.nativeCanvas, size.width.toInt(), fullH.toInt())
+                canvas.nativeCanvas.restore()
+            }
+            drawRect(
+                Brush.horizontalGradient(
+                    0f to Color(0xF2062C20),
+                    0.45f to Color(0xCC062C20),
+                    0.75f to Color(0x00062C20),
+                ),
+            )
+        }
+        Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.logo_faso), contentDescription = null, modifier = Modifier.size(68.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = FasoColors.White, maxLines = 1)
+                Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodySmall, color = FasoColors.Ivory, maxLines = 2)
+            }
+        }
+    }
+}
+
+/** Sous-menu des réglages (Widgets, Sauvegarde, Informations). */
+@Composable
+fun SettingsHubScreen(title: String, subtitle: String, tag: String, onBack: () -> Unit, rows: @Composable () -> Unit) {
+    val p = LocalFasoPalette.current
+    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag(tag)) {
+        FasoTopBar(title = title, subtitle = subtitle, onBack = onBack)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            rows()
             Spacer(Modifier.height(16.dp))
         }
     }

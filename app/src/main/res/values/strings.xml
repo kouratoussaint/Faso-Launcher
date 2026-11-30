@@ -402,6 +402,26 @@
     <string name="theme_custom_deleted">Thème supprimé.</string>
     <string name="theme_custom_no_wallpaper">Ce thème conserve votre fond d’écran actuel.</string>
 
+    <!-- Réglages réorganisés (refonte visuelle, maquette 12) -->
+    <string name="settings_drawer">Tiroir d’applications</string>
+    <string name="settings_drawer_body">Colonnes de la liste des applications</string>
+    <string name="settings_gestures_body">Glisser vers le haut, vers le bas, double toucher</string>
+    <string name="settings_widgets_hub_body">Horloge, météo, citations, widgets d’applications</string>
+    <string name="settings_backup">Sauvegarde et restauration</string>
+    <string name="settings_backup_body">Enregistrer ou restaurer votre accueil</string>
+    <string name="settings_info">Informations</string>
+    <string name="settings_info_body">À propos, launcher par défaut, licences</string>
+    <string name="settings_widget_add">Ajouter un widget</string>
+
+    <!-- Collection Faso (refonte visuelle) -->
+    <string name="role_apply_wallpaper">Mettre le fond « Paysage du Faso »</string>
+    <string name="role_wallpaper_applied">Fond « Paysage du Faso » appliqué</string>
+    <string name="wp_col_faso">Faso</string>
+    <string name="wp_faso_paysage">Paysage du Faso</string>
+    <string name="wp_faso_drapeau">Drapeau au vent</string>
+    <string name="wp_faso_etoile">Étoile dorée</string>
+    <string name="wp_faso_mosquee">Mosquée de terre la nuit</string>
+
     <!-- Organisation des pages (lot V2) -->
     <string name="edit_pages">Organiser les pages</string>
     <string name="pages_title">Pages de l’accueil</string>
