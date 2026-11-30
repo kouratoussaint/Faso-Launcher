@@ -359,7 +359,7 @@
     <string name="live_in_use">Utilisé</string>
     <string name="live_updated">Fond animé mis à jour.</string>
     <string name="live_unavailable">Ce téléphone ne permet pas de choisir un fond animé.</string>
-    <string name="rotation_short">Changement auto.</string>
+    <string name="rotation_short">Rotation des fonds</string>
     <string name="live_scene_nuit">Nuit étoilée</string>
     <string name="live_scene_nuit_desc">Étoiles qui scintillent au-dessus des collines.</string>
     <string name="live_scene_dunes">Dunes au crépuscule</string>

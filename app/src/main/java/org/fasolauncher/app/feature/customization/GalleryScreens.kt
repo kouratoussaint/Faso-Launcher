@@ -102,16 +102,15 @@ fun GalleryScreen(
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().testTag("gallery")) {
         FasoTopBar(title = stringResource(R.string.gallery_title), subtitle = stringResource(R.string.gallery_subtitle))
         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Sans icône : deux libellés courts tiennent côte à côte, sans couper de mot, à 320 dp.
             SecondaryButton(
                 stringResource(R.string.live_title),
                 onClick = onLive,
-                icon = FasoIcons.Palette,
                 modifier = Modifier.weight(1f).testTag("open_live"),
             )
             SecondaryButton(
                 stringResource(R.string.rotation_short),
                 onClick = onRotation,
-                icon = FasoIcons.Undo,
                 modifier = Modifier.weight(1f).testTag("open_rotation"),
             )
         }
