@@ -83,9 +83,16 @@ class HomeLayoutFlowTest {
         device.findObject(By.res("dock_apps_button")).click()
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), timeout)
         field.text = "sett"
-        val tile = device.wait(Until.findObject(By.text("Settings")), timeout)
-        tile.longClick()
-        device.wait(Until.findObject(By.text("Ajouter à l’accueil")), timeout).click()
+        // Un appui long injecté peut être perdu sur un émulateur lent : jusqu'à trois tentatives.
+        var add: androidx.test.uiautomator.UiObject2? = null
+        repeat(3) {
+            if (add == null) {
+                device.wait(Until.findObject(By.text("Settings")), timeout).longClick()
+                add = device.wait(Until.findObject(By.text("Ajouter à l’accueil")), 5_000)
+            }
+        }
+        assertTrue("Menu de l'application ouvert par appui long", add != null)
+        add!!.click()
         assertTrue(device.wait(Until.gone(By.res("drawer")), timeout))
 
         val item = waitFor { layout().desktopApps().firstOrNull { it.component?.startsWith("com.android.settings/") == true } }
