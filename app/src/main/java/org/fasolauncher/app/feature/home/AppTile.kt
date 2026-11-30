@@ -4,6 +4,7 @@ import android.graphics.Rect
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.fasolauncher.app.R
 import org.fasolauncher.app.container
+import org.fasolauncher.app.core.designsystem.pressScale
 import org.fasolauncher.app.core.icons.IconPacks
 import org.fasolauncher.app.core.icons.PackFrame
 import org.fasolauncher.app.core.icons.PackGlyphIcon
@@ -122,10 +125,14 @@ fun AppTile(
     val view = LocalView.current
     val holder = remember { BoundsHolder() }
     val optionsLabel = stringResource(R.string.app_menu_info)
+    val interaction = remember { MutableInteractionSource() }
     Column(
         modifier
+            .pressScale(interaction)
             .clip(RoundedCornerShape(16.dp))
             .combinedClickable(
+                interactionSource = interaction,
+                indication = ripple(),
                 role = Role.Button,
                 onClickLabel = label,
                 onLongClickLabel = optionsLabel,

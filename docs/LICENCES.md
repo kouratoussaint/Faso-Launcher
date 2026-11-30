@@ -56,6 +56,7 @@ L'écran À propos de l'application rappelle ces licences et affiche le texte OF
 | Icône monochrome (`ic_launcher_monochrome.xml`) | Simplification du logo dessinée pour l'icône thématique Android 13+ | Validée par le propriétaire le 29/11/2026. |
 | Glyphes des packs d'icônes, décors (ruban, bande Dan Fani, étoile, horizon) | Dessinés dans le code de l'application | Originaux. Validés par le propriétaire le 29/11/2026. |
 | 15 fonds d'écran | Générés par le code (`WallpaperArt.kt`) | Originaux, aucune image externe. |
+| 6 sons d'interface (`res/raw/faso_*.wav`) | Synthétisés par `tools/sounds/generate_sounds.py` (aucun échantillon externe) | Originaux, sous la licence du dépôt. |
 | Collection documentaire, catalogue de citations | — | **Vides** dans la release 1.0 (accepté par le propriétaire le 29/11/2026) : aucune photo, citation ou archive sans source, contexte, date, licence et validation humaine. |
 | Maquettes du kit | Références visuelles | Non publiées dans le dépôt ni dans l'application (droits non confirmés). |
 

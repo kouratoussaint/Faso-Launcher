@@ -303,3 +303,14 @@ requête sans action de l'utilisateur ; politique de confidentialité, fiche Pla
 
 **Limites** : packs d'icônes uniquement ; dépendance à la disponibilité de GitHub.
 
+## Lot V2 — Animations, transitions et sons (branche `feature/v2-animations-sons`)
+**Livré** (ADR 0010) : module de mouvement commun ; enfoncement des icônes ; dossiers et sélecteur de
+widgets animés ; indicateur de pages animé ; entrée de l'accueil ; transitions des réglages ; 6 sons
+originaux synthétisés, réglage « Sons de l'interface » respectant le mode silencieux/vibreur et les
+« sons des touches » d'Android ; tout désactivable via « Réduire les animations ».
+
+**Vérification locale** : lint sans erreur, 99 tests unitaires réussis dont `SoundsTest` (2).
+
+**Limites** : rendu visuel et sonore non évalué sur téléphone réel ; pas de vibrations
+personnalisées supplémentaires.
+

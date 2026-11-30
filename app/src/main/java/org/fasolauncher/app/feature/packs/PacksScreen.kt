@@ -47,6 +47,7 @@ import org.fasolauncher.app.core.packs.PackEntry
 import org.fasolauncher.app.core.packs.PackError
 import org.fasolauncher.app.core.packs.PackException
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.sound.UiSound
 
 private val SAMPLE = listOf(GlyphKind.PHONE, GlyphKind.MESSAGES, GlyphKind.CAMERA, GlyphKind.BROWSER, GlyphKind.SETTINGS)
 
@@ -135,6 +136,7 @@ fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: (
                                         try {
                                             val pack = c.packs.install(entry)
                                             info = resources.getString(installedMsg, pack.name.orEmpty())
+                                            c.sounds.play(UiSound.SUCCESS)
                                         } catch (e: PackException) {
                                             error = e.error
                                         }
