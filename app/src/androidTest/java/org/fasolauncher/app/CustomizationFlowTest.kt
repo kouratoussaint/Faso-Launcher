@@ -133,13 +133,15 @@ class CustomizationFlowTest {
         waitFor { runBlocking { c.settings.current() }.iconPackId.takeIf { it == "system" } }
     }
 
-    /** Fait défiler une rangée horizontale jusqu'à l'élément demandé. */
+    /** Fait défiler une rangée horizontale (dans les deux sens) jusqu'à l'élément demandé. */
     private fun revealInRow(row: String, tag: String): androidx.test.uiautomator.UiObject2 {
         device.wait(Until.findObject(By.res(tag)), 2_000)?.let { return it }
         val container = device.wait(Until.findObject(By.res(row)), timeout)
-        repeat(6) {
-            container.scroll(Direction.RIGHT, 0.6f)
-            device.findObject(By.res(tag))?.let { return it }
+        for (direction in listOf(Direction.RIGHT, Direction.LEFT)) {
+            repeat(8) {
+                container.scroll(direction, 0.6f)
+                device.findObject(By.res(tag))?.let { return it }
+            }
         }
         throw AssertionError("Élément $tag introuvable")
     }
