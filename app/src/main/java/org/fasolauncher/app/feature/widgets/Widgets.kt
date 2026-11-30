@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -68,6 +69,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -81,12 +83,12 @@ import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.SectionTitle
 import org.fasolauncher.app.core.designsystem.SpaceGrotesk
 import org.fasolauncher.app.core.designsystem.exposeTestTags
+import org.fasolauncher.app.core.designsystem.glassPanel
+import org.fasolauncher.app.core.i18n.dateLocale
 import org.fasolauncher.app.core.system.SystemFlows
 import org.fasolauncher.app.core.widgets.FasoWidgetHostView
 import org.fasolauncher.app.core.widgets.WidgetProvider
 import org.fasolauncher.app.core.widgets.WidgetSizing
-import org.fasolauncher.app.core.i18n.dateLocale
-import java.time.format.FormatStyle
 
 /** Types de widgets internes. */
 object InternalWidgetKind {
@@ -172,17 +174,31 @@ fun QuoteWidget(onOpenCatalog: () -> Unit, modifier: Modifier = Modifier) {
     val catalog = LocalContext.current.container.catalog
     val quotes by produceState<List<QuoteEntry>?>(null) { value = catalog.load() }
     val quote = quotes?.let { catalog.quoteOfDay(it, LocalDate.now().toEpochDay()) }
+    // Panneau vitré à liseré or (refonte) : guillemets dorés, citation, auteur et source datée.
     Box(
-        modifier.fillMaxSize().padding(6.dp).clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = 0.4f)).clickable(onClick = onOpenCatalog).padding(12.dp),
+        modifier.fillMaxSize().padding(6.dp).glassPanel(RoundedCornerShape(22.dp)).clickable(onClick = onOpenCatalog).padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (quote == null) {
             Text(stringResource(R.string.catalog_empty_title), color = Color.White, style = MaterialTheme.typography.bodySmall)
         } else {
-            Column {
-                if (quote.demo) Text(stringResource(R.string.catalog_demo_badge), color = FasoColors.Gold, style = MaterialTheme.typography.labelSmall)
-                Text("« ${quote.text} »", color = Color.White, style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic), maxLines = 4, overflow = TextOverflow.Ellipsis)
-                Text("— ${quote.creator}, ${quote.title} (${quote.date})", color = FasoColors.Gold, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(FasoIcons.Quote, null, tint = FasoColors.Gold, modifier = Modifier.size(28.dp).align(Alignment.Top))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    if (quote.demo) Text(stringResource(R.string.catalog_demo_badge), color = FasoColors.Gold, style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        "« ${quote.text} »",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 16.sp, stepSize = 1.sp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text("— ${quote.creator}", color = FasoColors.Gold, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${quote.title} (${quote.date})", color = FasoColors.Ivory.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

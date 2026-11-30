@@ -1,6 +1,127 @@
 {
   "schemaVersion": 1,
+  "quotes": [
+    {
+      "id": "it-2023-07-28-hommage",
+      "text": "Nous devons rendre hommage à nos peuples, à nos peuples qui se battent.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours au 2e sommet Russie-Afrique, Saint-Pétersbourg",
+      "sourceUrl": "https://www.wakatsera.com/2e-sommet-russie-afrique-les-verites-du-capitaine-ibrahim-traore/",
+      "date": "2023-07-28",
+      "context": "Conclusion du discours.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Texte publié par la Présidence du Faso le 28/07/2023, repris par Wakat Séra ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2023-07-28-gloire",
+      "text": "Gloire à nos peuples, dignité à nos peuples, victoire à nos peuples.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours au 2e sommet Russie-Afrique, Saint-Pétersbourg",
+      "sourceUrl": "https://www.afrique-sur7.fr/494146-depuis-la-russie-ibrahim-traore-attaque-les-presidents-marionnettes",
+      "date": "2023-07-28",
+      "context": "Derniers mots du discours.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Discours intégral publié par Afrique-sur7 ; « Gloire à nos peuples » confirmé par Wakat Séra ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-07-06-unis",
+      "text": "Soyez unis et solidaires, peuples de l’AES !",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Discours d'ouverture du 1er sommet des chefs d'État de l'AES, Niamey",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2024/07/Discours.pdf",
+      "date": "2024-07-06",
+      "context": "Appel final aux peuples du Burkina Faso, du Mali et du Niger.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription) ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-12-10-epreuves",
+      "text": "Camarades, les épreuves définissent les peuples.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille du 64e anniversaire de l'indépendance",
+      "sourceUrl": "https://www.sidwaya.info/11-decembre-2024-le-burkina-faso-nabdiquera-jamais-le-capitaine-ibrahim-traore-president-du-faso/",
+      "date": "2024-12-10",
+      "context": "Message télévisé prononcé le 10 décembre 2024.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya, quotidien public ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-03-desordre",
+      "text": "Rien de solide ne peut se construire dans le désordre.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message de lancement des Journées nationales d'engagement patriotique et de participation citoyenne (2e édition)",
+      "sourceUrl": "https://lefaso.net/IMG/pdf/message_du_pf_jeppc_25-03-2025_version_finale-15h30.pdf",
+      "date": "2025-03",
+      "context": "Thème de l'édition : « Pour l’ordre et la discipline : je m’engage ».",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié en PDF par Lefaso.net ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2024-12-10-richesses",
+      "text": "Nous sommes victimes de nos richesses.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille du 64e anniversaire de l'indépendance",
+      "sourceUrl": "https://burkina24.com/?p=389896",
+      "date": "2024-12-10",
+      "context": "Sur les causes de l'insécurité.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message à la Nation publié par Burkina 24 ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-11-modele",
+      "text": "Le Burkina Faso doit être un modèle pour inspirer d’autres peuples.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message à la Nation, veille de la Fête nationale",
+      "sourceUrl": "https://www.presidencedufaso.bf/wp-content/uploads/2025/12/MESSAGE-DU-CHEF-DE-LETAT-DU-11-DECEMBRE-2025.pdf",
+      "date": "2025-12-11",
+      "context": "Retranscription officielle d'un message oral.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Document de la Présidence du Faso (retranscription) ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    },
+    {
+      "id": "it-2025-12-23-manipulation",
+      "text": "Aucune manipulation ne peut nous amener à haïr d’autres personnes.",
+      "creator": "Capitaine Ibrahim Traoré",
+      "title": "Message au peuple de l'AES, 2e session du Collège des chefs d'État de la Confédération AES, Bamako",
+      "sourceUrl": "https://www.sidwaya.info/le-president-du-faso-au-peuple-de-laes-nous-allons-nous-developper-et-nous-affirmer/",
+      "date": "2025-12-23",
+      "context": "Appel à l'unité et au refus de la haine.",
+      "license": "Courte citation d'un discours public, source et date indiquées (droit de courte citation)",
+      "rightsEvidence": "Message publié par Sidwaya, quotidien public ; validée par le propriétaire (FasoSoft) le 2026-11-30",
+      "reviewState": "verified",
+      "tags": [
+        "discours"
+      ]
+    }
+  ],
   "wallpapers": [],
-  "quotes": [],
   "collections": []
 }

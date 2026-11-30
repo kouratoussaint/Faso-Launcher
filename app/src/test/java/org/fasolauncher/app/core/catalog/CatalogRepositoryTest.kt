@@ -26,8 +26,11 @@ class CatalogRepositoryTest {
     fun `brouillon exclu et demonstration etiquetee`() = runBlocking {
         val repo = CatalogRepository(context, db.favoriteDao())
         val quotes = repo.load()
-        assertEquals(listOf("demo-1", "demo-2"), quotes.map { it.id })
-        assertTrue(quotes.all { it.demo && it.reviewState == "verified" })
+        // Debug : 8 citations validées (production) + 2 entrées de démonstration étiquetées ; brouillon exclu.
+        assertEquals(10, quotes.size)
+        assertTrue(quotes.none { it.id == "demo-brouillon" })
+        assertEquals(listOf("demo-1", "demo-2"), quotes.filter { it.demo }.map { it.id })
+        assertTrue(quotes.all { it.reviewState == "verified" })
     }
 
     @Test
