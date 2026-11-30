@@ -333,3 +333,16 @@ activité en arrière-plan.
 **Limites** : le changement n'a lieu qu'au retour sur l'accueil (choix assumé, aucune tâche de fond) ;
 réglages non inclus dans la sauvegarde.
 
+
+## Lot V2 — Organisation des pages (branche `feature/v2-pages`)
+**Livré** (ADR 0013) : « Organiser les pages » dans le menu de l'accueil ; miniatures ; déplacement
+animé ; page principale utilisée par le bouton Accueil et à l'ouverture ; suppression confirmée d'une
+page non vide (rien n'est désinstallé, widgets libérés).
+
+**Vérification locale** : lint sans erreur, 106 tests unitaires réussis dont le nouveau test de
+`HomeLayoutRepositoryTest` (pages). `PagesFlowTest` exécuté par la CI sur émulateurs.
+
+**Limites** : pas de glisser-déposer des miniatures (boutons ← → accessibles à la place) ; la page
+principale n'est pas exportée dans la sauvegarde (elle redevient la première après restauration).
+
+Le lot V2 hors ligne (gestes, rotation des fonds, organisation des pages) est ainsi complet.

@@ -319,6 +319,32 @@ class HomeLayoutRepository(private val db: FasoDatabase) {
         true
     }
 
+    /** Déplace une page à la position [to] ; les autres pages sont renumérotées. */
+    suspend fun movePage(pageId: Long, to: Int): Boolean = db.withTransaction {
+        val pages = dao.pages().sortedBy { it.position }.toMutableList()
+        val from = pages.indexOfFirst { it.id == pageId }
+        if (from < 0) return@withTransaction false
+        val target = to.coerceIn(0, pages.lastIndex)
+        if (target == from) return@withTransaction false
+        pages.add(target, pages.removeAt(from))
+        dao.updatePages(pages.mapIndexed { i, p -> p.copy(position = i) })
+        true
+    }
+
+    /**
+     * Supprime une page ET son contenu : les applications sont retirées de l'accueil (jamais
+     * désinstallées), les dossiers et widgets supprimés. Refusé s'il ne reste qu'une page.
+     * Retourne les identifiants de widgets Android à libérer, ou null si refusé.
+     */
+    suspend fun deletePageWithItems(pageId: Long, spec: GridSpec): List<Int>? = db.withTransaction {
+        val pages = dao.pages()
+        if (pages.size <= 1 || pages.none { it.id == pageId }) return@withTransaction null
+        val freed = dao.desktopItems(pageId).flatMap { removeItem(it.id, spec) }
+        dao.deletePage(pageId)
+        dao.updatePages(dao.pages().sortedBy { it.position }.mapIndexed { i, p -> p.copy(position = i) })
+        freed
+    }
+
     // ------------------------------------------------------------------ réglages de grille
 
     /** Réagence toutes les pages et le dock pour une nouvelle taille de grille (aucune perte d'élément). */

@@ -314,4 +314,32 @@ class HomeLayoutRepositoryTest {
         repo.addWidget("provider", 1, 1, spec, null, appWidgetId = 88)
         assertEquals(listOf(88), repo.restore(plan))
     }
+
+    @Test
+    fun `pages deplacees et page supprimee avec son contenu, jamais la derniere`() = runBlocking {
+        repo.initializeIfEmpty(spec, listOf(app(1), app(2)), emptyList())
+        val first = repo.snapshot().pages.single().id
+        val second = repo.addPage()
+        val third = repo.addPage()
+        repo.addApp(key(30), "Trente", spec, second)
+        repo.addWidget("provider", 1, 1, spec, second, appWidgetId = 55)
+        assertEquals(listOf(first, second, third), repo.snapshot().pages.map { it.id })
+
+        assertTrue(repo.movePage(third, 0))
+        assertEquals(listOf(third, first, second), repo.snapshot().pages.map { it.id })
+        assertFalse("Déjà à cette place", repo.movePage(third, 0))
+        assertTrue(repo.movePage(third, 99)) // borné à la dernière position
+        assertEquals(listOf(first, second, third), repo.snapshot().pages.map { it.id })
+
+        val freed = repo.deletePageWithItems(second, spec)
+        assertEquals(listOf(55), freed)
+        val after = repo.snapshot()
+        assertEquals(listOf(first, third), after.pages.map { it.id })
+        assertEquals(listOf(0, 1), after.pages.map { it.position })
+        assertTrue(after.pages.flatMap { it.items }.none { it.appKey == key(30) })
+
+        assertEquals(emptyList<Int>(), repo.deletePageWithItems(third, spec))
+        assertNull("La dernière page est conservée", repo.deletePageWithItems(first, spec))
+        assertEquals(2, repo.snapshot().pages.single().items.size)
+    }
 }

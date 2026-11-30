@@ -43,6 +43,7 @@ sans Internet ; seules la météo et les packs à télécharger, facultatifs, ut
 • Logiciel libre (licence GNU GPL v3), code source public
 
 **Vivant et discret**
+• Pages organisables : miniatures, ordre, page principale
 • Animations douces (dossiers, pages, écrans), désactivables
 • Sons d'interface originaux, muets en mode silencieux ou vibreur
 
