@@ -131,6 +131,7 @@ import org.fasolauncher.app.core.designsystem.ConfirmDialog
 import org.fasolauncher.app.core.designsystem.FasoColors
 import org.fasolauncher.app.core.designsystem.FasoIcons
 import org.fasolauncher.app.core.designsystem.FasoMotion
+import org.fasolauncher.app.core.designsystem.glassPanel
 import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.LocalReduceMotion
 import org.fasolauncher.app.core.designsystem.exposeTestTags
@@ -962,8 +963,8 @@ private fun HomeDock(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(Color.Black.copy(alpha = 0.30f))
+            // Dock vitré (maquette 04) : translucide, liseré clair et ombre douce.
+            .glassPanel(RoundedCornerShape(30.dp), tint = Color(0xFF041F17), alpha = 0.55f, gold = false, elevation = 8.dp)
             .onGloballyPositioned { drag.dockBounds = it.boundsInRoot() }
             .padding(horizontal = 6.dp, vertical = 8.dp)
             .semantics { contentDescription = dockLabel }

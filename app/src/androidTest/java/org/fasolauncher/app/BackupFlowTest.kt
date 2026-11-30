@@ -92,17 +92,15 @@ class BackupFlowTest {
 
     @Test
     fun boutons_des_reglages_ouvrent_le_selecteur_de_documents_du_systeme() {
+        // Réglages > Sauvegarde et restauration (rubrique de la maquette 12).
         context.startActivity(
             Intent(context, SettingsActivity::class.java)
-                .putExtra(SettingsActivity.EXTRA_SCREEN, "ABOUT")
+                .putExtra(SettingsActivity.EXTRA_SCREEN, "BACKUP")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
-        assertTrue(device.wait(Until.hasObject(By.res("about")), timeout))
-        device.pressBack()
-        val row = device.wait(Until.findObject(By.res("settings_list")), timeout)
-        assertTrue(row != null)
-        val export = device.findObject(By.res("row_backup_export"))
-            ?: device.findObject(By.scrollable(true)).scrollUntil(androidx.test.uiautomator.Direction.DOWN, Until.findObject(By.res("row_backup_export")))
+        assertTrue(device.wait(Until.hasObject(By.res("backup_hub")), timeout))
+        val export = device.wait(Until.findObject(By.res("row_backup_export")), timeout)
+        assertTrue(export != null)
         screenshot("50_reglages_sauvegarde")
         export.click()
         // Sélecteur de documents du système (DocumentsUI), au premier plan devant Faso Launcher.
@@ -113,12 +111,16 @@ class BackupFlowTest {
         screenshot("51_selecteur_sauvegarde")
         // Le sélecteur peut afficher le clavier (nom du fichier) : un premier Retour ne ferme que lui.
         repeat(3) {
-            if (!device.hasObject(By.res("settings_list"))) {
+            if (!device.hasObject(By.res("backup_hub"))) {
                 device.pressBack()
-                device.wait(Until.hasObject(By.res("settings_list")), 3_000)
+                device.wait(Until.hasObject(By.res("backup_hub")), 3_000)
             }
         }
-        assertTrue("Retour aux réglages après fermeture du sélecteur", device.hasObject(By.res("settings_list")))
+        assertTrue("Retour aux réglages après fermeture du sélecteur", device.hasObject(By.res("backup_hub")))
+        // Retour : l'écran Réglages réorganisé s'affiche.
+        device.pressBack()
+        assertTrue(device.wait(Until.hasObject(By.res("settings_list")), timeout))
+        screenshot("52_reglages_maquette")
     }
 
     private fun shell(cmd: String): String {

@@ -90,7 +90,7 @@ object ThemeCatalog {
         ),
         light = light(FasoTokens.DEEP_GREEN, FasoTokens.IVORY),
         iconPackId = "original",
-        wallpaperId = "abstrait_drapeau",
+        wallpaperId = "faso_paysage",
         swatches = listOf(FasoTokens.GREEN, FasoTokens.RED, FasoTokens.GOLD),
     )
 

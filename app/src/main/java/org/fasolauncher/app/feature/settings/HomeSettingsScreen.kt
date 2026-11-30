@@ -61,17 +61,30 @@ interface HomeSettingsActions {
     fun resetHome()
 }
 
+/** Partie des réglages de l'accueil affichée (une rubrique par entrée de l'écran Réglages). */
+enum class HomeSection { HOME, DRAWER, GESTURES }
+
 /** F13 — Réglages de l'écran d'accueil (appliqués immédiatement, réinitialisation confirmée). */
 @Composable
-fun HomeSettingsScreen(settings: LauncherSettings, actions: HomeSettingsActions, onBack: () -> Unit) {
+fun HomeSettingsScreen(settings: LauncherSettings, actions: HomeSettingsActions, onBack: () -> Unit, section: HomeSection = HomeSection.HOME) {
     val p = LocalFasoPalette.current
     var confirmReset by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("home_settings")) {
-        FasoTopBar(title = stringResource(R.string.hs_title), subtitle = stringResource(R.string.hs_subtitle), onBack = onBack)
+    val tag = when (section) {
+        HomeSection.HOME -> "home_settings"
+        HomeSection.DRAWER -> "drawer_settings"
+        HomeSection.GESTURES -> "gesture_settings"
+    }
+    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag(tag)) {
+        when (section) {
+            HomeSection.HOME -> FasoTopBar(title = stringResource(R.string.hs_title), subtitle = stringResource(R.string.hs_subtitle), onBack = onBack)
+            HomeSection.DRAWER -> FasoTopBar(title = stringResource(R.string.settings_drawer), subtitle = stringResource(R.string.settings_drawer_body), onBack = onBack)
+            HomeSection.GESTURES -> FasoTopBar(title = stringResource(R.string.gestures_title), subtitle = stringResource(R.string.settings_gestures_body), onBack = onBack)
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (section == HomeSection.HOME) {
             SectionTitle(stringResource(R.string.hs_grid))
             ChoiceRow(stringResource(R.string.hs_columns), LauncherSettings.COLUMN_RANGE.toList(), settings.gridColumns, "hs_columns") {
                 actions.setGrid(it, settings.gridRows)
@@ -97,17 +110,22 @@ fun HomeSettingsScreen(settings: LauncherSettings, actions: HomeSettingsActions,
             SectionTitle(stringResource(R.string.hs_dock))
             ChoiceRow(stringResource(R.string.hs_dock_slots), LauncherSettings.DOCK_RANGE.toList(), settings.dockSlots, "hs_dock") { actions.setDockSlots(it) }
             SwitchRow(stringResource(R.string.hs_dock_button), null, settings.showDockAppsButton, "hs_dock_button", actions::setDockButton)
+            }
+            if (section == HomeSection.DRAWER) {
 
             SectionTitle(stringResource(R.string.hs_drawer))
             ChoiceRow(stringResource(R.string.hs_drawer_columns), LauncherSettings.COLUMN_RANGE.toList(), settings.drawerColumns, "hs_drawer") {
                 actions.setDrawerColumns(it)
             }
 
-            GestureSettings(settings, actions::setGesture)
+            }
+            if (section == HomeSection.GESTURES) GestureSettings(settings, actions::setGesture)
 
+            if (section == HomeSection.HOME) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.hs_reset_body), color = p.onSurfaceMuted, style = MaterialTheme.typography.bodyMedium)
             SecondaryButton(stringResource(R.string.hs_reset), onClick = { confirmReset = true }, icon = FasoIcons.Undo, modifier = Modifier.fillMaxWidth().testTag("hs_reset"))
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

@@ -8,6 +8,8 @@ import org.fasolauncher.app.R
 
 /** Collections de la galerie. */
 enum class WallpaperCollection(@StringRes val nameRes: Int) {
+    /** Couleurs et paysages du Faso (illustrations originales, sans personne représentée). */
+    FASO(R.string.wp_col_faso),
     PATRIMOINE(R.string.wp_col_patrimoine),
     CULTURE(R.string.wp_col_culture),
     NATURE(R.string.wp_col_nature),
@@ -39,6 +41,10 @@ data class WallpaperSpec(
 
 object WallpaperCatalog {
     val ALL: List<WallpaperSpec> = listOf(
+        WallpaperSpec("faso_paysage", WallpaperCollection.FASO, R.string.wp_faso_paysage, true) { c, w, h -> FasoArt.landscape(c, w, h) },
+        WallpaperSpec("faso_drapeau_vent", WallpaperCollection.FASO, R.string.wp_faso_drapeau, true) { c, w, h -> FasoArt.flagInWind(c, w, h) },
+        WallpaperSpec("faso_etoile", WallpaperCollection.FASO, R.string.wp_faso_etoile, true) { c, w, h -> FasoArt.radiantStar(c, w, h) },
+        WallpaperSpec("faso_mosquee_nuit", WallpaperCollection.FASO, R.string.wp_faso_mosquee, true) { c, w, h -> FasoArt.mosqueNight(c, w, h) },
         WallpaperSpec("patrimoine_facade_ocre", WallpaperCollection.PATRIMOINE, R.string.wp_facade_ocre, false) { c, w, h -> WallpaperArt.facade(c, w, h, night = false) },
         WallpaperSpec("patrimoine_motifs_muraux", WallpaperCollection.PATRIMOINE, R.string.wp_motifs_muraux, true) { c, w, h -> WallpaperArt.facade(c, w, h, night = true) },
         WallpaperSpec("patrimoine_greniers", WallpaperCollection.PATRIMOINE, R.string.wp_greniers, true) { c, w, h -> WallpaperArt.granaries(c, w, h) },

@@ -390,3 +390,11 @@ traducteurs et relecteurs natifs (deux par langue), à désigner par le proprié
 
 **Vérification locale** : lint sans avertissement, 120 tests unitaires réussis dont `AppLocaleTest` ;
 aller-retour de l'outil sur une traduction factice (non livrée). `PseudoLocaleTest` exécuté par la CI.
+
+## Refonte visuelle (branche `feature/refonte-visuelle`)
+**Livré** (ADR 0018) : relief (icônes, tuiles, cartes), horloge vitrée dorée avec météo en cache,
+dock vitré, collection « Faso » (4 illustrations originales), fond proposé à la fin de l'accueil,
+réglages réorganisés selon la maquette 12 (bannière, 8 rubriques, sous-menus).
+
+**En attente du propriétaire** : validation des citations proposées (sources fournies) ; photos du
+capitaine avec source et droit d'usage s'il souhaite une collection « Hommage » photographique.
