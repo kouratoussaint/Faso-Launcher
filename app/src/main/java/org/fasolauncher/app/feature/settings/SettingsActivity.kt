@@ -489,6 +489,7 @@ class SettingsActivity : ComponentActivity() {
                     settings = settings,
                     onApply = { id -> scope.launch { c.settings.setIconPack(id) } },
                     onBack = ::pop,
+                    onOpenGallery = { stack = listOf(tab(CustomTab.GALLERY)) },
                 )
                 current == Screen.ICONS.name -> IconsScreen(
                     settings = settings,

@@ -1,15 +1,18 @@
 package org.fasolauncher.app.feature.packs
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -25,10 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -46,8 +53,10 @@ import org.fasolauncher.app.core.icons.PackGlyphIcon
 import org.fasolauncher.app.core.packs.PackEntry
 import org.fasolauncher.app.core.packs.PackError
 import org.fasolauncher.app.core.packs.PackException
+import org.fasolauncher.app.core.packs.PackValidator
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.sound.UiSound
+import org.fasolauncher.app.core.wallpaper.WallpaperCatalog
 
 private val SAMPLE = listOf(GlyphKind.PHONE, GlyphKind.MESSAGES, GlyphKind.CAMERA, GlyphKind.BROWSER, GlyphKind.SETTINGS)
 
@@ -64,7 +73,7 @@ private fun errorText(error: PackError): String = stringResource(
 
 /** Packs à télécharger : aucune requête avant l'appui explicite sur « Afficher les packs ». */
 @Composable
-fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: () -> Unit) {
+fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: () -> Unit, onOpenGallery: () -> Unit = {}) {
     val p = LocalFasoPalette.current
     val c = LocalContext.current.container
     val scope = rememberCoroutineScope()
@@ -109,17 +118,36 @@ fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: (
                 list.forEach { entry ->
                     val installedVersion = versions[entry.id]
                     val installedPack = IconPacks.downloaded[entry.id]
+                    val isWallpapers = entry.type == PackValidator.TYPE_WALLPAPERS
+                    val recipes = WallpaperCatalog.downloaded.values.filter { it.packId == entry.id }.sortedBy { it.id }
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface).padding(14.dp).testTag("pack_entry_${entry.id}"),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(entry.name, style = MaterialTheme.typography.titleMedium, color = p.onBackground)
+                        Text(
+                            stringResource(if (isWallpapers) R.string.packs_type_wallpapers else R.string.packs_type_icons),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = p.accent,
+                        )
                         if (entry.description.isNotBlank()) Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = p.onSurfaceMuted)
                         Text(
                             stringResource(R.string.packs_by, entry.author.ifBlank { "—" }, entry.version, entry.license.ifBlank { "—" }),
                             style = MaterialTheme.typography.labelSmall,
                             color = p.onSurfaceMuted,
                         )
+                        if (isWallpapers && recipes.isNotEmpty()) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                recipes.take(4).forEach { spec ->
+                                    Canvas(
+                                        Modifier.width(52.dp).aspectRatio(0.56f).clip(RoundedCornerShape(10.dp))
+                                            .semantics { contentDescription = spec.name.orEmpty() },
+                                    ) {
+                                        drawIntoCanvas { spec.render(it.nativeCanvas, size.width.toInt(), size.height.toInt()) }
+                                    }
+                                }
+                            }
+                        }
                         if (installedPack != null) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SAMPLE.forEach { g -> PackGlyphIcon(installedPack, shape, g, 36.dp) }
@@ -134,8 +162,8 @@ fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: (
                                     error = null
                                     scope.launch {
                                         try {
-                                            val pack = c.packs.install(entry)
-                                            info = resources.getString(installedMsg, pack.name.orEmpty())
+                                            val name = c.packs.install(entry)
+                                            info = resources.getString(installedMsg, name)
                                             c.sounds.play(UiSound.SUCCESS)
                                         } catch (e: PackException) {
                                             error = e.error
@@ -146,6 +174,26 @@ fun PacksScreen(settings: LauncherSettings, onApply: (String) -> Unit, onBack: (
                                 icon = FasoIcons.Download,
                                 modifier = Modifier.fillMaxWidth().testTag("pack_install_${entry.id}"),
                             )
+                            // Boutons empilés : libellés entiers sur petit écran et en grande police.
+                            isWallpapers -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                SecondaryButton(
+                                    stringResource(R.string.packs_open_gallery),
+                                    onClick = onOpenGallery,
+                                    icon = FasoIcons.Image,
+                                    modifier = Modifier.fillMaxWidth().testTag("pack_gallery_${entry.id}"),
+                                )
+                                SecondaryButton(
+                                    stringResource(R.string.packs_delete),
+                                    onClick = {
+                                        scope.launch {
+                                            c.packs.remove(entry.id)
+                                            info = resources.getString(R.string.packs_removed)
+                                        }
+                                    },
+                                    icon = FasoIcons.Trash,
+                                    modifier = Modifier.fillMaxWidth().testTag("pack_remove_${entry.id}"),
+                                )
+                            }
                             settings.iconPackId == entry.id -> Text(stringResource(R.string.packs_in_use), color = p.accent, modifier = Modifier.testTag("pack_in_use_${entry.id}"))
                             else -> SecondaryButton(
                                 stringResource(R.string.packs_apply),

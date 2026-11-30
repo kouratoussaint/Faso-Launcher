@@ -342,6 +342,13 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Packs de fonds d'écran (lot V3) -->
+    <string name="wp_col_telecharges">Téléchargés</string>
+    <string name="packs_type_icons">Pack d’icônes</string>
+    <string name="packs_type_wallpapers">Pack de fonds d’écran</string>
+    <string name="packs_open_gallery">Voir dans la galerie</string>
+    <string name="packs_delete">Supprimer</string>
+
     <!-- Fonds animés (lot V3) -->
     <string name="live_wp_label">Faso Launcher – fonds animés</string>
     <string name="live_wp_description">Scènes animées originales, économes en énergie.</string>
@@ -352,7 +359,7 @@
     <string name="live_in_use">Utilisé</string>
     <string name="live_updated">Fond animé mis à jour.</string>
     <string name="live_unavailable">Ce téléphone ne permet pas de choisir un fond animé.</string>
-    <string name="rotation_short">Changement auto.</string>
+    <string name="rotation_short">Rotation des fonds</string>
     <string name="live_scene_nuit">Nuit étoilée</string>
     <string name="live_scene_nuit_desc">Étoiles qui scintillent au-dessus des collines.</string>
     <string name="live_scene_dunes">Dunes au crépuscule</string>
@@ -457,8 +464,8 @@
 
     <!-- Packs téléchargeables (lot V2) -->
     <string name="packs_title">Packs à télécharger</string>
-    <string name="packs_subtitle">Nouveaux packs d’icônes, facultatifs</string>
-    <string name="packs_explain">Les packs sont de simples fichiers de couleurs, publiés et relus dans le dépôt public de Faso Launcher sur GitHub. Aucun code n’est téléchargé. Chaque fichier est vérifié (empreinte, format, lisibilité) avant installation.</string>
+    <string name="packs_subtitle">Icônes et fonds d’écran, facultatifs</string>
+    <string name="packs_explain">Les packs sont de simples fichiers de données (couleurs et styles de dessin, quelques centaines d’octets), publiés et relus dans le dépôt public de Faso Launcher sur GitHub. Aucun code ni aucune image n’est téléchargé : les fonds sont dessinés sur votre téléphone. Chaque fichier est vérifié (empreinte, format, lisibilité) avant installation.</string>
     <string name="packs_privacy">Rien n’est téléchargé tant que vous n’appuyez pas sur le bouton ci-dessous. La connexion se fait en HTTPS vers raw.githubusercontent.com (GitHub), qui voit l’adresse IP de connexion ; aucune donnée personnelle n’est envoyée.</string>
     <string name="packs_load">Afficher les packs disponibles</string>
     <string name="packs_loading">Chargement…</string>

@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Valide les packs de packs/icons/ et (ré)écrit packs/index.json (empreintes SHA-256, tailles).
+"""Valide les packs de packs/icons/ et packs/wallpapers/ et (ré)écrit packs/index.json
+(empreintes SHA-256, tailles).
 
 Usage : python3 tools/packs/build_index.py [--check]
 --check : n'écrit rien, échoue si l'index n'est pas à jour (utilisé en revue de PR).
 Règles identiques à PackValidator (application) : identifiant dl_…, couleurs opaques,
-contraste du glyphe >= 3:1 sur les deux teintes du fond, taille <= 16 Ko.
+contraste du glyphe >= 3:1 sur les deux teintes du fond, taille <= 16 Ko ; fonds d'écran :
+1 à 12 recettes, identifiants uniques, style connu, nombre de couleurs adapté, couleurs opaques.
 """
 import hashlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "packs"
 ID = re.compile(r"^dl_[a-z0-9_]{2,30}$")
 COLOR = re.compile(r"^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
+RECIPE_ID = re.compile(r"^[a-z0-9_]{2,20}$")
+# Styles connus de l'application (RecipeStyle) et nombre minimal de couleurs.
+STYLES = {"gradient": 2, "waves": 3, "rays": 3, "rhombus": 2, "stars": 3}
 
 def argb(v):
     if not COLOR.match(v): raise ValueError(f"couleur invalide : {v}")
@@ -47,6 +52,25 @@ def main():
         entries.append({
             "id": p["id"], "type": "icons", "name": p["name"], "description": p.get("description", ""),
             "version": p["version"], "file": f"icons/{f.name}", "sha256": hashlib.sha256(raw).hexdigest(),
+            "size": len(raw), "author": p.get("author", ""), "license": p.get("license", ""),
+        })
+    for f in sorted((ROOT / "wallpapers").glob("*.json")):
+        raw = f.read_bytes()
+        if len(raw) > 16 * 1024: raise SystemExit(f"{f.name} : plus de 16 Ko")
+        p = json.loads(raw)
+        assert p["format"] == "faso-launcher-pack" and p["type"] == "wallpapers" and p["schemaVersion"] == 1, f.name
+        assert ID.match(p["id"]) and f.name == p["id"][3:] + ".json", f"{f.name} : identifiant/nom de fichier"
+        walls = p["wallpapers"]
+        if not 1 <= len(walls) <= 12: raise SystemExit(f"{f.name} : 1 à 12 fonds")
+        if len({w["id"] for w in walls}) != len(walls): raise SystemExit(f"{f.name} : fonds en double")
+        for w in walls:
+            if not RECIPE_ID.match(w["id"]) or not w["name"].strip(): raise SystemExit(f"{f.name} : fond invalide {w['id']}")
+            if w["style"] not in STYLES: raise SystemExit(f"{f.name} : style inconnu {w['style']}")
+            if not STYLES[w["style"]] <= len(w["colors"]) <= 6: raise SystemExit(f"{f.name} : couleurs de {w['id']}")
+            for c in w["colors"]: argb(c)
+        entries.append({
+            "id": p["id"], "type": "wallpapers", "name": p["name"], "description": p.get("description", ""),
+            "version": p["version"], "file": f"wallpapers/{f.name}", "sha256": hashlib.sha256(raw).hexdigest(),
             "size": len(raw), "author": p.get("author", ""), "license": p.get("license", ""),
         })
     index = {"format": "faso-launcher-packs", "schemaVersion": 1, "packs": entries}

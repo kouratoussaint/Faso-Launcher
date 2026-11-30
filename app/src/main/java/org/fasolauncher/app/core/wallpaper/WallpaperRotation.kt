@@ -124,7 +124,7 @@ class WallpaperRotation(
     suspend fun rotateNow(): WallpaperRef? = mutex.withLock { applyNext(settings.first()) }
 
     private suspend fun applyNext(s: RotationSettings): WallpaperRef? {
-        val candidates = RotationPlan.candidates(s.source, WallpaperCatalog.ALL, wallpapers.importedFiles())
+        val candidates = RotationPlan.candidates(s.source, WallpaperCatalog.all(), wallpapers.importedFiles())
         val next = RotationPlan.next(candidates, s.lastRef) ?: return null
         val target = if (s.lockScreenToo) WallpaperTarget.BOTH else WallpaperTarget.HOME
         try {

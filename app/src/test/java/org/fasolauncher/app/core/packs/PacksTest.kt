@@ -76,8 +76,9 @@ class PacksTest {
         val badFile = ok.replace("icons/aa.json", "../secret.json")
         val badSha = ok.replace("a".repeat(64), "zz")
         val tooBig = ok.replace("\"size\":10", "\"size\":999999")
-        val other = ok.replace("\"icons\",", "\"wallpapers\",")
-        val text = """{"format":"faso-launcher-packs","schemaVersion":1,"packs":[$ok,$badId,$badFile,$badSha,$tooBig,$other,$ok]}"""
+        val other = ok.replace("\"icons\",", "\"themes\",")
+        val wrongDir = ok.replace("\"icons\",", "\"wallpapers\",")
+        val text = """{"format":"faso-launcher-packs","schemaVersion":1,"packs":[$ok,$badId,$badFile,$badSha,$tooBig,$other,$wrongDir,$ok]}"""
         assertEquals(listOf("dl_aa"), PackValidator.parseIndex(text).map { it.id })
         assertEquals(emptyList<PackEntry>(), PackValidator.parseIndex("""{"format":"faso-launcher-packs","schemaVersion":2,"packs":[$ok]}"""))
         assertEquals(PackError.INVALID, error { PackValidator.parseIndex("""{"format":"x","schemaVersion":1}""") })
@@ -92,6 +93,7 @@ class PacksTest {
     fun tearDown() {
         dir.deleteRecursively()
         IconPacks.downloaded.clear()
+        org.fasolauncher.app.core.wallpaper.WallpaperCatalog.downloaded.clear()
     }
 
     private class FakeHttp(val files: Map<String, String>) : HttpGet {
@@ -145,13 +147,70 @@ class PacksTest {
         val entries = PackValidator.parseIndex(File(root, "index.json").readText())
         assertTrue("Au moins un pack publié", entries.isNotEmpty())
         entries.forEach { e ->
-            val installed = PackValidator.verifyDownload(File(root, e.file).readBytes(), e)
-            assertEquals(e.name, installed.pack.name)
+            val name = if (e.type == PackValidator.TYPE_WALLPAPERS) {
+                PackValidator.verifyWallpaperDownload(File(root, e.file).readBytes(), e).name
+            } else {
+                PackValidator.verifyDownload(File(root, e.file).readBytes(), e).pack.name
+            }
+            assertEquals(e.name, name)
         }
-        assertEquals(
-            "Chaque fichier de packs/icons est référencé par l'index",
-            File(root, "icons").list().orEmpty().sorted(),
-            entries.map { it.file.removePrefix("icons/") }.sorted(),
+        for (dir in listOf("icons", "wallpapers")) {
+            assertEquals(
+                "Chaque fichier de packs/$dir est référencé par l'index",
+                File(root, dir).list().orEmpty().sorted(),
+                entries.filter { it.file.startsWith("$dir/") }.map { it.file.removePrefix("$dir/") }.sorted(),
+            )
+        }
+        assertTrue("Au moins un pack de fonds", entries.any { it.type == PackValidator.TYPE_WALLPAPERS })
+    }
+
+    // ------------------------------------------------------------------ packs de fonds
+
+    private fun wallJson(id: String = "dl_fonds", version: Int = 1, walls: String = """{"id":"aube","name":"Aube","style":"gradient","colors":["#102030","#F0C040"]}""") =
+        """{"format":"faso-launcher-pack","schemaVersion":1,"type":"wallpapers","id":"$id","name":"Fonds","version":$version,"wallpapers":[$walls]}"""
+
+    @Test
+    fun `pack de fonds conforme accepte, contenus non conformes refuses`() {
+        val ok = PackValidator.parseWallpaperPack(wallJson())
+        assertEquals("dl_fonds", ok.id)
+        assertEquals(org.fasolauncher.app.core.wallpaper.RecipeStyle.GRADIENT, ok.recipes.single().style)
+        assertEquals(0xFF102030.toInt(), ok.recipes.single().colors.first())
+        val bad = listOf(
+            wallJson(walls = """{"id":"aube","name":"Aube","style":"inconnu","colors":["#102030","#F0C040"]}"""),
+            wallJson(walls = """{"id":"aube","name":"Aube","style":"waves","colors":["#102030","#F0C040"]}"""),
+            wallJson(walls = """{"id":"aube","name":"Aube","style":"gradient","colors":["#00102030","#F0C040"]}"""),
+            wallJson(walls = """{"id":"AUBE","name":"Aube","style":"gradient","colors":["#102030","#F0C040"]}"""),
+            wallJson(walls = """{"id":"aube","name":" ","style":"gradient","colors":["#102030","#F0C040"]}"""),
+            wallJson(walls = """{"id":"aube","name":"A","style":"gradient","colors":["#102030","#F0C040"]},{"id":"aube","name":"B","style":"gradient","colors":["#102030","#F0C040"]}"""),
+            wallJson(walls = (1..13).joinToString(",") { """{"id":"f$it","name":"F","style":"gradient","colors":["#102030","#F0C040"]}""" }),
+            wallJson(walls = ""),
+            wallJson(walls = """{"id":"aube","name":"Aube","style":"gradient","colors":["#1","#2","#3","#4","#5","#6","#7"]}"""),
+            wallJson(id = "fonds"),
+            packJson(),
         )
+        bad.forEach { assertEquals(it, PackError.INVALID, error { PackValidator.parseWallpaperPack(it) }) }
+    }
+
+    @Test
+    fun `installation d'un pack de fonds, galerie alimentee, suppression`() = runBlocking {
+        val json = wallJson()
+        val entry = PackEntry(
+            id = "dl_fonds", type = "wallpapers", name = "Fonds", version = 1, file = "wallpapers/fonds.json",
+            sha256 = PackValidator.sha256(json.toByteArray()), size = json.toByteArray().size,
+        )
+        val repo = PackRepository(dir, FakeHttp(mapOf("wallpapers/fonds.json" to json)), baseUrl = "https://x/packs/")
+        assertEquals("Fonds", repo.install(entry))
+        val spec = org.fasolauncher.app.core.wallpaper.WallpaperCatalog.byId("dl_fonds__aube")
+        assertEquals("Aube", spec?.name)
+        assertEquals(org.fasolauncher.app.core.wallpaper.WallpaperCollection.TELECHARGES, spec?.collection)
+        assertEquals(1, repo.versions.value["dl_fonds"])
+
+        org.fasolauncher.app.core.wallpaper.WallpaperCatalog.downloaded.clear()
+        PackRepository(dir, FakeHttp(emptyMap())).loadInstalled()
+        assertTrue("Rechargé depuis le disque", org.fasolauncher.app.core.wallpaper.WallpaperCatalog.byId("dl_fonds__aube") != null)
+
+        repo.remove("dl_fonds")
+        assertEquals(null, org.fasolauncher.app.core.wallpaper.WallpaperCatalog.byId("dl_fonds__aube"))
+        assertEquals(PackError.INTEGRITY, error { runBlocking { repo.install(entry.copy(sha256 = "0".repeat(64))) } })
     }
 }
