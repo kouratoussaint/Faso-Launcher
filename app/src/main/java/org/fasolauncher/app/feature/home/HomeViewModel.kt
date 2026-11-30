@@ -197,6 +197,24 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     fun addPage() = viewModelScope.launch { c.layout.addPage() }
 
+    fun movePage(pageId: Long, to: Int) = viewModelScope.launch {
+        if (c.layout.movePage(pageId, to)) c.sounds.play(UiSound.DROP)
+    }
+
+    fun setHomePage(pageId: Long) = viewModelScope.launch {
+        c.settings.setHomePage(pageId)
+        message(R.string.pages_home_set)
+    }
+
+    /** Supprime une page et son contenu (applications retirées de l'accueil, jamais désinstallées). */
+    fun deletePageWithItems(pageId: Long) = viewModelScope.launch {
+        val freed = c.layout.deletePageWithItems(pageId, spec) ?: return@launch
+        freed.forEach(c.widgets::deleteId)
+        if (settings.value.homePageId == pageId) c.settings.setHomePage(null)
+        c.sounds.play(UiSound.DELETE)
+        message(R.string.pages_deleted)
+    }
+
     fun deletePage(pageId: Long) = viewModelScope.launch {
         if (!c.layout.deletePageIfEmpty(pageId)) message(R.string.home_page_not_empty)
     }

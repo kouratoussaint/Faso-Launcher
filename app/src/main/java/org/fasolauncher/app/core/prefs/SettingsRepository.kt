@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
@@ -41,6 +42,8 @@ data class LauncherSettings(
     val swipeUpAction: String? = null,
     val swipeDownAction: String? = null,
     val doubleTapAction: String? = null,
+    /** Page affichée par le bouton Accueil (null : la première). */
+    val homePageId: Long? = null,
     val drawerColumns: Int = DEFAULT_COLUMNS,
 ) {
     fun gesture(kind: GestureKind): GestureAction = GestureCodec.decode(
@@ -91,6 +94,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val swipeUp = stringPreferencesKey("gesture_swipe_up")
         val swipeDown = stringPreferencesKey("gesture_swipe_down")
         val doubleTap = stringPreferencesKey("gesture_double_tap")
+        val homePage = longPreferencesKey("home_page_id")
         val drawerColumns = intPreferencesKey("drawer_columns")
     }
 
@@ -120,6 +124,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             swipeUpAction = this[Keys.swipeUp],
             swipeDownAction = this[Keys.swipeDown],
             doubleTapAction = this[Keys.doubleTap],
+            homePageId = this[Keys.homePage],
             drawerColumns = (this[Keys.drawerColumns] ?: d.drawerColumns).coerceIn(LauncherSettings.COLUMN_RANGE),
         )
     }
@@ -138,6 +143,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setDarkMode(mode: DarkMode) = store.edit { it[Keys.darkMode] = mode.name }
     suspend fun setReduceMotion(reduce: Boolean) = store.edit { it[Keys.reduceMotion] = reduce }
     suspend fun setSoundsEnabled(enabled: Boolean) = store.edit { it[Keys.sounds] = enabled }
+
+    suspend fun setHomePage(pageId: Long?) = store.edit { if (pageId == null) it.remove(Keys.homePage) else it[Keys.homePage] = pageId }
 
     suspend fun setGesture(kind: GestureKind, action: GestureAction) = store.edit {
         it[keyOf(kind)] = GestureCodec.encode(action)
@@ -164,6 +171,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
 
     /** Restaure les réglages d'une sauvegarde en une seule écriture (valeurs bornées). */
     suspend fun restore(b: org.fasolauncher.app.core.backup.BackupSettings) = store.edit {
+        // Les pages restaurées reçoivent de nouveaux identifiants : la page principale redevient la première.
+        it.remove(Keys.homePage)
         it[Keys.gridColumns] = b.gridColumns.coerceIn(LauncherSettings.COLUMN_RANGE)
         it[Keys.gridRows] = b.gridRows.coerceIn(LauncherSettings.ROW_RANGE)
         it[Keys.dockSlots] = b.dockSlots.coerceIn(LauncherSettings.DOCK_RANGE)

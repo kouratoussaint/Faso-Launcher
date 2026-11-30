@@ -200,6 +200,7 @@ fun HomeScreen(
     var renameTarget by remember { mutableStateOf<HomeItemEntity?>(null) }
     var confirmRemoveFolder by remember { mutableStateOf<HomeItemEntity?>(null) }
     var editSheet by rememberSaveable { mutableStateOf(false) }
+    var pagesOverview by rememberSaveable { mutableStateOf(false) }
     var moveMode by remember { mutableStateOf<HomeItemEntity?>(null) }
     var resizeTarget by remember { mutableStateOf<HomeItemEntity?>(null) }
     val widgetPicker by vm.widgetPicker.collectAsStateWithLifecycle()
@@ -214,6 +215,7 @@ fun HomeScreen(
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(resources.getString(it)) } }
     // Après un ajout, affiche la page où l'élément a été placé (elle peut venir d'être créée).
     val layoutForReveal by rememberUpdatedState(layout)
+    val currentSettingsForHome by rememberUpdatedState(settings)
     LaunchedEffect(vm) {
         vm.revealPage.collect { pageId ->
             val index = withTimeoutOrNull(2_000) {
@@ -225,6 +227,17 @@ fun HomeScreen(
             }
         }
     }
+    // Page principale (bouton Accueil) ; la première page si elle n'est pas définie ou a disparu.
+    fun homePageIndex(): Int = layoutForReveal.pages.indexOfFirst { it.id == currentSettingsForHome.homePageId }.coerceAtLeast(0)
+    // Au premier affichage, ouvrir l'accueil sur la page principale.
+    var initialPageShown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(layout.pages.size, settings.homePageId) {
+        if (!initialPageShown && layout.pages.isNotEmpty()) {
+            initialPageShown = true
+            val home = homePageIndex()
+            if (home > 0) pagerState.scrollToPage(home)
+        }
+    }
     LaunchedEffect(vm) {
         vm.homePressed.collect {
             openFolderId = null
@@ -233,12 +246,15 @@ fun HomeScreen(
             moveMode = null
             resizeTarget = null
             vm.closeWidgetPicker()
-            if (pagerState.currentPage != 0) {
-                if (reduceMotion) pagerState.scrollToPage(0) else pagerState.animateScrollToPage(0)
+            pagesOverview = false
+            val home = homePageIndex()
+            if (pagerState.currentPage != home) {
+                if (reduceMotion) pagerState.scrollToPage(home) else pagerState.animateScrollToPage(home)
             }
         }
     }
     BackHandler(enabled = drawerOpen) { vm.closeDrawer() }
+    BackHandler(enabled = !drawerOpen && pagesOverview) { pagesOverview = false }
     BackHandler(enabled = !drawerOpen && (openFolderId != null || moveMode != null || widgetPicker)) {
         openFolderId = null
         moveMode = null
@@ -616,6 +632,27 @@ fun HomeScreen(
         }
 
         AnimatedVisibility(
+            visible = pagesOverview,
+            enter = FasoMotion.popupEnter(reduceMotion),
+            exit = FasoMotion.popupExit(reduceMotion),
+        ) {
+            PagesOverview(
+                pages = layout.pages,
+                columns = settings.gridColumns,
+                rows = settings.gridRows,
+                homePageId = settings.homePageId,
+                onOpen = { index ->
+                    pagesOverview = false
+                    scope.launch { if (reduceMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index) }
+                },
+                onMove = vm::movePage,
+                onSetHome = vm::setHomePage,
+                onDelete = vm::deletePageWithItems,
+                onClose = { pagesOverview = false },
+            )
+        }
+
+        AnimatedVisibility(
             visible = drawerOpen,
             enter = if (reduceMotion) EnterTransition.None else slideInVertically(tween(250)) { it / 3 } + fadeIn(tween(200)),
             exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(200)) { it / 3 } + fadeOut(tween(150)),
@@ -662,6 +699,10 @@ fun HomeScreen(
             onWidgets = {
                 editSheet = false
                 vm.openWidgetPicker()
+            },
+            onPages = {
+                editSheet = false
+                pagesOverview = true
             },
         )
     }
@@ -1230,6 +1271,7 @@ private fun HomeEditSheet(
     onPersonalize: () -> Unit,
     onAddPage: () -> Unit,
     onDeletePage: () -> Unit,
+    onPages: () -> Unit = {},
     onWidgets: () -> Unit,
 ) {
     val p = LocalFasoPalette.current
@@ -1250,6 +1292,7 @@ private fun HomeEditSheet(
             row(stringResource(R.string.edit_widgets), FasoIcons.Widgets, "edit_widgets", onWidgets)
             row(stringResource(R.string.edit_home_settings), FasoIcons.Settings, "edit_home_settings", onHomeSettings)
             row(stringResource(R.string.edit_add_page), FasoIcons.Plus, "edit_add_page", onAddPage)
+            row(stringResource(R.string.edit_pages), FasoIcons.Layers, "edit_pages", onPages)
             if (canDeletePage) row(stringResource(R.string.edit_delete_page), FasoIcons.Trash, "edit_delete_page", onDeletePage)
         }
     }

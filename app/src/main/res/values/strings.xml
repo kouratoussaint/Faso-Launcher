@@ -342,6 +342,32 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Organisation des pages (lot V2) -->
+    <string name="edit_pages">Organiser les pages</string>
+    <string name="pages_title">Pages de l’accueil</string>
+    <string name="pages_subtitle">Déplacer, choisir la page principale, supprimer</string>
+    <string name="pages_label">Page %1$d</string>
+    <plurals name="pages_items">
+        <item quantity="one">%d élément</item>
+        <item quantity="many">%d d’éléments</item>
+        <item quantity="other">%d éléments</item>
+    </plurals>
+    <string name="pages_open">Afficher la page %1$d</string>
+    <string name="pages_main">Page principale</string>
+    <string name="pages_set_main">Définir comme page principale</string>
+    <string name="pages_move_left">Déplacer vers la gauche</string>
+    <string name="pages_move_right">Déplacer vers la droite</string>
+    <string name="pages_delete">Supprimer la page</string>
+    <string name="pages_delete_title">Supprimer cette page ?</string>
+    <string name="pages_delete_empty">Cette page est vide.</string>
+    <plurals name="pages_delete_body">
+        <item quantity="one">%d élément sera retiré de l’accueil. Les applications restent installées.</item>
+        <item quantity="many">%d d’éléments seront retirés de l’accueil. Les applications restent installées.</item>
+        <item quantity="other">%d éléments seront retirés de l’accueil. Les applications restent installées.</item>
+    </plurals>
+    <string name="pages_home_set">Page principale définie : le bouton Accueil y ramène.</string>
+    <string name="pages_deleted">Page supprimée.</string>
+
     <!-- Changement automatique du fond (lot V2) -->
     <string name="rotation_title">Changement automatique</string>
     <string name="rotation_subtitle">Un nouveau fond d’écran de temps en temps</string>

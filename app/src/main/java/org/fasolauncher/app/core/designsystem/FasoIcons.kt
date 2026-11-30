@@ -20,6 +20,7 @@ object FasoIcons {
     val Close by lazy { stroke("close", "M6,6L18,18M18,6L6,18") }
     val Back by lazy { stroke("back", "M19,12H5M11,6L5,12L11,18") }
     val ChevronRight by lazy { stroke("chevron", "M9,5L16,12L9,19") }
+    val ChevronLeft by lazy { stroke("chevron_left", "M15,5L8,12L15,19") }
     val Check by lazy { stroke("check", "M5,12.5L10,17.5L19,7") }
     val Plus by lazy { stroke("plus", "M12,5V19M5,12H19") }
     val Minus by lazy { stroke("minus", "M5,12H19") }
