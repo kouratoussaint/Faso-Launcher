@@ -85,6 +85,8 @@ import org.fasolauncher.app.core.system.SystemFlows
 import org.fasolauncher.app.core.widgets.FasoWidgetHostView
 import org.fasolauncher.app.core.widgets.WidgetProvider
 import org.fasolauncher.app.core.widgets.WidgetSizing
+import org.fasolauncher.app.core.i18n.dateLocale
+import java.time.format.FormatStyle
 
 /** Types de widgets internes. */
 object InternalWidgetKind {
@@ -104,9 +106,10 @@ fun DateWidget(modifier: Modifier = Modifier) {
     val ticks = remember(context) { SystemFlows.minuteTicks(context) }
     val now by ticks.collectAsStateWithLifecycle(initialValue = System.currentTimeMillis())
     val date = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
-    val day = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRENCH) }
-    val month = date.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH))
-    val desc = date.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH))
+    val locale = dateLocale()
+    val day = date.format(DateTimeFormatter.ofPattern("EEEE", locale)).replaceFirstChar { it.titlecase(locale) }
+    val month = date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+    val desc = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
     BoxWithConstraints(modifier.fillMaxSize().padding(6.dp).semantics(mergeDescendants = true) { contentDescription = desc }, contentAlignment = Alignment.Center) {
         val big = (minOf(maxWidth.value, maxHeight.value) * 0.42f).coerceIn(24f, 64f).sp
         Column(

@@ -25,6 +25,10 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Contenus (traductions, index des packs)
+        run: |
+          python3 tools/i18n/i18n.py check
+          python3 tools/packs/build_index.py --check
       - name: Build and verify
         run: |
           chmod +x gradlew

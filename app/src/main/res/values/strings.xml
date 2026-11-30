@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <!-- Code BCP 47 de la langue de ce fichier (ne pas traduire : indiquer le code de la traduction,
+         par exemple « mos » pour le mooré, « dyu » pour le dioula, « ff » pour le fulfulde). -->
+    <string name="app_locale_tag">fr</string>
     <string name="app_name">Faso Launcher</string>
     <string name="app_tagline">Le Faso au cœur de votre mobile</string>
     <string name="app_disclaimer">Application indépendante et non officielle. Non affiliée au gouvernement du Burkina Faso ni à la Présidence.</string>

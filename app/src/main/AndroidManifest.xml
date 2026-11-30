@@ -36,6 +36,7 @@
     </queries>
 
     <application
+        android:localeConfig="@xml/locales_config"
         android:usesCleartextTraffic="false"
         android:name=".FasoApp"
         android:allowBackup="false"

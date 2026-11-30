@@ -49,6 +49,9 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Pseudo-langues (en-XA : accents et allongement ; ar-XB : droite à gauche) pour vérifier
+            // que tout texte vient des ressources et résiste à l'allongement. Jamais en release.
+            isPseudoLocalesEnabled = true
         }
         release {
             isMinifyEnabled = true
@@ -82,8 +85,9 @@ android {
     }
 
     androidResources {
-        // Français initial ; les autres langues seront ajoutées après relecture native (V3).
-        localeFilters += listOf("fr")
+        // Français initial ; une langue n'est ajoutée qu'avec une traduction complète relue par des
+        // locuteurs natifs (docs/TRADUCTION.md). en-XA / ar-XB : pseudo-langues de test (debug).
+        localeFilters += listOf("fr", "en-rXA", "ar-rXB")
     }
 
     testOptions {
