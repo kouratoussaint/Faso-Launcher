@@ -40,6 +40,10 @@ sans Internet ; seules la météo et les packs à télécharger, facultatifs, ut
 • Vous pouvez revenir à votre ancien écran d'accueil à tout moment depuis les paramètres d'Android
 • Logiciel libre (licence GNU GPL v3), code source public
 
+**Vivant et discret**
+• Animations douces (dossiers, pages, écrans), désactivables
+• Sons d'interface originaux, muets en mode silencieux ou vibreur
+
 **Accessible**
 • Compatible TalkBack, grandes tailles de police, cibles tactiles confortables
 

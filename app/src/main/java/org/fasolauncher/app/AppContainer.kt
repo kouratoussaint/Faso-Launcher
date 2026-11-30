@@ -19,6 +19,7 @@ import org.fasolauncher.app.core.icons.IconResolver
 import org.fasolauncher.app.core.net.HttpsGet
 import org.fasolauncher.app.core.packs.PackRepository
 import org.fasolauncher.app.core.prefs.SettingsRepository
+import org.fasolauncher.app.core.sound.SoundEffects
 import org.fasolauncher.app.core.system.AppLauncher
 import org.fasolauncher.app.core.system.HomeRoleHelper
 import org.fasolauncher.app.core.theme.ThemeApplier
@@ -96,6 +97,18 @@ class AppContainer(context: Context) {
     }
 
     suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
+
+    val sounds by lazy { SoundEffects(appContext) }
+
+    /** Suit le réglage « Sons de l'interface » et prépare les sons s'ils sont autorisés. */
+    fun startSounds() {
+        appScope.launch {
+            settings.settings.collect {
+                sounds.enabled = it.soundsEnabled
+                withContext(Dispatchers.IO) { sounds.preload() }
+            }
+        }
+    }
 
     /** Recharge les packs téléchargés (fichiers locaux, aucune requête réseau). */
     fun loadInstalledPacks() {

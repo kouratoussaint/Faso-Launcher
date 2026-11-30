@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,9 +49,12 @@ import org.fasolauncher.app.core.backup.BackupException
 import org.fasolauncher.app.core.designsystem.ConfirmDialog
 import org.fasolauncher.app.core.designsystem.FasoColors
 import org.fasolauncher.app.core.designsystem.FasoIcons
+import org.fasolauncher.app.core.designsystem.FasoMotion
+import org.fasolauncher.app.core.designsystem.LocalReduceMotion
 import org.fasolauncher.app.core.designsystem.SettingsRow
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.sound.UiSound
 import org.fasolauncher.app.core.theme.FasoThemedContent
 import org.fasolauncher.app.core.theme.ThemeCatalog
 import org.fasolauncher.app.core.wallpaper.WallpaperError
@@ -137,7 +142,10 @@ class SettingsActivity : ComponentActivity() {
         fun push(d: String) { stack = stack + d }
         fun pop() { stack = stack.dropLast(1) }
         fun replaceAll(d: String) { stack = listOf(d) }
-        fun message(id: Int, vararg args: Any) { scope.launch { snackbar.showSnackbar(resources.getString(id, *args)) } }
+        fun message(id: Int, vararg args: Any) {
+            if (id in SUCCESS_MESSAGES) c.sounds.play(UiSound.SUCCESS)
+            scope.launch { snackbar.showSnackbar(resources.getString(id, *args)) }
+        }
         BackHandler(enabled = stack.size > 1) { pop() }
 
         var isDefault by remember { mutableStateOf(c.homeRole.isDefaultHome()) }
@@ -229,6 +237,18 @@ class SettingsActivity : ComponentActivity() {
             )
         }
 
+        // Transitions entre écrans : vers la droite en avançant, vers la gauche au retour.
+        val reduce = LocalReduceMotion.current
+        var lastDepth by remember { mutableIntStateOf(stack.size) }
+        val forward = stack.size >= lastDepth
+        SideEffect { lastDepth = stack.size }
+        Box(Modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = current,
+            transitionSpec = FasoMotion.screenTransition(forward, reduce),
+            label = "settingsScreen",
+            modifier = Modifier.fillMaxSize(),
+        ) { current ->
         Box(Modifier.fillMaxSize()) {
             when {
                 current == Screen.WELCOME.name -> WelcomeScreen(onStart = { push(Screen.ROLE.name) }, onQuit = { finish() })
@@ -443,6 +463,13 @@ class SettingsActivity : ComponentActivity() {
                     onMode = { scope.launch { c.settings.setDarkMode(it) } },
                     onReduceMotion = { scope.launch { c.settings.setReduceMotion(it) } },
                     onBack = ::pop,
+                    onSounds = { on ->
+                        scope.launch {
+                            c.settings.setSoundsEnabled(on)
+                            c.sounds.enabled = on
+                            c.sounds.play(UiSound.TAP)
+                        }
+                    },
                 )
                 current == Screen.HOME_SETTINGS.name -> HomeSettingsScreen(
                     settings = settings,
@@ -467,6 +494,8 @@ class SettingsActivity : ComponentActivity() {
                 )
                 else -> LaunchedEffectReset { replaceAll(tab(CustomTab.HOME)) }
             }
+        }
+        }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp))
         }
     }
@@ -476,3 +505,12 @@ class SettingsActivity : ComponentActivity() {
 private fun LaunchedEffectReset(action: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) { action() }
 }
+
+/** Messages de réussite accompagnés du son « réussite ». */
+private val SUCCESS_MESSAGES = setOf(
+    R.string.theme_applied_message,
+    R.string.wp_applied,
+    R.string.backup_done,
+    R.string.backup_done_skipped,
+    R.string.backup_restored,
+)

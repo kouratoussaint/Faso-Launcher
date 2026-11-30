@@ -6,11 +6,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.fasolauncher.app.container
 import org.fasolauncher.app.core.designsystem.FasoPalette
 import org.fasolauncher.app.core.designsystem.FasoTheme
+import org.fasolauncher.app.core.designsystem.LocalReduceMotion
+import org.fasolauncher.app.core.designsystem.shouldReduceMotion
 import org.fasolauncher.app.core.icons.GlyphKind
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.DarkMode
@@ -56,6 +58,7 @@ fun FasoThemedContent(settings: LauncherSettings, content: @Composable () -> Uni
     CompositionLocalProvider(
         LocalIconStyle provides IconStyle(settings.iconPackId, IconShape.byId(settings.iconShape)),
         LocalGlyphMapping provides mapping,
+        LocalReduceMotion provides shouldReduceMotion(settings.reduceMotion),
     ) {
         FasoTheme(palette = palette, content = content)
     }

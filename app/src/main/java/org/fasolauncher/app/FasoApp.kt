@@ -13,5 +13,6 @@ class FasoApp : Application() {
         container.startPackageCleanup()
         container.startIconResolver()
         container.loadInstalledPacks()
+        container.startSounds()
     }
 }

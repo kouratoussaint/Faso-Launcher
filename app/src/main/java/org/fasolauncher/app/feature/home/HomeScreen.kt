@@ -6,6 +6,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,6 +81,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -101,6 +108,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -120,14 +129,18 @@ import org.fasolauncher.app.core.data.HomeLayout
 import org.fasolauncher.app.core.designsystem.ConfirmDialog
 import org.fasolauncher.app.core.designsystem.FasoColors
 import org.fasolauncher.app.core.designsystem.FasoIcons
+import org.fasolauncher.app.core.designsystem.FasoMotion
 import org.fasolauncher.app.core.designsystem.LocalFasoPalette
+import org.fasolauncher.app.core.designsystem.LocalReduceMotion
 import org.fasolauncher.app.core.designsystem.exposeTestTags
+import org.fasolauncher.app.core.designsystem.shouldReduceMotion
 import org.fasolauncher.app.core.layout.CellRect
 import org.fasolauncher.app.core.layout.GridLogic
 import org.fasolauncher.app.core.layout.Placed
 import org.fasolauncher.app.core.model.AppInfo
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.sound.UiSound
 import org.fasolauncher.app.core.widgets.WidgetProvider
 import org.fasolauncher.app.feature.drawer.DrawerActions
 import org.fasolauncher.app.feature.drawer.DrawerScreen
@@ -144,8 +157,6 @@ import org.fasolauncher.app.feature.widgets.WidgetPicker
 import org.fasolauncher.app.feature.widgets.resizeRangesFor
 
 /** Vrai si les animations doivent être réduites (réglage de l'appli ou animations système coupées). */
-fun shouldReduceMotion(setting: Boolean): Boolean = setting || !ValueAnimator.areAnimatorsEnabled()
-
 /** Écrans de réglages ouvrables depuis l'accueil. */
 enum class SettingsTarget { DASHBOARD, HOME }
 
@@ -290,6 +301,17 @@ fun HomeScreen(
         }
     }
 
+    // Entrée de l'accueil : la page se pose avec un léger zoom quand on revient à l'écran d'accueil.
+    val entrance = remember { Animatable(1f) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (!reduceMotion) {
+            scope.launch {
+                entrance.snapTo(ENTRANCE_START)
+                entrance.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow))
+            }
+        }
+    }
+
     val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
     Box(
         Modifier
@@ -352,7 +374,13 @@ fun HomeScreen(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x73000000)))),
         )
 
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().graphicsLayer {
+                scaleX = entrance.value
+                scaleY = entrance.value
+                alpha = 0.4f + 0.6f * ((entrance.value - ENTRANCE_START) / (1f - ENTRANCE_START)).coerceIn(0f, 1f)
+            },
+        ) {
             HorizontalPager(
                 state = pagerState,
                 userScrollEnabled = !drag.dragging && moveMode == null,
@@ -505,7 +533,19 @@ fun HomeScreen(
             )
         }
 
-        openFolderId?.let { id ->
+        // Dossier : apparition animée depuis le centre ; le dernier dossier reste affiché pendant
+        // l'animation de fermeture.
+        var shownFolderId by remember { mutableStateOf<Long?>(null) }
+        if (openFolderId != null) shownFolderId = openFolderId
+        LaunchedEffect(openFolderId != null) {
+            if (openFolderId != null) container.sounds.play(UiSound.OPEN) else if (shownFolderId != null) container.sounds.play(UiSound.CLOSE)
+        }
+        AnimatedVisibility(
+            visible = openFolderId != null,
+            enter = FasoMotion.popupEnter(reduceMotion),
+            exit = FasoMotion.popupExit(reduceMotion),
+        ) {
+          shownFolderId?.let { id ->
             val folder = layout.item(id)
             if (folder != null) {
                 FolderPopup(
@@ -523,9 +563,14 @@ fun HomeScreen(
             } else {
                 LaunchedEffect(id) { openFolderId = null }
             }
+          }
         }
 
-        if (widgetPicker) {
+        AnimatedVisibility(
+            visible = widgetPicker,
+            enter = FasoMotion.popupEnter(reduceMotion),
+            exit = FasoMotion.popupExit(reduceMotion),
+        ) {
             val density = LocalDensity.current
             val cellW = with(density) { (drag.gridBounds.width / settings.gridColumns).toDp().value }.takeIf { it > 0f } ?: 90f
             val cellH = with(density) { (drag.gridBounds.height / settings.gridRows).toDp().value }.takeIf { it > 0f } ?: 110f
@@ -926,6 +971,7 @@ private fun HomeDock(
 @Composable
 private fun PageIndicator(pageCount: Int, current: Int) {
     val desc = stringResource(R.string.home_page_indicator, current + 1, pageCount)
+    val reduce = LocalReduceMotion.current
     Row(
         Modifier.fillMaxWidth().height(20.dp).semantics { contentDescription = desc },
         horizontalArrangement = Arrangement.Center,
@@ -933,12 +979,20 @@ private fun PageIndicator(pageCount: Int, current: Int) {
     ) {
         if (pageCount > 1) {
             repeat(pageCount) { i ->
+                // Point actif allongé en pilule dorée, transition douce entre les pages.
+                val active = i == current
+                val width by animateDpAsState(if (active) 18.dp else 7.dp, if (reduce) snap() else spring(dampingRatio = 0.7f), label = "dotWidth")
+                val color by animateColorAsState(
+                    if (active) FasoColors.Gold else Color.White.copy(alpha = 0.55f),
+                    if (reduce) snap() else tween(FasoMotion.MEDIUM),
+                    label = "dotColor",
+                )
                 Box(
                     Modifier
-                        .padding(horizontal = 4.dp)
-                        .size(if (i == current) 9.dp else 7.dp)
+                        .padding(horizontal = 3.dp)
+                        .size(width = width, height = 7.dp)
                         .clip(CircleShape)
-                        .background(if (i == current) FasoColors.Gold else Color.White.copy(alpha = 0.55f)),
+                        .background(color),
                 )
             }
         }
@@ -1203,3 +1257,5 @@ private fun RenameFolderDialog(initial: String, onDismiss: () -> Unit, onConfirm
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = p.onBackground) } },
     )
 }
+
+private const val ENTRANCE_START = 0.94f

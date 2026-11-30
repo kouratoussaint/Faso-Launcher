@@ -33,6 +33,7 @@ data class LauncherSettings(
     val previousThemeId: String? = null,
     val darkMode: DarkMode = DarkMode.THEME,
     val reduceMotion: Boolean = false,
+    val soundsEnabled: Boolean = true,
     val drawerColumns: Int = DEFAULT_COLUMNS,
 ) {
     companion object {
@@ -70,6 +71,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val previousTheme = stringPreferencesKey("previous_theme")
         val darkMode = stringPreferencesKey("dark_mode")
         val reduceMotion = booleanPreferencesKey("reduce_motion")
+        val sounds = booleanPreferencesKey("ui_sounds")
         val drawerColumns = intPreferencesKey("drawer_columns")
     }
 
@@ -95,6 +97,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             previousThemeId = this[Keys.previousTheme],
             darkMode = this[Keys.darkMode]?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() } ?: d.darkMode,
             reduceMotion = this[Keys.reduceMotion] ?: d.reduceMotion,
+            soundsEnabled = this[Keys.sounds] ?: d.soundsEnabled,
             drawerColumns = (this[Keys.drawerColumns] ?: d.drawerColumns).coerceIn(LauncherSettings.COLUMN_RANGE),
         )
     }
@@ -112,6 +115,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setIconShape(id: String) = store.edit { it[Keys.iconShape] = id }
     suspend fun setDarkMode(mode: DarkMode) = store.edit { it[Keys.darkMode] = mode.name }
     suspend fun setReduceMotion(reduce: Boolean) = store.edit { it[Keys.reduceMotion] = reduce }
+    suspend fun setSoundsEnabled(enabled: Boolean) = store.edit { it[Keys.sounds] = enabled }
     suspend fun setDrawerColumns(columns: Int) = store.edit { it[Keys.drawerColumns] = columns.coerceIn(LauncherSettings.COLUMN_RANGE) }
 
     /**
@@ -141,6 +145,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         it[Keys.theme] = b.themeId
         it[Keys.darkMode] = (runCatching { DarkMode.valueOf(b.darkMode) }.getOrNull() ?: DarkMode.THEME).name
         it[Keys.reduceMotion] = b.reduceMotion
+        it[Keys.sounds] = b.soundsEnabled
         it[Keys.drawerColumns] = b.drawerColumns.coerceIn(LauncherSettings.COLUMN_RANGE)
     }
 

@@ -25,6 +25,7 @@ import org.fasolauncher.app.core.data.HomeItemEntity
 import org.fasolauncher.app.core.data.HomeLayout
 import org.fasolauncher.app.core.model.AppKey
 import org.fasolauncher.app.core.prefs.LauncherSettings
+import org.fasolauncher.app.core.sound.UiSound
 import org.fasolauncher.app.core.system.LaunchResult
 
 
@@ -67,8 +68,15 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
         }
     }
 
-    fun openDrawer() { _drawerOpen.value = true }
-    fun closeDrawer() { _drawerOpen.value = false }
+    fun openDrawer() {
+        if (!_drawerOpen.value) c.sounds.play(UiSound.OPEN)
+        _drawerOpen.value = true
+    }
+
+    fun closeDrawer() {
+        if (_drawerOpen.value) c.sounds.play(UiSound.CLOSE)
+        _drawerOpen.value = false
+    }
 
     fun onHomeIntent() {
         _drawerOpen.value = false
@@ -78,7 +86,7 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
     fun launch(context: Context, key: AppKey, view: View?, bounds: Rect?) {
         val animate = !settings.value.reduceMotion
         when (c.launcher.launch(context, key, view, bounds, animate)) {
-            LaunchResult.OK -> Unit
+            LaunchResult.OK -> c.sounds.play(UiSound.TAP)
             LaunchResult.UNAVAILABLE -> message(R.string.home_app_unavailable)
             LaunchResult.ERROR -> message(R.string.home_app_error)
         }
@@ -98,6 +106,7 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
 
     fun addToHome(key: AppKey, label: String, preferredPageId: Long?) = viewModelScope.launch {
         val pageId = c.layout.addApp(key, label, spec, preferredPageId)
+        c.sounds.play(UiSound.DROP)
         _revealPage.tryEmit(pageId)
         message(R.string.home_added)
     }
@@ -107,20 +116,27 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
         if (!c.layout.moveToDesktop(itemId, target, x, y, spec)) {
             message(R.string.home_no_room)
             if (pageId == null) c.layout.deletePageIfEmpty(target)
+        } else {
+            c.sounds.play(UiSound.DROP)
         }
     }
 
     fun moveToDock(itemId: Long, slot: Int) = viewModelScope.launch {
-        if (!c.layout.moveToDock(itemId, slot, spec)) message(R.string.home_no_room)
+        if (!c.layout.moveToDock(itemId, slot, spec)) message(R.string.home_no_room) else c.sounds.play(UiSound.DROP)
     }
 
     fun dropOnItem(draggedId: Long, targetId: Long, folderTitle: String) = viewModelScope.launch {
-        if (c.layout.dropOnItem(draggedId, targetId, spec, folderTitle) == DropResult.REJECTED) message(R.string.home_no_room)
+        if (c.layout.dropOnItem(draggedId, targetId, spec, folderTitle) == DropResult.REJECTED) {
+            message(R.string.home_no_room)
+        } else {
+            c.sounds.play(UiSound.DROP)
+        }
     }
 
     /** Retire de l'accueil (jamais une désinstallation). */
     fun remove(item: HomeItemEntity) = viewModelScope.launch {
         c.removeHomeItem(item.id)
+        c.sounds.play(UiSound.DELETE)
         message(
             when (item.type) {
                 HomeItemEntity.TYPE_FOLDER -> R.string.home_folder_removed

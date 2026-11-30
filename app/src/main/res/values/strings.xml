@@ -342,6 +342,10 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Sons de l’interface (lot V2) -->
+    <string name="sounds_title">Sons de l’interface</string>
+    <string name="sounds_body">Sons courts et originaux à l’ouverture d’une appli, d’un dossier ou du tiroir. Muets en mode silencieux ou vibreur, et si les « sons des touches » d’Android sont désactivés.</string>
+
     <!-- Packs téléchargeables (lot V2) -->
     <string name="packs_title">Packs à télécharger</string>
     <string name="packs_subtitle">Nouveaux packs d’icônes, facultatifs</string>

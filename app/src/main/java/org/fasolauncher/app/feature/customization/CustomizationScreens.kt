@@ -368,7 +368,13 @@ fun ToggleRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) 
 
 /** Apparence : mode d'affichage et animations. */
 @Composable
-fun AppearanceScreen(settings: LauncherSettings, onMode: (DarkMode) -> Unit, onReduceMotion: (Boolean) -> Unit, onBack: () -> Unit) {
+fun AppearanceScreen(
+    settings: LauncherSettings,
+    onMode: (DarkMode) -> Unit,
+    onReduceMotion: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onSounds: (Boolean) -> Unit = {},
+) {
     val p = LocalFasoPalette.current
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding().testTag("appearance")) {
         FasoTopBar(title = stringResource(R.string.appearance_title), subtitle = stringResource(R.string.appearance_subtitle), onBack = onBack)
@@ -396,6 +402,7 @@ fun AppearanceScreen(settings: LauncherSettings, onMode: (DarkMode) -> Unit, onR
                 }
             }
             ToggleRow(stringResource(R.string.hs_motion), settings.reduceMotion, "appearance_motion", onReduceMotion, body = stringResource(R.string.hs_motion_body))
+            ToggleRow(stringResource(R.string.sounds_title), settings.soundsEnabled, "appearance_sounds", onSounds, body = stringResource(R.string.sounds_body))
         }
     }
 }
