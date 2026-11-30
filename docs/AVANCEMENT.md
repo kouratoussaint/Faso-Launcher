@@ -323,3 +323,13 @@ personnalisées supplémentaires.
 **Limites** : pas de verrouillage de l'écran ni d'ouverture des notifications par geste (restrictions
 Android respectées) ; pas de geste à deux doigts.
 
+## Lot V2 — Changement automatique du fond (branche `feature/v2-rotation-fonds`)
+**Livré** (ADR 0012) : fond suivant appliqué au retour sur l'accueil après 1 h, 6 h ou 24 h, depuis
+toutes les illustrations, une collection ou les images importées ; verrouillage en option ; sans
+activité en arrière-plan.
+
+**Vérification locale** : lint sans erreur, 105 tests unitaires réussis dont `RotationPlanTest` (3).
+
+**Limites** : le changement n'a lieu qu'au retour sur l'accueil (choix assumé, aucune tâche de fond) ;
+réglages non inclus dans la sauvegarde.
+

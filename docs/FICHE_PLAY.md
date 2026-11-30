@@ -29,6 +29,7 @@ sans Internet ; seules la météo et les packs à télécharger, facultatifs, ut
 • 5 packs d'icônes originaux, d'autres à télécharger, ou les icônes d'origine de vos applications
 • 15 fonds d'écran originaux (Patrimoine, Culture, Nature, Abstrait), ou vos propres photos
 • Aperçu avant application et retour au thème précédent en un geste
+• Changement automatique du fond d'écran (chaque heure, toutes les 6 heures ou chaque jour)
 
 **Widgets**
 • Horloge, Date et Batterie intégrés
