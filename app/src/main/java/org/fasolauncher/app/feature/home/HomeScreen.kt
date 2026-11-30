@@ -23,6 +23,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -134,6 +135,8 @@ import org.fasolauncher.app.core.designsystem.LocalFasoPalette
 import org.fasolauncher.app.core.designsystem.LocalReduceMotion
 import org.fasolauncher.app.core.designsystem.exposeTestTags
 import org.fasolauncher.app.core.designsystem.shouldReduceMotion
+import org.fasolauncher.app.core.gestures.GestureAction
+import org.fasolauncher.app.core.gestures.GestureKind
 import org.fasolauncher.app.core.layout.CellRect
 import org.fasolauncher.app.core.layout.GridLogic
 import org.fasolauncher.app.core.layout.Placed
@@ -200,6 +203,7 @@ fun HomeScreen(
     var moveMode by remember { mutableStateOf<HomeItemEntity?>(null) }
     var resizeTarget by remember { mutableStateOf<HomeItemEntity?>(null) }
     val widgetPicker by vm.widgetPicker.collectAsStateWithLifecycle()
+    val drawerSearch by vm.drawerSearch.collectAsStateWithLifecycle()
     val container = context.container
     val quotes by produceState<List<QuoteEntry>>(emptyList()) { value = container.catalog.load() }
 
@@ -313,6 +317,16 @@ fun HomeScreen(
     }
 
     val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
+    fun performGesture(kind: GestureKind) {
+        when (val action = currentSettings.gesture(kind)) {
+            GestureAction.None -> Unit
+            GestureAction.Drawer -> vm.openDrawer()
+            GestureAction.Search -> vm.openDrawer(search = true)
+            GestureAction.EditHome -> editSheet = true
+            GestureAction.Settings -> onOpenSettings(SettingsTarget.DASHBOARD)
+            is GestureAction.App -> vm.launch(context, action.key, null, null)
+        }
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -353,18 +367,28 @@ fun HomeScreen(
                 }
             }
             .pointerInput(Unit) {
+                // Gestes configurables sur une zone vide : glisser vers le haut / le bas.
                 var total = 0f
+                var done = false
                 detectVerticalDragGestures(
-                    onDragStart = { total = 0f },
+                    onDragStart = {
+                        total = 0f
+                        done = false
+                    },
                     onVerticalDrag = { change, amount ->
                         total += amount
-                        if (total < -swipeThreshold && drag.armed == null && moveMode == null) {
+                        if (!done && drag.armed == null && moveMode == null && kotlin.math.abs(total) > swipeThreshold) {
                             change.consume()
-                            total = 0f
-                            vm.openDrawer()
+                            done = true
+                            performGesture(if (total < 0) GestureKind.SWIPE_UP else GestureKind.SWIPE_DOWN)
                         }
                     },
                 )
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = {
+                    if (drag.armed == null && moveMode == null) performGesture(GestureKind.DOUBLE_TAP)
+                })
             },
     ) {
         // Voiles discrets pour la lisibilité de la barre d'état et du dock sur tout fond d'écran.
@@ -597,6 +621,7 @@ fun HomeScreen(
             exit = if (reduceMotion) ExitTransition.None else slideOutVertically(tween(200)) { it / 3 } + fadeOut(tween(150)),
         ) {
             DrawerScreen(
+                focusSearch = drawerSearch,
                 state = appsState,
                 columns = settings.drawerColumns,
                 iconSizeDp = settings.iconSizeDp,

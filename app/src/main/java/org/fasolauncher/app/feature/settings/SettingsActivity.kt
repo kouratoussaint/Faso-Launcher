@@ -52,6 +52,8 @@ import org.fasolauncher.app.core.designsystem.FasoIcons
 import org.fasolauncher.app.core.designsystem.FasoMotion
 import org.fasolauncher.app.core.designsystem.LocalReduceMotion
 import org.fasolauncher.app.core.designsystem.SettingsRow
+import org.fasolauncher.app.core.gestures.GestureAction
+import org.fasolauncher.app.core.gestures.GestureKind
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.sound.UiSound
@@ -482,6 +484,7 @@ class SettingsActivity : ComponentActivity() {
                             override fun setDockButton(show: Boolean) { scope.launch { c.settings.setDockAppsButton(show) } }
                             override fun setDrawerColumns(columns: Int) { scope.launch { c.settings.setDrawerColumns(columns) } }
                             override fun setReduceMotion(reduce: Boolean) { scope.launch { c.settings.setReduceMotion(reduce) } }
+                            override fun setGesture(kind: GestureKind, action: GestureAction) { scope.launch { c.settings.setGesture(kind, action) } }
                             override fun resetHome() {
                                 scope.launch {
                                     c.resetHome()

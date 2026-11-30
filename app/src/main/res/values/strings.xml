@@ -342,6 +342,21 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Gestes (lot V2) -->
+    <string name="gestures_title">Gestes</string>
+    <string name="gestures_note">Sur une zone vide de l’accueil.</string>
+    <string name="gesture_swipe_up">Glisser vers le haut</string>
+    <string name="gesture_swipe_down">Glisser vers le bas</string>
+    <string name="gesture_double_tap">Toucher deux fois</string>
+    <string name="gesture_none">Rien</string>
+    <string name="gesture_drawer">Ouvrir le tiroir d’applications</string>
+    <string name="gesture_search">Rechercher une application</string>
+    <string name="gesture_edit">Modifier l’accueil</string>
+    <string name="gesture_settings">Réglages de Faso Launcher</string>
+    <string name="gesture_app">Ouvrir une application…</string>
+    <string name="gesture_app_named">Ouvrir %1$s</string>
+    <string name="gesture_choose_app">Choisir une application</string>
+
     <!-- Sons de l’interface (lot V2) -->
     <string name="sounds_title">Sons de l’interface</string>
     <string name="sounds_body">Sons courts et originaux à l’ouverture d’une appli, d’un dossier ou du tiroir. Muets en mode silencieux ou vibreur, et si les « sons des touches » d’Android sont désactivés.</string>

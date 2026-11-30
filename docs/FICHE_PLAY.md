@@ -18,6 +18,7 @@ sans Internet ; seules la météo et les packs à télécharger, facultatifs, ut
 • Pages, grille de 4 ou 5 colonnes, dock et dossiers
 • Appui long pour ajouter, déplacer, regrouper ou retirer une application
 • Mode « Déplacer » utilisable sans glisser, pensé pour l'accessibilité
+• Gestes au choix : glisser vers le haut ou le bas, toucher deux fois
 
 **Toutes vos applications**
 • Tiroir alphabétique avec index
