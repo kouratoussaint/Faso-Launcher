@@ -74,6 +74,7 @@ import org.fasolauncher.app.feature.customization.CustomizationDashboard
 import org.fasolauncher.app.feature.customization.GalleryScreen
 import org.fasolauncher.app.feature.customization.IconActions
 import org.fasolauncher.app.feature.customization.IconsScreen
+import org.fasolauncher.app.feature.customization.LiveWallpaperScreen
 import org.fasolauncher.app.feature.customization.RotationScreen
 import org.fasolauncher.app.feature.customization.SettingsListScreen
 import org.fasolauncher.app.feature.customization.ThemeEditorScreen
@@ -89,7 +90,7 @@ import org.fasolauncher.app.feature.packs.PacksScreen
 import org.fasolauncher.app.feature.weather.WeatherSettingsScreen
 
 /** Destinations directes acceptées par [SettingsActivity.EXTRA_SCREEN]. */
-enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER, PACKS, ROTATION }
+enum class Screen { WELCOME, ROLE, DASHBOARD, ABOUT, HOME_SETTINGS, THEMES, GALLERY, ICONS, APPEARANCE, CATALOG, WEATHER, PACKS, ROTATION, LIVE }
 
 /**
  * Activité distincte de l'accueil (icône « Faso Launcher » dans la liste d'applications) :
@@ -132,6 +133,7 @@ class SettingsActivity : ComponentActivity() {
             Screen.HOME_SETTINGS, Screen.ICONS, Screen.APPEARANCE, Screen.ABOUT, Screen.CATALOG, Screen.WEATHER, Screen.PACKS, Screen.ROTATION -> listOf(tab(CustomTab.SETTINGS), requested.name)
             Screen.THEMES -> listOf(tab(CustomTab.THEMES))
             Screen.GALLERY -> listOf(tab(CustomTab.GALLERY))
+            Screen.LIVE -> listOf(tab(CustomTab.GALLERY), Screen.LIVE.name)
             else -> listOf(tab(CustomTab.HOME))
         }
     }
@@ -303,6 +305,7 @@ class SettingsActivity : ComponentActivity() {
                                 CustomTab.GALLERY -> GalleryScreen(
                                     onOpen = { push("WALLPAPER:${it.encode()}") },
                                     onRotation = { push(Screen.ROTATION.name) },
+                                    onLive = { push(Screen.LIVE.name) },
                                     importing = busy,
                                     refreshKey = galleryRefresh,
                                     onImport = { uri ->
@@ -481,6 +484,7 @@ class SettingsActivity : ComponentActivity() {
                 current == Screen.CATALOG.name -> CatalogScreen(onBack = ::pop)
                 current == Screen.WEATHER.name -> WeatherSettingsScreen(onBack = ::pop, onMessage = { message(it) })
                 current == Screen.ROTATION.name -> RotationScreen(onBack = ::pop, onMessage = { message(it) })
+                current == Screen.LIVE.name -> LiveWallpaperScreen(onBack = ::pop, onMessage = { message(it) })
                 current == Screen.PACKS.name -> PacksScreen(
                     settings = settings,
                     onApply = { id -> scope.launch { c.settings.setIconPack(id) } },

@@ -80,5 +80,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Fond d'écran animé : choisi uniquement par l'utilisateur dans l'aperçu système. -->
+        <service
+            android:name=".core.livewallpaper.FasoLiveWallpaper"
+            android:exported="true"
+            android:label="@string/live_wp_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/live_wallpaper" />
+        </service>
     </application>
 </manifest>

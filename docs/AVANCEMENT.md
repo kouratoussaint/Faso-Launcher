@@ -357,3 +357,14 @@ accent, pack d'icônes) ; aperçu en direct ; lisibilité garantie par dérivati
 
 **Limites** : pas de choix de police ni de forme par thème (réglages séparés existants) ; pas de
 partage d'un thème seul (il voyage dans la sauvegarde) ; la palette ne bascule pas en mode clair/sombre.
+
+## Lot V3 — Fonds animés (branche `feature/v3-fonds-animes`)
+**Livré** (ADR 0015) : 3 scènes animées originales (nuit étoilée, dunes, tissage), aperçus animés dans
+Galerie > « Fonds animés », confirmation dans l'écran système ; 20 images/s au plus, seulement visible,
+fixe en économie de batterie ou animations réduites ; rotation des fonds suspendue pendant l'usage.
+
+**Vérification locale** : lint sans avertissement, 115 tests unitaires réussis dont
+`LiveWallpaperTest` (3). `LiveWallpaperFlowTest` (2) exécuté par la CI sur émulateurs.
+
+**Limites** : consommation réelle non mesurée sur téléphone ; pas de fond animé sur l'écran de
+verrouillage géré séparément (dépend d'Android et du fabricant) ; pas de réglage de vitesse.

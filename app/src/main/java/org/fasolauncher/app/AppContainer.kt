@@ -101,7 +101,8 @@ class AppContainer(context: Context) {
     suspend fun gridSpec(): GridSpec = settings.current().let { GridSpec(it.gridColumns, it.gridRows, it.dockSlots) }
 
     val sounds by lazy { SoundEffects(appContext) }
-    val rotation by lazy { WallpaperRotation(appContext, wallpapers) }
+    val liveWallpaper by lazy { org.fasolauncher.app.core.livewallpaper.LiveWallpaperStore(appContext) }
+    val rotation by lazy { WallpaperRotation(appContext, wallpapers, liveActive = { liveWallpaper.isActive() }) }
 
     /** Suit le réglage « Sons de l'interface » et prépare les sons s'ils sont autorisés. */
     fun startSounds() {

@@ -342,6 +342,24 @@
     <string name="wx_storm">Orage</string>
     <string name="wx_unknown">Conditions inconnues</string>
 
+    <!-- Fonds animés (lot V3) -->
+    <string name="live_wp_label">Faso Launcher – fonds animés</string>
+    <string name="live_wp_description">Scènes animées originales, économes en énergie.</string>
+    <string name="live_title">Fonds animés</string>
+    <string name="live_subtitle">Scènes originales, en mouvement lent</string>
+    <string name="live_note">Le fond ne s’anime que lorsque l’accueil est visible. Il reste fixe en économie de batterie ou si les animations sont réduites. Pendant son utilisation, le changement automatique des fonds est suspendu ; pour revenir à une image, choisissez-la dans la galerie.</string>
+    <string name="live_use">Utiliser ce fond animé</string>
+    <string name="live_in_use">Utilisé</string>
+    <string name="live_updated">Fond animé mis à jour.</string>
+    <string name="live_unavailable">Ce téléphone ne permet pas de choisir un fond animé.</string>
+    <string name="rotation_short">Changement auto.</string>
+    <string name="live_scene_nuit">Nuit étoilée</string>
+    <string name="live_scene_nuit_desc">Étoiles qui scintillent au-dessus des collines.</string>
+    <string name="live_scene_dunes">Dunes au crépuscule</string>
+    <string name="live_scene_dunes_desc">Soleil couchant et dunes qui glissent doucement.</string>
+    <string name="live_scene_tissage">Tissage</string>
+    <string name="live_scene_tissage_desc">Losanges tissés aux couleurs de la charte, en mouvement continu.</string>
+
     <!-- Éditeur de thèmes (lot V3) -->
     <string name="theme_cat_custom">Mes thèmes</string>
     <string name="theme_custom">Thème personnalisé</string>

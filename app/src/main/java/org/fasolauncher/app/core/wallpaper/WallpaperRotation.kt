@@ -71,8 +71,11 @@ class WallpaperRotation(
     private val store: DataStore<Preferences>,
     private val wallpapers: WallpaperService,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Un fond animé choisi par l'utilisateur suspend le changement automatique (jamais écrasé). */
+    private val liveActive: () -> Boolean = { false },
 ) {
-    constructor(context: Context, wallpapers: WallpaperService) : this(context.applicationContext.rotationStore, wallpapers)
+    constructor(context: Context, wallpapers: WallpaperService, liveActive: () -> Boolean) :
+        this(context.applicationContext.rotationStore, wallpapers, liveActive = liveActive)
 
     private object Keys {
         val enabled = booleanPreferencesKey("enabled")
@@ -114,7 +117,7 @@ class WallpaperRotation(
     /** Applique le fond suivant si l'échéance est atteinte (appelé quand l'accueil devient visible). */
     suspend fun runIfDue(): WallpaperRef? = mutex.withLock {
         val s = settings.first()
-        if (!RotationPlan.isDue(s, clock())) null else applyNext(s)
+        if (!RotationPlan.isDue(s, clock()) || liveActive()) null else applyNext(s)
     }
 
     /** Change immédiatement de fond (bouton « Changer maintenant »). */
