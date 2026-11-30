@@ -76,6 +76,7 @@ fun PagesOverview(
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -92,7 +93,7 @@ fun PagesOverview(
                 ) {
                     val openLabel = stringResource(R.string.pages_open, index + 1)
                     Box(
-                        Modifier.fillMaxWidth().aspectRatio(0.62f).clip(RoundedCornerShape(12.dp))
+                        Modifier.fillMaxWidth().aspectRatio(0.75f).clip(RoundedCornerShape(12.dp))
                             .background(Color(0xFF0B3D2E))
                             .clickable(role = Role.Button, onClickLabel = openLabel) { onOpen(index) },
                     ) {
@@ -107,18 +108,21 @@ fun PagesOverview(
                         color = p.onBackground,
                         modifier = Modifier.padding(top = 6.dp),
                     )
+                    // Deux lignes de deux boutons (48 dp) : tient dans une carte de 140 dp sur petit écran.
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         IconButton(onClick = { onMove(page.id, index - 1) }, enabled = index > 0, modifier = Modifier.testTag("page_left_$index")) {
                             Icon(FasoIcons.ChevronLeft, stringResource(R.string.pages_move_left), tint = if (index > 0) p.accent else p.onSurfaceMuted)
                         }
+                        IconButton(onClick = { onMove(page.id, index + 1) }, enabled = index < pages.lastIndex, modifier = Modifier.testTag("page_right_$index")) {
+                            Icon(FasoIcons.ChevronRight, stringResource(R.string.pages_move_right), tint = if (index < pages.lastIndex) p.accent else p.onSurfaceMuted)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         IconButton(onClick = { onSetHome(page.id) }, enabled = !isMain, modifier = Modifier.testTag("page_home_$index")) {
                             Icon(if (isMain) FasoIcons.StarFilled else FasoIcons.Star, stringResource(R.string.pages_set_main), tint = FasoColors.Gold)
                         }
                         IconButton(onClick = { confirmDelete = page }, enabled = pages.size > 1, modifier = Modifier.testTag("page_delete_$index")) {
                             Icon(FasoIcons.Trash, stringResource(R.string.pages_delete), tint = if (pages.size > 1) p.danger else p.onSurfaceMuted)
-                        }
-                        IconButton(onClick = { onMove(page.id, index + 1) }, enabled = index < pages.lastIndex, modifier = Modifier.testTag("page_right_$index")) {
-                            Icon(FasoIcons.ChevronRight, stringResource(R.string.pages_move_right), tint = if (index < pages.lastIndex) p.accent else p.onSurfaceMuted)
                         }
                     }
                 }

@@ -75,7 +75,14 @@ class PagesFlowTest {
             }
         }
         assertTrue("Menu de l'accueil", device.hasObject(By.res("edit_sheet")))
-        device.wait(Until.findObject(By.res("edit_pages")), timeout).click()
+        var row = device.wait(Until.findObject(By.res("edit_pages")), 3_000)
+        if (row == null) {
+            // Feuille partiellement dépliée sur petit écran : la déplier.
+            val sheet = device.findObject(By.res("edit_sheet")).visibleBounds
+            device.swipe(sheet.centerX(), sheet.top + 20, sheet.centerX(), device.displayHeight / 10, 20)
+            row = device.wait(Until.findObject(By.res("edit_pages")), timeout)
+        }
+        row!!.click()
         assertTrue("Aperçu des pages", device.wait(Until.hasObject(By.res("pages_overview")), timeout))
     }
 
