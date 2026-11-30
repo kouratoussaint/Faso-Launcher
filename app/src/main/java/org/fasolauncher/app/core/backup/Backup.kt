@@ -33,6 +33,8 @@ data class BackupFile(
     val pages: List<BackupPage> = emptyList(),
     val dock: List<BackupItem> = emptyList(),
     val favoriteQuotes: List<String> = emptyList(),
+    /** Thèmes personnalisés (ajout compatible : absent des anciennes sauvegardes). */
+    val customThemes: List<org.fasolauncher.app.core.theme.CustomTheme> = emptyList(),
 )
 
 @Serializable
@@ -131,6 +133,7 @@ object BackupCodec {
         favoriteQuotes: List<String>,
         appVersion: String,
         ownUserSerial: Long,
+        customThemes: List<org.fasolauncher.app.core.theme.CustomTheme> = emptyList(),
     ): ExportResult {
         var androidWidgets = 0
         var otherProfiles = 0
@@ -170,6 +173,7 @@ object BackupCodec {
 
         val file = BackupFile(
             appVersion = appVersion,
+            customThemes = customThemes,
             settings = BackupSettings(
                 gridColumns = settings.gridColumns,
                 gridRows = settings.gridRows,

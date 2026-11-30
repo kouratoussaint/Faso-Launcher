@@ -54,9 +54,12 @@ import org.fasolauncher.app.core.designsystem.LocalReduceMotion
 import org.fasolauncher.app.core.designsystem.SettingsRow
 import org.fasolauncher.app.core.gestures.GestureAction
 import org.fasolauncher.app.core.gestures.GestureKind
+import org.fasolauncher.app.core.icons.IconPacks
 import org.fasolauncher.app.core.icons.IconShape
 import org.fasolauncher.app.core.prefs.LauncherSettings
 import org.fasolauncher.app.core.sound.UiSound
+import org.fasolauncher.app.core.theme.CustomTheme
+import org.fasolauncher.app.core.theme.CustomThemeRegistry
 import org.fasolauncher.app.core.theme.FasoThemedContent
 import org.fasolauncher.app.core.theme.ThemeCatalog
 import org.fasolauncher.app.core.wallpaper.WallpaperError
@@ -73,9 +76,11 @@ import org.fasolauncher.app.feature.customization.IconActions
 import org.fasolauncher.app.feature.customization.IconsScreen
 import org.fasolauncher.app.feature.customization.RotationScreen
 import org.fasolauncher.app.feature.customization.SettingsListScreen
+import org.fasolauncher.app.feature.customization.ThemeEditorScreen
 import org.fasolauncher.app.feature.customization.ThemePreviewScreen
 import org.fasolauncher.app.feature.customization.ThemesScreen
 import org.fasolauncher.app.feature.customization.WallpaperPreviewScreen
+import org.fasolauncher.app.feature.customization.label
 import org.fasolauncher.app.feature.home.HomeActivity
 import org.fasolauncher.app.feature.onboarding.RoleOutcome
 import org.fasolauncher.app.feature.onboarding.RoleScreen
@@ -283,6 +288,8 @@ class SettingsActivity : ComponentActivity() {
                                     busy = busy,
                                     onPreview = { push("THEME:${it.id}") },
                                     onApply = { push("THEME:${it.id}") },
+                                    onCreate = { push("THEME_EDIT:") },
+                                    onEdit = { id -> push("THEME_EDIT:$id") },
                                     onRevert = {
                                         scope.launch {
                                             busy = true
@@ -382,6 +389,42 @@ class SettingsActivity : ComponentActivity() {
                         CustomBottomBar(selected) { t -> stack = stack.dropLast(1) + tab(t) }
                     }
                 }
+                current.startsWith("THEME_EDIT:") -> {
+                    val existing = CustomThemeRegistry.themes[current.removePrefix("THEME_EDIT:")]
+                    ThemeEditorScreen(
+                        existing = existing,
+                        defaultPackId = settings.iconPackId.takeIf { IconPacks.byId(it) != null } ?: "original",
+                        busy = busy,
+                        onSave = { theme ->
+                            scope.launch {
+                                busy = true
+                                if (c.customThemes.save(theme)) {
+                                    c.themes.apply(theme.toSpec(), withWallpaper = false)
+                                        .onSuccess {
+                                            message(R.string.theme_custom_saved, theme.name)
+                                            pop()
+                                        }
+                                        .onFailure { wallpaperError(it) }
+                                } else {
+                                    message(R.string.theme_create_limit, CustomTheme.MAX_THEMES)
+                                }
+                                busy = false
+                            }
+                        },
+                        onDelete = { theme ->
+                            scope.launch {
+                                busy = true
+                                // Thème actif supprimé : retour explicite au thème d'origine (fond inchangé).
+                                if (settings.themeId == theme.id) c.themes.apply(ThemeCatalog.ORIGINAL, withWallpaper = false)
+                                c.customThemes.delete(theme.id)
+                                message(R.string.theme_custom_deleted)
+                                busy = false
+                                pop()
+                            }
+                        },
+                        onBack = ::pop,
+                    )
+                }
                 current.startsWith("THEME:") -> {
                     val theme = ThemeCatalog.byId(current.removePrefix("THEME:"))
                     ThemePreviewScreen(
@@ -393,7 +436,7 @@ class SettingsActivity : ComponentActivity() {
                                 busy = true
                                 c.themes.apply(theme, withWallpaper)
                                     .onSuccess {
-                                        message(R.string.theme_applied_message, resources.getString(theme.nameRes))
+                                        message(R.string.theme_applied_message, theme.label(resources))
                                         pop()
                                     }
                                     .onFailure { wallpaperError(it) }
@@ -515,6 +558,7 @@ private fun LaunchedEffectReset(action: () -> Unit) {
 /** Messages de réussite accompagnés du son « réussite ». */
 private val SUCCESS_MESSAGES = setOf(
     R.string.theme_applied_message,
+    R.string.theme_custom_saved,
     R.string.wp_applied,
     R.string.backup_done,
     R.string.backup_done_skipped,

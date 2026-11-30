@@ -9,6 +9,7 @@ enum class ThemeCategory(@StringRes val nameRes: Int) {
     CLASSIC(R.string.theme_cat_classic),
     MODERN(R.string.theme_cat_modern),
     CULTURAL(R.string.theme_cat_cultural),
+    CUSTOM(R.string.theme_cat_custom),
 }
 
 /** Palette d'interface en valeurs ARGB (testables sans Android). */
@@ -42,7 +43,13 @@ data class ThemeSpec(
     val wallpaperId: String,
     /** Pastilles de couleur affichées sur la carte du thème. */
     val swatches: List<Int>,
-)
+    /** Nom choisi par l'utilisateur (thèmes personnalisés) ; sinon [nameRes]. */
+    val customName: String? = null,
+) {
+    val isCustom: Boolean get() = customName != null
+
+    fun label(resources: android.content.res.Resources): String = customName ?: resources.getString(nameRes)
+}
 
 object ThemeCatalog {
     private const val GOLD_OUTLINE = 0x66FFC400
@@ -177,5 +184,11 @@ object ThemeCatalog {
 
     val ALL = listOf(ORIGINAL, PRESTIGE, DAN_FANI, NATURE, IVOIRE)
 
-    fun byId(id: String?): ThemeSpec = ALL.firstOrNull { it.id == id } ?: ORIGINAL
+    /** Thème intégré ou personnalisé ; le thème d'origine si l'identifiant est inconnu. */
+    fun byId(id: String?): ThemeSpec = ALL.firstOrNull { it.id == id }
+        ?: id?.let { CustomThemeRegistry.themes[it] }?.toSpec()
+        ?: ORIGINAL
+
+    /** Thèmes intégrés puis thèmes personnalisés. */
+    fun all(): List<ThemeSpec> = ALL + CustomThemeRegistry.all().map { it.toSpec() }
 }

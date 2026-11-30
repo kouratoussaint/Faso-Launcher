@@ -149,4 +149,14 @@ class BackupCodecTest {
         // Champs inconnus d'une version future tolérés.
         BackupCodec.decode("""{"format":"faso-launcher-sauvegarde","schemaVersion":1,"nouveau":true}""")
     }
+
+    @Test
+    fun `themes personnalises exportes et relus, anciennes sauvegardes sans themes acceptees`() {
+        val theme = org.fasolauncher.app.core.theme.CustomTheme("custom_abcd1234", "Sahel", 0xFF3A2410.toInt(), 0xFFFCD116.toInt(), "original")
+        val file = BackupCodec.export(layout, settings, emptyList(), "1.0.0", ownUserSerial = 0, customThemes = listOf(theme)).file
+        assertEquals(listOf(theme), BackupCodec.decode(BackupCodec.encode(file)).customThemes)
+        val old = BackupCodec.encode(file).replace(Regex(",?\\s*\"customThemes\"\\s*:\\s*\\[[^\\]]*\\]"), "")
+        assertTrue(old.contains("Sahel").not())
+        assertEquals(emptyList<org.fasolauncher.app.core.theme.CustomTheme>(), BackupCodec.decode(old).customThemes)
+    }
 }

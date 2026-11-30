@@ -48,6 +48,7 @@ class AppContainer(context: Context) {
     val wallpapers by lazy { WallpaperService(appContext) }
     val thumbnails by lazy { ThumbnailCache(wallpapers) }
     val themes by lazy { ThemeApplier(settings, wallpapers) }
+    val customThemes by lazy { org.fasolauncher.app.core.theme.CustomThemeRepository(java.io.File(appContext.filesDir, "custom_themes.json")) }
     val database by lazy { FasoDatabase.build(appContext) }
     val widgets by lazy { WidgetHostManager(appContext) }
     val catalog by lazy { CatalogRepository(appContext, database.favoriteDao()) }
@@ -58,7 +59,7 @@ class AppContainer(context: Context) {
     private val userAgent = "FasoLauncher/${BuildConfig.VERSION_NAME} (+https://github.com/kouratoussaint/Faso-Launcher)"
     val packs by lazy { PackRepository(appContext.filesDir, HttpsGet(userAgent)) }
     val backup by lazy {
-        BackupManager(appContext.contentResolver, settings, layout, database.favoriteDao(), apps, widgets, BuildConfig.VERSION_NAME)
+        BackupManager(appContext.contentResolver, settings, layout, database.favoriteDao(), apps, widgets, BuildConfig.VERSION_NAME, customThemes)
     }
 
     /**

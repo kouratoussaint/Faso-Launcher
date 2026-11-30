@@ -10,6 +10,8 @@ class FasoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // Lecture synchrone d'un petit fichier : le thème personnalisé actif s'affiche dès la première image.
+        container.customThemes.loadBlocking()
         container.startPackageCleanup()
         container.startIconResolver()
         container.loadInstalledPacks()
