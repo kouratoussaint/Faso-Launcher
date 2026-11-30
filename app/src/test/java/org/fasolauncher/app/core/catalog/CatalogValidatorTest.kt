@@ -57,14 +57,23 @@ class CatalogValidatorTest {
         CatalogValidator.parse("""{"schemaVersion":1,"quotes":[{"id":""")
     }
 
-    /** Le catalogue livré en production est vide (aucune citation validée à ce jour). */
+    /**
+     * Catalogue de production : uniquement les 8 citations validées par le propriétaire le
+     * 30/11/2026, toutes sourcées (HTTPS), datées, courtes et sans donnée de démonstration.
+     */
     @Test
-    fun `catalogue de production vide`() {
+    fun `catalogue de production valide par le proprietaire`() {
         val candidates = listOf(File("src/main/assets/catalog/catalog.json"), File("app/src/main/assets/catalog/catalog.json"))
         val f = candidates.first { it.exists() }
         val v = CatalogValidator.validate(CatalogValidator.parse(f.readText()))
-        assertTrue(v.published.isEmpty())
-        assertTrue(v.rejected.isEmpty())
+        assertTrue("Aucun rejet : ${v.rejected}", v.rejected.isEmpty())
+        assertEquals(8, v.published.size)
+        v.published.forEach { q ->
+            assertTrue(q.id, q.creator.contains("Ibrahim Traoré"))
+            assertTrue(q.id, q.rightsEvidence.contains("validée par le propriétaire"))
+            assertTrue(q.id, q.text.split(" ").size < 15)
+            assertTrue(q.id, !q.demo)
+        }
     }
 
     @Test

@@ -28,7 +28,10 @@ n'est configurée (pas de permission INTERNET dans ce build).
 - Schéma `docs/ressources/catalog.json` (version 1). Le validateur n'accepte que les entrées
   `verified` avec texte, auteur, titre de la source, lien HTTPS, date (AAAA[-MM[-JJ]]), contexte,
   licence et preuve de droits ; doublons, brouillons et entrées incomplètes sont exclus.
-- **Le catalogue livré est vide.** Des données de démonstration explicitement fictives et
+- **Mise à jour du 30/11/2026** : 8 citations sourcées, proposées par l'équipe et validées par le
+  propriétaire, sont publiées (`docs/ressources/catalog.json`). Toute nouvelle entrée suit la même
+  procédure (source, date, contexte, licence, validation humaine).
+- **À l'origine, le catalogue livré était vide.** Des données de démonstration explicitement fictives et
   étiquetées « DÉMONSTRATION » existent uniquement dans `app/src/debug` pour tester l'affichage ;
   le bundle de release ne les contient pas (vérifié).
 - Favoris stockés localement (Room).

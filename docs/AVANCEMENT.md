@@ -398,3 +398,12 @@ réglages réorganisés selon la maquette 12 (bannière, 8 rubriques, sous-menus
 
 **En attente du propriétaire** : validation des citations proposées (sources fournies) ; photos du
 capitaine avec source et droit d'usage s'il souhaite une collection « Hommage » photographique.
+
+## Citations validées (branche `feature/citations-validees`)
+**Livré** : 8 courtes citations publiques du capitaine Ibrahim Traoré (discours datés de 2023 à 2025),
+chacune avec source HTTPS, date et contexte, **validées par le propriétaire le 30/11/2026** ; catalogue
+de production alimenté ; widget Citation (facultatif, jamais placé d'office) redessiné en panneau
+vitré avec auteur et source.
+
+**Vérification** : `CatalogValidatorTest` (8 citations, aucun rejet, sourcées, courtes),
+`CatalogRepositoryTest`, `WidgetFlowTest` (ajout du widget, citation du jour affichée avec son auteur).

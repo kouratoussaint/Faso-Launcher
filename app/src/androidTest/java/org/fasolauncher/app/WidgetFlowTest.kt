@@ -88,6 +88,24 @@ class WidgetFlowTest {
     }
 
     @Test
+    fun widget_citation_ajoute_affiche_une_citation_validee_et_sa_source() {
+        openPicker()
+        var pick = device.wait(Until.findObject(By.res("pick_quote")), 3_000)
+        if (pick == null) {
+            device.findObject(By.scrollable(true))?.scrollUntil(androidx.test.uiautomator.Direction.DOWN, Until.findObject(By.res("pick_quote")))
+            pick = device.wait(Until.findObject(By.res("pick_quote")), timeout)
+        }
+        pick.click()
+        val item = waitFor { layout().firstOrNull { it.widgetKind == "quote" } }
+        assertTrue(device.wait(Until.hasObject(By.res("item_${item.id}")), timeout))
+        // Citation du jour (déterministe) du catalogue validé, affichée avec son auteur.
+        val expected = runBlocking { c.catalog.load().let { c.catalog.quoteOfDay(it, java.time.LocalDate.now().toEpochDay()) } }
+        assertTrue("Catalogue non vide", expected != null)
+        assertTrue(device.wait(Until.hasObject(By.textContains(expected!!.creator)), timeout))
+        screenshot("34_widget_citation")
+    }
+
+    @Test
     fun widget_android_reel_lie_affiche_puis_retire_sans_fuite() {
         // Autorisation de liaison accordée par le shell (équivaut à l'accord de l'utilisateur).
         shell("appwidget grantbind --package $pkg --user 0")
@@ -126,12 +144,13 @@ class WidgetFlowTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         assertTrue(device.wait(Until.hasObject(By.res("catalog")), timeout))
-        // Build de test : uniquement les deux entrées de démonstration vérifiées, le brouillon est exclu.
-        assertTrue(device.wait(Until.hasObject(By.res("quote_demo-1")), timeout))
-        assertFalse(device.hasObject(By.res("quote_demo-brouillon")))
+        // Citations validées par le propriétaire, en tête ; le brouillon de démonstration est exclu.
+        val first = "it-2023-07-28-hommage"
+        assertTrue(device.wait(Until.hasObject(By.res("quote_$first")), timeout))
+        assertTrue(runBlocking { c.catalog.load() }.none { it.id == "demo-brouillon" })
         screenshot("33_catalogue")
-        device.findObject(By.res("quote_fav_demo-1")).click()
-        waitFor { runBlocking { c.catalog.favoriteIds.first() }.takeIf { "demo-1" in it } }
+        device.findObject(By.res("quote_fav_$first")).click()
+        waitFor { runBlocking { c.catalog.favoriteIds.first() }.takeIf { first in it } }
     }
 
     private fun openPicker() {

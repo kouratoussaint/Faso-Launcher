@@ -107,7 +107,7 @@
     <string name="hs_reset_confirm_title">Réinitialiser l’accueil ?</string>
     <string name="hs_reset_done">Accueil réinitialisé.</string>
     <string name="hs_choice">%1$d</string>
-    <string name="settings_home_row_body">Grille, pages, icônes, dock, tiroir</string>
+    <string name="settings_home_row_body">Grille, pages, icônes, dock</string>
 
     <!-- Navigation de personnalisation -->
     <string name="nav_home">Accueil</string>
